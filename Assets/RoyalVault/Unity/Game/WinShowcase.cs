@@ -60,7 +60,7 @@ namespace RoyalVault.Unity
             // only clear stops the showcase set itself (tests force their own)
             if (Armed != null)
             {
-                engine.ForcedStops = null;
+                engine.ClearForcedStops();
             }
 
             Armed = null;
@@ -80,7 +80,7 @@ namespace RoyalVault.Unity
                     continue;
                 }
 
-                engine.ForcedStops = (int[])stops.Clone();
+                engine.ForceNextStops(stops);
                 Armed = kind;
                 if (toast != null)
                 {

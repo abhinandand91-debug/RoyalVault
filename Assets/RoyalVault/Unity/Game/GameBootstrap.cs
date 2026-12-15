@@ -106,31 +106,27 @@ namespace RoyalVault.Unity
             }
         }
 
-        public void Setup(MachineDefinitionAsset machineAsset, ThemeDefinition themeAsset, MachineView machineViewRef, ConsoleView consoleView,
-                          JackpotPanelView jackpotView, WinPresenter winPresenter, BigWinView bigWinView, PaytableView paytableView,
-                          MessageToast messageToast, CharacterView[] characterViews, SealMeterView sealMeterView,
-                          FlameClashView flameClashView = null, ChapterCardView chapterCardView = null, CoachMarkView coachMarkView = null,
-                          GuardianFireView guardianFireView = null, RelicRevealView relicRevealView = null, GambleView gamble = null,
-                          TreasuryView treasury = null)
+        // Wires the game to its machine, theme and views (the scene builder calls this before saving the prefab)
+        public void Setup(MachineDefinitionAsset machineAsset, ThemeDefinition themeAsset, GameViews views)
         {
             machine = machineAsset;
             theme = themeAsset;
-            machineView = machineViewRef;
-            console = consoleView;
-            jackpots = jackpotView;
-            presenter = winPresenter;
-            bigWin = bigWinView;
-            paytable = paytableView;
-            toast = messageToast;
-            characters = characterViews;
-            sealMeter = sealMeterView;
-            flameClash = flameClashView;
-            chapterCard = chapterCardView;
-            coachMarks = coachMarkView;
-            guardianFire = guardianFireView;
-            relicReveal = relicRevealView;
-            gambleView = gamble;
-            treasuryView = treasury;
+            machineView = views.Machine;
+            console = views.Console;
+            jackpots = views.Jackpots;
+            presenter = views.Presenter;
+            bigWin = views.BigWin;
+            paytable = views.Paytable;
+            toast = views.Toast;
+            characters = views.Characters;
+            sealMeter = views.SealMeter;
+            flameClash = views.FlameClash;
+            chapterCard = views.ChapterCard;
+            coachMarks = views.CoachMarks;
+            guardianFire = views.GuardianFire;
+            relicReveal = views.RelicReveal;
+            gambleView = views.Gamble;
+            treasuryView = views.Treasury;
         }
 
         private void Awake()
@@ -283,7 +279,7 @@ namespace RoyalVault.Unity
         // Testing aid: the next spin stops at these reel positions
         public void ForceNextStops(params int[] stops)
         {
-            Engine.ForcedStops = stops;
+            Engine.ForceNextStops(stops);
         }
 
         // Testing aid: the next free spin round's relic is the symbol with this id

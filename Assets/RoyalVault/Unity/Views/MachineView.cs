@@ -67,6 +67,7 @@ namespace RoyalVault.Unity
         private readonly List<SymbolView> glintCandidates = new List<SymbolView>();
         private readonly WaitForSeconds relicRowPause = new WaitForSeconds(0.07f);
         private readonly WaitForSeconds relicReelPause = new WaitForSeconds(0.14f);
+        private ReelAnticipation anticipator;
 
         public bool IsSpinning
         {
@@ -109,10 +110,10 @@ namespace RoyalVault.Unity
             BuildCells(windowSize);
             RectTransform fxBack = UiFactory.Rect("Symbol Light", transform, Vector2.zero, Vector2.zero);
             BuildReels(windowSize);
-            fxFrontLayer = UiFactory.Rect("Symbol Sparkle", transform, Vector2.zero, Vector2.zero);
+            RectTransform fxFrontLayer = UiFactory.Rect("Symbol Sparkle", transform, Vector2.zero, Vector2.zero);
             fx = fxFrontLayer.gameObject.AddComponent<SymbolFxLayer>();
             fx.Setup(fxBack, fxFrontLayer, theme);
-            BuildAnticipation(windowSize);
+            BuildAnticipation(windowSize, fxFrontLayer);
             nextGlint = Time.time + 2f;
             paylineLayer = UiFactory.Rect("Paylines", transform, Vector2.zero, ((RectTransform)transform).rect.size);
             BuildFrame(windowSize);
@@ -223,14 +224,7 @@ namespace RoyalVault.Unity
         public event Action AnticipationEnded;
 
         // The reels the last spin anticipated, in the order they landed
-        public IReadOnlyList<int> AnticipatedReels => anticipated;
-
-        private readonly List<int> anticipated = new List<int>();
-        private RectTransform fxFrontLayer;
-        private CanvasGroup[] columns = new CanvasGroup[0];
-        private UiParticleEmitter[] columnSparks = new UiParticleEmitter[0];
-        private int awaited = -1;
-        private float awaitedSince;
+        public IReadOnlyList<int> AnticipatedReels => anticipator != null ? anticipator.AnticipatedReels : Array.Empty<int>();
 
         // Each reel's place in the given order: 0 for the first, 1 for the next..
         private int[] Ranks(ReelOrder order)
@@ -263,7 +257,8 @@ namespace RoyalVault.Unity
             float baseRun = fast ? FastRunSeconds : RunSeconds;
             float gapBetweenStops = fast ? fastStopGap : stopGap;
             float lastStart = (reels.Length - 1) * startGap;
-            float[] extra = PlanAnticipation(outcome, stops, fast);
+            bool anticipate = anticipation && stopOrder != ReelOrder.AllAtOnce;
+            float[] extra = anticipator.Plan(outcome, stops, anticipate, fast ? fastAnticipationSeconds : anticipationSeconds);
             for (int r = 0; r < reels.Length; r++)
             {
                 int reel = r;
@@ -276,7 +271,7 @@ namespace RoyalVault.Unity
                     LandSpecials(reel);
                     ReelStopped?.Invoke(reel);
                     stopped++;
-                    AnticipateNext(reel);
+                    anticipator.ReelLanded(reel);
                     if (stopped == reels.Length)
                     {
                         AllReelsStopped?.Invoke();
@@ -309,7 +304,7 @@ namespace RoyalVault.Unity
         {
             foreach (int reel in win.Reels)
             {
-                columns[reel].alpha = 1f;
+                anticipator.Flash(reel);
                 RelicExpanded?.Invoke(reel);
                 for (int row = 0; row < machine.Rows; row++)
                 {
@@ -413,196 +408,20 @@ namespace RoyalVault.Unity
             }
         }
 
-        private int[] landingOrder = new int[0];
-        private bool[] anticipating = new bool[0];
-        private bool[] landedThisSpin = new bool[0];
-
-        // Slows the remaining reels once one more seal or crown would trigger a feature
-        private float[] PlanAnticipation(SpinOutcome outcome, int[] stopRanks, bool fast)
+        // Builds the anticipation columns over every reel and forwards their events
+        private void BuildAnticipation(Vector2 windowSize, RectTransform layer)
         {
-            int n = reels.Length;
-            var extra = new float[n];
-            anticipating = new bool[n];
-            landedThisSpin = new bool[n];
-            anticipated.Clear();
-            awaited = -1;
-            landingOrder = new int[n];
-            for (int r = 0; r < n; r++)
-            {
-                landingOrder[r] = r;
-            }
-
-            System.Array.Sort(landingOrder, (a, b) => stopRanks[a] != stopRanks[b] ? stopRanks[a].CompareTo(stopRanks[b]) : a.CompareTo(b));
-            if (!anticipation || stopOrder == ReelOrder.AllAtOnce)
-            {
-                return extra;
-            }
-
-            int scatter = machine.FirstIndexOfKind(SymbolKind.Scatter);
-            int crown = machine.FirstIndexOfKind(SymbolKind.Jackpot);
-            int scatterNeed = int.MaxValue;
-            foreach (ScatterAward award in machine.ScatterAwards)
-            {
-                if (award.FreeSpins > 0)
-                {
-                    scatterNeed = Mathf.Min(scatterNeed, award.Count);
-                }
-            }
-
-            int crownNeed = machine.JackpotTiers.Length > 0 ? machine.JackpotTiers[0].SymbolCount : int.MaxValue;
-
-            int seals = 0, crowns = 0;
-            bool on = false;
-            float added = 0f;
-            float step = fast ? fastAnticipationSeconds : anticipationSeconds;
-            foreach (int r in landingOrder)
-            {
-                if (on)
-                {
-                    added += step;
-                    anticipating[r] = true;
-                }
-                extra[r] = added;
-                for (int row = 0; row < machine.Rows; row++)
-                {
-                    int symbol = outcome.Grid[r, row];
-                    if (symbol == scatter)
-                    {
-                        seals++;
-                    }
-
-                    if (symbol == crown)
-                    {
-                        crowns++;
-                    }
-                }
-                bool sealsClose = scatter >= 0 && scatterNeed != int.MaxValue && scatterNeed > 1 && seals >= scatterNeed - 1;
-                bool crownsClose = crown >= 0 && crownNeed != int.MaxValue && crownNeed > 1 && crowns >= crownNeed - 1;
-                if (sealsClose || crownsClose)
-                {
-                    on = true;
-                }
-            }
-            return extra;
-        }
-
-        // After a landing: the light leaves that reel and moves to the next reel still being waited for
-        private void AnticipateNext(int landedReel)
-        {
-            if (landedThisSpin.Length != reels.Length)
-            {
-                return;
-            }
-
-            landedThisSpin[landedReel] = true;
-            if (anticipating[landedReel])
-            {
-                anticipated.Add(landedReel);
-            }
-
-            int next = -1;
-            foreach (int r in landingOrder)
-            {
-                if (!landedThisSpin[r])
-                {
-                    next = r;
-                    break;
-                }
-            }
-
-            bool wasOn = awaited >= 0;
-            if (next >= 0 && anticipating[next])
-            {
-                awaited = next;
-                awaitedSince = Time.time;
-                for (int r = 0; r < columnSparks.Length; r++)
-                {
-                    columnSparks[r].Intensity = r == next ? 1f : 0f;
-                }
-
-                AnticipationStarted?.Invoke(next);
-            }
-            else
-            {
-                awaited = -1;
-                foreach (UiParticleEmitter sparks in columnSparks)
-                {
-                    sparks.Intensity = 0f;
-                }
-
-                if (wasOn)
-                {
-                    AnticipationEnded?.Invoke();
-                }
-            }
-        }
-
-        // Light frame, glow and sparks over a reel while it is anticipated
-        private void BuildAnticipation(Vector2 windowSize)
-        {
-            columns = new CanvasGroup[reels.Length];
-            columnSparks = new UiParticleEmitter[reels.Length];
+            anticipator = new ReelAnticipation(machine);
+            anticipator.Started += reel => AnticipationStarted?.Invoke(reel);
+            anticipator.Ended += () => AnticipationEnded?.Invoke();
+            var centres = new Vector2[reels.Length];
             for (int r = 0; r < reels.Length; r++)
             {
-                var centre = new Vector2(CellCentre(r, 0).x, windowCentre.y);
-                var size = new Vector2(cell.x + gap, windowSize.y + gap);
-                columns[r] = AnticipationColumn(r, centre, size);
-                columnSparks[r] = ColumnSparks(r, centre - new Vector2(0f, windowSize.y * 0.5f));
+                centres[r] = new Vector2(CellCentre(r, 0).x, windowCentre.y);
             }
-        }
 
-        private CanvasGroup AnticipationColumn(int reel, Vector2 centre, Vector2 size)
-        {
-            RectTransform holder = UiFactory.Rect("Anticipation " + (reel + 1), fxFrontLayer, centre, size);
-            var group = holder.gameObject.AddComponent<CanvasGroup>();
-            group.alpha = 0f;
-            group.blocksRaycasts = false;
-            UiFactory.NestedCanvas(holder.gameObject, false, group);
-            Image wash = UiFactory.Image("Glow", holder, theme.glow, Vector2.zero, new Vector2(size.x * 1.5f, size.y * 1.15f));
-            wash.material = theme.additive;
-            wash.color = new Color(1f, 0.82f, 0.45f, 0.45f);
-            LightFrame(holder, size);
-            return group;
-        }
-
-        // Four bars of light with soft halos
-        private void LightFrame(RectTransform holder, Vector2 size)
-        {
-            const float bar = 6f;
-            Vector2[] at = { new Vector2(-size.x * 0.5f, 0f), new Vector2(size.x * 0.5f, 0f), new Vector2(0f, size.y * 0.5f), new Vector2(0f, -size.y * 0.5f) };
-            Vector2[] dims = { new Vector2(bar, size.y + bar), new Vector2(bar, size.y + bar), new Vector2(size.x + bar, bar), new Vector2(size.x + bar, bar) };
-            for (int k = 0; k < 4; k++)
-            {
-                Image halo = UiFactory.Image("Halo", holder, theme.glow, at[k], dims[k] + Vector2.one * 46f);
-                halo.material = theme.additive;
-                halo.color = new Color(1f, 0.82f, 0.45f, 0.55f);
-                halo.type = Image.Type.Simple;
-                Image line = UiFactory.Image("Edge", holder, theme.white, at[k], dims[k]);
-                line.material = theme.additive;
-                line.color = new Color(1f, 0.93f, 0.7f, 0.95f);
-            }
-        }
-
-        private UiParticleEmitter ColumnSparks(int reel, Vector2 bottom)
-        {
-            RectTransform rect = UiFactory.Rect("Anticipation Sparks " + (reel + 1), fxFrontLayer, bottom, Vector2.one * 10f);
-            var sparks = rect.gameObject.AddComponent<UiParticleEmitter>();
-            sparks.Sprite = theme.sparkle;
-            sparks.Material = theme.additive;
-            sparks.Rate = 26f;
-            sparks.LifeRange = new Vector2(0.8f, 1.5f);
-            sparks.SizeRange = new Vector2(10f, 22f);
-            sparks.EndSize = 0.2f;
-            sparks.Area = new Vector2(cell.x * 0.9f, 10f);
-            sparks.VelocityMin = new Vector2(-15f, 220f);
-            sparks.VelocityMax = new Vector2(15f, 420f);
-            sparks.Swirl = 20f;
-            sparks.SwirlFrequency = 3f;
-            sparks.MaxParticles = 60;
-            sparks.StartColor = new Color(1f, 0.9f, 0.6f, 1f);
-            sparks.EndColor = new Color(1f, 0.6f, 0.2f, 0f);
-            sparks.Intensity = 0f;
-            return sparks;
+            var size = new Vector2(cell.x + gap, windowSize.y + gap);
+            anticipator.Build(layer, theme, centres, size, windowSize.y * 0.5f, cell.x * 0.9f);
         }
 
         // The grand symbols (wild, scatter, jackpot) thump and ring with light as their reel lands
@@ -635,15 +454,9 @@ namespace RoyalVault.Unity
         // The awaited reel's frame of light swells in and throbs; the others fade out
         private void FadeAnticipation(float deltaTime)
         {
-            for (int r = 0; r < columns.Length; r++)
+            if (anticipator != null)
             {
-                float target = 0f;
-                if (r == awaited)
-                {
-                    float t = Time.time - awaitedSince;
-                    target = Mathf.Min(1f, t * 5f) * (0.75f + 0.25f * Mathf.Sin(t * 9f));
-                }
-                columns[r].alpha = Mathf.MoveTowards(columns[r].alpha, target, deltaTime * 4f);
+                anticipator.Tick(deltaTime);
             }
         }
 
