@@ -107,11 +107,11 @@ namespace SlotKit
 
         public int SymbolIndex(string id)
         {
-            for (int i = 0; i < Symbols.Length; i++)
+            for (int symbolIndex = 0; symbolIndex < Symbols.Length; symbolIndex++)
             {
-                if (Symbols[i].Id == id)
+                if (Symbols[symbolIndex].Id == id)
                 {
-                    return i;
+                    return symbolIndex;
                 }
             }
 
@@ -120,11 +120,11 @@ namespace SlotKit
 
         public int FirstIndexOfKind(SymbolKind kind)
         {
-            for (int i = 0; i < Symbols.Length; i++)
+            for (int symbolIndex = 0; symbolIndex < Symbols.Length; symbolIndex++)
             {
-                if (Symbols[i].Kind == kind)
+                if (Symbols[symbolIndex].Kind == kind)
                 {
-                    return i;
+                    return symbolIndex;
                 }
             }
 
@@ -145,34 +145,34 @@ namespace SlotKit
                 errors.Add($"There are {Strips.Length} reel strips for {Reels} reels.");
             }
 
-            for (int r = 0; r < Strips.Length; r++)
+            for (int stripIndex = 0; stripIndex < Strips.Length; stripIndex++)
             {
-                if (Strips[r] == null || Strips[r].Length < Rows)
+                if (Strips[stripIndex] == null || Strips[stripIndex].Length < Rows)
                 {
-                    errors.Add($"Reel {r + 1} has fewer symbols than rows.");
+                    errors.Add($"Reel {stripIndex + 1} has fewer symbols than rows.");
                     continue;
                 }
-                foreach (int id in Strips[r])
+                foreach (int id in Strips[stripIndex])
                 {
                     if (id < 0 || id >= Symbols.Length)
                     {
-                        errors.Add($"Reel {r + 1} uses unknown symbol index {id}.");
+                        errors.Add($"Reel {stripIndex + 1} uses unknown symbol index {id}.");
                         break;
                     }
                 }
             }
-            for (int l = 0; l < Paylines.Length; l++)
+            for (int paylineIndex = 0; paylineIndex < Paylines.Length; paylineIndex++)
             {
-                if (Paylines[l] == null || Paylines[l].Length != Reels)
+                if (Paylines[paylineIndex] == null || Paylines[paylineIndex].Length != Reels)
                 {
-                    errors.Add($"Payline {l + 1} does not cross every reel.");
+                    errors.Add($"Payline {paylineIndex + 1} does not cross every reel.");
                     continue;
                 }
-                foreach (int row in Paylines[l])
+                foreach (int row in Paylines[paylineIndex])
                 {
                     if (row < 0 || row >= Rows)
                     {
-                        errors.Add($"Payline {l + 1} uses row {row}, outside the grid.");
+                        errors.Add($"Payline {paylineIndex + 1} uses row {row}, outside the grid.");
                         break;
                     }
                 }

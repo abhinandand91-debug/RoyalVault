@@ -77,10 +77,10 @@ namespace RoyalVault.Unity
             ruby.gameObject.SetActive(host != null);
             ruby.sprite = host;
 
-            for (int i = 0; i < calls.Length; i++)
+            for (int callIndex = 0; callIndex < calls.Length; callIndex++)
             {
-                var choice = (GambleChoice)i;
-                calls[i].onClick.AddListener(() => Call(choice));
+                var choice = (GambleChoice)callIndex;
+                calls[callIndex].onClick.AddListener(() => Call(choice));
             }
 
             collect.onClick.AddListener(Collect);
@@ -195,14 +195,14 @@ namespace RoyalVault.Unity
         private void Remember()
         {
             int shown = Mathf.Min(session.History.Count, history.Length);
-            for (int i = 0; i < history.Length; i++)
+            for (int historyIndex = 0; historyIndex < history.Length; historyIndex++)
             {
-                bool used = i < shown;
-                history[i].root.gameObject.SetActive(used);
+                bool used = historyIndex < shown;
+                history[historyIndex].root.gameObject.SetActive(used);
                 if (used)
                 {
-                    Paint(history[i], session.History[session.History.Count - 1 - i]);
-                    ShowFace(history[i], true);
+                    Paint(history[historyIndex], session.History[session.History.Count - 1 - historyIndex]);
+                    ShowFace(history[historyIndex], true);
                 }
             }
 
@@ -210,9 +210,9 @@ namespace RoyalVault.Unity
 
         private void SetButtons(bool live)
         {
-            for (int i = 0; i < calls.Length; i++)
+            for (int callIndex = 0; callIndex < calls.Length; callIndex++)
             {
-                calls[i].interactable = live && session != null && session.CanCall((GambleChoice)i);
+                calls[callIndex].interactable = live && session != null && session.CanCall((GambleChoice)callIndex);
             }
 
             collect.interactable = live;

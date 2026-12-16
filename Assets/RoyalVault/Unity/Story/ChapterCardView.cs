@@ -27,17 +27,25 @@ namespace RoyalVault.Unity
         // A chapter is on screen or waiting its turn
         public bool IsShowing => IsOpen || waiting;
 
+        //--------- Unity Methods ------
+        protected override void Awake()
+        {
+            base.Awake();
+            tapArea.onClick.AddListener(Advance);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            tweens.StopAll();
+        }
+
+        //--------- Unity Methods ------
         public void Setup(StoryCardView storyCard, Button tap, CanvasGroup prompt)
         {
             card = storyCard;
             tapArea = tap;
             continuePrompt = prompt;
-        }
-
-        protected override void Awake()
-        {
-            base.Awake();
-            tapArea.onClick.AddListener(Advance);
         }
 
         public void Advance() => advance = true;
@@ -84,12 +92,6 @@ namespace RoyalVault.Unity
             bool taken = advance || (Input.anyKeyDown && !Input.GetMouseButtonDown(0));
             advance = false;
             return taken;
-        }
-
-        protected override void OnDisable()
-        {
-            base.OnDisable();
-            tweens.StopAll();
         }
     }
 }

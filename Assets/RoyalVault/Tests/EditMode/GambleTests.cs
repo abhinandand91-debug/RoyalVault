@@ -89,11 +89,11 @@ namespace RoyalVault.Tests
             var random = new SeededRandom(7);
             long returned = 0;
             const int calls = 200000;
-            for (int i = 0; i < calls; i++)
+            for (int callIndex = 0; callIndex < calls; callIndex++)
             {
                 var gamble = new GambleSession(new Wallet(1000), random, Settings());
                 gamble.Start(100, 100);
-                GambleChoice choice = (GambleChoice)(i % 6);
+                GambleChoice choice = (GambleChoice)(callIndex % 6);
                 gamble.Call(choice);
                 returned += gamble.Stake;
             }

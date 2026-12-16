@@ -28,9 +28,9 @@ namespace RoyalVault.Unity
         {
             lines.text = machine.Paylines.Length + " LINES";
             names = new string[machine.Symbols.Length];
-            for (int i = 0; i < names.Length; i++)
+            for (int nameIndex = 0; nameIndex < names.Length; nameIndex++)
             {
-                names[i] = machine.Symbols[i].Id.Replace('_', ' ').ToUpperInvariant();
+                names[nameIndex] = machine.Symbols[nameIndex].Id.Replace('_', ' ').ToUpperInvariant();
             }
 
             Clear();

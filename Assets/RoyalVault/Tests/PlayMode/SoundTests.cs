@@ -14,10 +14,10 @@ namespace RoyalVault.Tests
     {
         private static IEnumerator WaitFor(System.Func<bool> condition, float timeout = 30f)
         {
-            float t = 0f;
-            while (!condition() && t < timeout)
+            float time = 0f;
+            while (!condition() && time < timeout)
             {
-                t += Time.deltaTime;
+                time += Time.deltaTime;
                 yield return null;
             }
             Assert.IsTrue(condition(), "timed out");
@@ -32,7 +32,7 @@ namespace RoyalVault.Tests
             yield return WaitFor(() => game.Flow.State != SpinState.Spinning);
         }
 
-        private static int Count(SoundPlayer player, SoundCue cue) => player.History.Count(c => c == cue);
+        private static int Count(SoundPlayer player, SoundCue cue) => player.History.Count(history => history == cue);
 
         [UnityTest, Timeout(180000)]
         public IEnumerator EveryMomentReachesTheSoundPlayer()

@@ -70,21 +70,21 @@ namespace RoyalVault.Unity
         public (Scene scene, int number)[] At(StoryMoment moment)
         {
             int count = 0;
-            foreach (Scene s in scenes)
+            foreach (Scene candidate in scenes)
             {
-                if (s.moment == moment)
+                if (candidate.moment == moment)
                 {
                     count++;
                 }
             }
 
             var result = new (Scene, int)[count];
-            int k = 0;
-            for (int i = 0; i < scenes.Length; i++)
+            int index = 0;
+            for (int sceneIndex = 0; sceneIndex < scenes.Length; sceneIndex++)
             {
-                if (scenes[i].moment == moment)
+                if (scenes[sceneIndex].moment == moment)
                 {
-                    result[k++] = (scenes[i], i + 1);
+                    result[index++] = (scenes[sceneIndex], sceneIndex + 1);
                 }
             }
 

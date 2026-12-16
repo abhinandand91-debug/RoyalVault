@@ -93,13 +93,13 @@ namespace RoyalVault.EditorTools
         {
             Image bar = UiFactory.Image(name, parent, theme.white, Vector2.zero, Vector2.zero);
             bar.color = Color.black;
-            RectTransform r = bar.rectTransform;
-            r.anchorMin = new Vector2(0f, edge);
-            r.anchorMax = new Vector2(1f, edge);
-            r.pivot = new Vector2(0.5f, edge);
-            r.anchoredPosition = Vector2.zero;
-            r.sizeDelta = Vector2.zero;
-            return r;
+            RectTransform barRect = bar.rectTransform;
+            barRect.anchorMin = new Vector2(0f, edge);
+            barRect.anchorMax = new Vector2(1f, edge);
+            barRect.pivot = new Vector2(0.5f, edge);
+            barRect.anchoredPosition = Vector2.zero;
+            barRect.sizeDelta = Vector2.zero;
+            return barRect;
         }
 
         private static Button TextButton(string name, Transform parent, ThemeDefinition theme, string text, Vector2 position, float size)
@@ -135,11 +135,11 @@ namespace RoyalVault.EditorTools
             fitter.aspectRatio = 1.5f;
 
             var figures = new Image[3];
-            for (int i = 0; i < figures.Length; i++)
+            for (int figureIndex = 0; figureIndex < figures.Length; figureIndex++)
             {
-                figures[i] = UiFactory.Image("Figure " + (i + 1), rect, null, Vector2.zero, new Vector2(300, 760));
-                figures[i].rectTransform.pivot = new Vector2(0.5f, 0f);
-                figures[i].gameObject.SetActive(false);
+                figures[figureIndex] = UiFactory.Image("Figure " + (figureIndex + 1), rect, null, Vector2.zero, new Vector2(300, 760));
+                figures[figureIndex].rectTransform.pivot = new Vector2(0.5f, 0f);
+                figures[figureIndex].gameObject.SetActive(false);
             }
 
             Image fade = Stretch("Fade", rect, AssetDatabase.LoadAssetAtPath<Sprite>(Generated + "fade.png"));
@@ -167,21 +167,21 @@ namespace RoyalVault.EditorTools
             Events();
             GameObject root = OverlayCanvas("Loading");
             var group = root.AddComponent<CanvasGroup>();
-            Transform t = root.transform;
-            Backdrop(t, theme, new Color(0.45f, 0.42f, 0.4f, 1f));
+            Transform targetTransform = root.transform;
+            Backdrop(targetTransform, theme, new Color(0.45f, 0.42f, 0.4f, 1f));
 
             // with a story, its scenes fill the screen and the logo and bar make room for the captions
             bool told = theme.story != null && theme.story.At(StoryMoment.Intro).Length > 0;
-            StoryCardView[] cards = told ? new[] { StoryCard("Story Card A", t, theme), StoryCard("Story Card B", t, theme) } : new StoryCardView[0];
-            RectTransform dust = UiFactory.Stretch("Gold Dust", t);
+            StoryCardView[] cards = told ? new[] { StoryCard("Story Card A", targetTransform, theme), StoryCard("Story Card B", targetTransform, theme) } : new StoryCardView[0];
+            RectTransform dust = UiFactory.Stretch("Gold Dust", targetTransform);
             UiFactory.NestedCanvas(dust.gameObject, false);
-            CanvasGroup chrome = StoryChrome(t);
-            RectTransform logo = Logo(t, theme, told);
-            LoadingBar bar = ProgressBar(t, theme, told);
+            CanvasGroup chrome = StoryChrome(targetTransform);
+            RectTransform logo = Logo(targetTransform, theme, told);
+            LoadingBar bar = ProgressBar(targetTransform, theme, told);
 
-            var screen = t.gameObject.AddComponent<LoadingScreen>();
+            var screen = targetTransform.gameObject.AddComponent<LoadingScreen>();
             screen.Setup(group, logo, bar.fillArea, bar.fill, bar.tip, bar.shine, bar.percent, bar.tipText, dust, theme.glow, theme.loadingTips);
-            screen.SetupStory(told ? theme.story : null, cards, chrome, told ? StoryIntro(t, theme) : null);
+            screen.SetupStory(told ? theme.story : null, cards, chrome, told ? StoryIntro(targetTransform, theme) : null);
             var sound = new GameObject("Sound").AddComponent<SoundPlayer>();
             sound.Setup(theme.sounds);
             screen.SetupSound(sound);
@@ -190,40 +190,40 @@ namespace RoyalVault.EditorTools
         }
 
         // A dark fade along the top edge behind the story's logo
-        private static CanvasGroup StoryChrome(Transform t)
+        private static CanvasGroup StoryChrome(Transform targetTransform)
         {
-            RectTransform chrome = UiFactory.Stretch("Story Chrome", t);
+            RectTransform chrome = UiFactory.Stretch("Story Chrome", targetTransform);
             Image fade = Stretch("Top Fade", chrome, AssetDatabase.LoadAssetAtPath<Sprite>(Generated + "fade.png"));
-            RectTransform r = fade.rectTransform;
-            r.anchorMin = new Vector2(0f, 1f);
-            r.anchorMax = new Vector2(1f, 1f);
-            r.sizeDelta = new Vector2(0f, 340f);
-            r.anchoredPosition = new Vector2(0f, -170f);
-            r.localScale = new Vector3(1f, -1f, 1f);
+            RectTransform fadeRect = fade.rectTransform;
+            fadeRect.anchorMin = new Vector2(0f, 1f);
+            fadeRect.anchorMax = new Vector2(1f, 1f);
+            fadeRect.sizeDelta = new Vector2(0f, 340f);
+            fadeRect.anchoredPosition = new Vector2(0f, -170f);
+            fadeRect.localScale = new Vector3(1f, -1f, 1f);
             fade.color = new Color(1f, 1f, 1f, 0.75f);
             return chrome.gameObject.AddComponent<CanvasGroup>();
         }
 
-        private static RectTransform Logo(Transform t, ThemeDefinition theme, bool told)
+        private static RectTransform Logo(Transform targetTransform, ThemeDefinition theme, bool told)
         {
             Vector2 at = told ? new Vector2(0, 430) : new Vector2(0, 110);
             Vector2 size = told ? new Vector2(400, 142) : new Vector2(760, 270);
-            Image halo = UiFactory.Image("Halo", t, theme.glow, at, size * new Vector2(1.7f, 1.9f));
+            Image halo = UiFactory.Image("Halo", targetTransform, theme.glow, at, size * new Vector2(1.7f, 1.9f));
             halo.color = new Color(1f, 0.75f, 0.35f, told ? 0.16f : 0.22f);
             if (theme.look == ThemeLook.Emerald)
             {
-                return TextLogo(t, theme, at, size);
+                return TextLogo(targetTransform, theme, at, size);
             }
 
-            Image logo = UiFactory.Image("Logo", t, theme.logo, at, size);
+            Image logo = UiFactory.Image("Logo", targetTransform, theme.logo, at, size);
             logo.preserveAspect = true;
             return logo.rectTransform;
         }
 
         // The Emerald title in Cinzel with the sanctum's name beneath, sized to the logo's box
-        private static RectTransform TextLogo(Transform t, ThemeDefinition theme, Vector2 at, Vector2 size)
+        private static RectTransform TextLogo(Transform targetTransform, ThemeDefinition theme, Vector2 at, Vector2 size)
         {
-            RectTransform logo = UiFactory.Rect("Logo", t, at, size);
+            RectTransform logo = UiFactory.Rect("Logo", targetTransform, at, size);
             TextMeshProUGUI title = UiFactory.Text("Title", logo, theme.headingFont, "ROYAL VAULT", size.y * 0.42f, Color.white,
                                                    new Vector2(0, size.y * 0.1f), new Vector2(size.x * 1.4f, size.y * 0.55f), TextAlignmentOptions.Center, 6);
             title.enableVertexGradient = true;
@@ -241,10 +241,10 @@ namespace RoyalVault.EditorTools
         }
 
         // The gold track, its fill, a light sweeping along it, a bright tip, the percentage and the tips line
-        private static LoadingBar ProgressBar(Transform t, ThemeDefinition theme, bool told)
+        private static LoadingBar ProgressBar(Transform targetTransform, ThemeDefinition theme, bool told)
         {
-            float y = told ? -452f : -120f;
-            Image track = UiFactory.Image("Bar", t, theme.levelBar, new Vector2(0, y), new Vector2(told ? 620 : 780, told ? 50 : 64));
+            float yPosition = told ? -452f : -120f;
+            Image track = UiFactory.Image("Bar", targetTransform, theme.levelBar, new Vector2(0, yPosition), new Vector2(told ? 620 : 780, told ? 50 : 64));
             track.type = Image.Type.Sliced;
             track.pixelsPerUnitMultiplier = 131f / 64f;
             Vector2 fillSize = told ? new Vector2(584, 17) : new Vector2(734, 22);
@@ -260,16 +260,16 @@ namespace RoyalVault.EditorTools
             Image tip = UiFactory.Image("Tip", track.transform, theme.glow, Vector2.zero, new Vector2(70, 70));
             tip.color = new Color(1f, 0.93f, 0.7f, 0.9f);
             bar.tip = tip.rectTransform;
-            BarText(ref bar, t, theme, told, y);
+            BarText(ref bar, targetTransform, theme, told, yPosition);
             return bar;
         }
 
-        private static void BarText(ref LoadingBar bar, Transform t, ThemeDefinition theme, bool told, float y)
+        private static void BarText(ref LoadingBar bar, Transform targetTransform, ThemeDefinition theme, bool told, float yPosition)
         {
             bar.percent = told
-                ? UiFactory.Text("Percent", t, theme.headingFont, "0%", 20, theme.paleGold, new Vector2(370, y), new Vector2(90, 30), TextAlignmentOptions.Left)
-                : UiFactory.Text("Percent", t, theme.headingFont, "0%", 26, theme.paleGold, new Vector2(0, -178), new Vector2(200, 40));
-            bar.tipText = UiFactory.Text("Tip Text", t, theme.labelFont, "", told ? 15 : 19, theme.dimGold,
+                ? UiFactory.Text("Percent", targetTransform, theme.headingFont, "0%", 20, theme.paleGold, new Vector2(370, yPosition), new Vector2(90, 30), TextAlignmentOptions.Left)
+                : UiFactory.Text("Percent", targetTransform, theme.headingFont, "0%", 26, theme.paleGold, new Vector2(0, -178), new Vector2(200, 40));
+            bar.tipText = UiFactory.Text("Tip Text", targetTransform, theme.labelFont, "", told ? 15 : 19, theme.dimGold,
                                          new Vector2(0, told ? -498 : -222), new Vector2(900, 30), TextAlignmentOptions.Center, 30);
         }
     }

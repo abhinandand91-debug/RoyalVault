@@ -55,6 +55,20 @@ namespace RoyalVault.Unity
         // True while the seal is broken and the vault is open (a free spin round)
         public bool IsOpen => open;
 
+        //--------- Unity Methods ------
+        private void Update()
+        {
+            float now = Time.time;
+            BreatheLight(now);
+            Shake(now, Time.deltaTime);
+        }
+
+        private void OnDestroy()
+        {
+            animation.Stop();
+        }
+
+        //--------- Unity Methods ------
         public void Setup(RectTransform sealRect, Image faceImage, Image[] crackImages, Image[] pipImages, Image glowImage, Image magicImage,
                           UiParticleEmitter sparkEmitter)
         {
@@ -92,14 +106,14 @@ namespace RoyalVault.Unity
 
         private void ShowCracks(int stage)
         {
-            for (int i = 0; i < cracks.Length; i++)
+            for (int crackIndex = 0; crackIndex < cracks.Length; crackIndex++)
             {
-                cracks[i].enabled = i < stage;
+                cracks[crackIndex].enabled = crackIndex < stage;
             }
 
-            for (int i = 0; i < fractures.Length; i++)
+            for (int fractureIndex = 0; fractureIndex < fractures.Length; fractureIndex++)
             {
-                fractures[i].enabled = i < stage;
+                fractures[fractureIndex].enabled = fractureIndex < stage;
             }
         }
 
@@ -128,9 +142,9 @@ namespace RoyalVault.Unity
             }
 
             needed = Mathf.Clamp(needed, 1, pips.Length);
-            for (int i = 0; i < pips.Length; i++)
+            for (int pipIndex = 0; pipIndex < pips.Length; pipIndex++)
             {
-                pips[i].gameObject.SetActive(i < needed);
+                pips[pipIndex].gameObject.SetActive(pipIndex < needed);
             }
 
             string id = machine.Symbols[scatter].Id;
@@ -199,7 +213,7 @@ namespace RoyalVault.Unity
                 }
             }
 
-            for (int i = 0; i < found; i++)
+            for (int index = 0; index < found; index++)
             {
                 Crack();
             }
@@ -314,41 +328,29 @@ namespace RoyalVault.Unity
             }
         }
 
-        private void OnDestroy()
-        {
-            animation.Stop();
-        }
-
-        private void Update()
-        {
-            float t = Time.time;
-            BreatheLight(t);
-            Shake(t, Time.deltaTime);
-        }
-
         // A slow breath of light behind the seal and in its cracks; the open vault glows blue
-        private void BreatheLight(float t)
+        private void BreatheLight(float now)
         {
-            float breath = 0.5f + 0.5f * Mathf.Sin(t * 1.7f);
-            Color m = magicColour;
-            magic.color = new Color(m.r, m.g, m.b, open ? 0.55f + 0.3f * breath : 0.08f * lit + 0.04f * breath);
+            float breath = 0.5f + 0.5f * Mathf.Sin(now * 1.7f);
+            Color magicTint = magicColour;
+            magic.color = new Color(magicTint.r, magicTint.g, magicTint.b, open ? 0.55f + 0.3f * breath : 0.08f * lit + 0.04f * breath);
             magic.rectTransform.localScale = Vector3.one * (1f + (open ? 0.12f : 0.05f) * breath);
             foreach (Image crack in cracks)
             {
                 if (crack.enabled)
                 {
-                    crack.color = open ? new Color(m.r + 0.3f, m.g + 0.15f, m.b, 0.9f) : new Color(1f, 0.85f, 0.5f, 0.75f + 0.25f * breath);
+                    crack.color = open ? new Color(magicTint.r + 0.3f, magicTint.g + 0.15f, magicTint.b, 0.9f) : new Color(1f, 0.85f, 0.5f, 0.75f + 0.25f * breath);
                 }
             }
         }
 
         // A struck seal trembles, settling over a third of a second
-        private void Shake(float t, float deltaTime)
+        private void Shake(float now, float deltaTime)
         {
             if (shake > 0f)
             {
                 shake = Mathf.MoveTowards(shake, 0f, deltaTime * 3f);
-                seal.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 60f) * 4f * shake);
+                seal.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(now * 60f) * 4f * shake);
             }
             else
             {

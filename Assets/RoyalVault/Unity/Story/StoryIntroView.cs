@@ -40,6 +40,21 @@ namespace RoyalVault.Unity
         public event Action PageTurned;
         public bool ShowsEnter => enterButton != null && enterButton.gameObject.activeSelf;
 
+        //--------- Unity Methods ------
+        private void Awake()
+        {
+            tapArea.onClick.AddListener(Advance);
+            skipButton.onClick.AddListener(Skip);
+            enterButton.onClick.AddListener(Enter);
+            Hide();
+        }
+
+        private void OnDisable()
+        {
+            tweens.StopAll();
+        }
+
+        //--------- Unity Methods ------
         public void Setup(CanvasGroup canvasGroup, StoryCardView[] storyCards, RectTransform top, RectTransform bottom, Button tap, Button skip,
                           CanvasGroup prompt, Button enter)
         {
@@ -53,14 +68,6 @@ namespace RoyalVault.Unity
             enterButton = enter;
         }
 
-        private void Awake()
-        {
-            tapArea.onClick.AddListener(Advance);
-            skipButton.onClick.AddListener(Skip);
-            enterButton.onClick.AddListener(Enter);
-            Hide();
-        }
-
         public void Advance() => advance = true;
         public void Skip() => skipped = true;
         public void Enter() => entered = true;
@@ -68,9 +75,9 @@ namespace RoyalVault.Unity
         public IEnumerator Tell(StoryDefinition story, (StoryDefinition.Scene scene, int number)[] scenes)
         {
             yield return Open();
-            for (int i = 0; i < scenes.Length && !skipped; i++, Page = i)
+            for (int index = 0; index < scenes.Length && !skipped; index++, Page = index)
             {
-                yield return TellScene(story, scenes[i], cards[i % cards.Length], i == scenes.Length - 1);
+                yield return TellScene(story, scenes[index], cards[index % cards.Length], index == scenes.Length - 1);
             }
 
             yield return Close();
@@ -146,7 +153,7 @@ namespace RoyalVault.Unity
             gameObject.SetActive(true);
             group.alpha = 1f;
             group.blocksRaycasts = true;
-            yield return Tween.Custom(this, 0f, 1f, 0.6f, (view, k) => view.SetBars(k), Ease.OutCubic).ToYieldInstruction();
+            yield return Tween.Custom(this, 0f, 1f, 0.6f, (view, progress) => view.SetBars(progress), Ease.OutCubic).ToYieldInstruction();
         }
 
         private IEnumerator Close()
@@ -169,15 +176,10 @@ namespace RoyalVault.Unity
             IsPlaying = false;
         }
 
-        private void SetBars(float k)
+        private void SetBars(float progress)
         {
-            topBar.sizeDelta = new Vector2(0f, barHeight * k);
-            bottomBar.sizeDelta = new Vector2(0f, barHeight * k);
-        }
-
-        private void OnDisable()
-        {
-            tweens.StopAll();
+            topBar.sizeDelta = new Vector2(0f, barHeight * progress);
+            bottomBar.sizeDelta = new Vector2(0f, barHeight * progress);
         }
     }
 }

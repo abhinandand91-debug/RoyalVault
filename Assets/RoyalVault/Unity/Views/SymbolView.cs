@@ -36,6 +36,23 @@ namespace RoyalVault.Unity
         public SymbolStyle Style => art != null ? art.style : SymbolStyle.Card;
         public bool IsCelebrating => pulse != null;
 
+        //--------- Unity Methods ------
+        private void Update()
+        {
+            FadeFlash(Time.deltaTime);
+        }
+
+        private void OnDestroy()
+        {
+            glint.Stop();
+            landing.Stop();
+            if (own != null)
+            {
+                Destroy(own);
+            }
+        }
+
+        //--------- Unity Methods ------
         public static SymbolView Create(Transform parent, Vector2 size, Sprite glowSprite, Material symbolMaterial = null)
         {
             RectTransform root = UiFactory.Rect("Symbol", parent, Vector2.zero, size);
@@ -49,16 +66,6 @@ namespace RoyalVault.Unity
             view.shared = symbolMaterial;
             view.image.material = symbolMaterial;
             return view;
-        }
-
-        private void OnDestroy()
-        {
-            glint.Stop();
-            landing.Stop();
-            if (own != null)
-            {
-                Destroy(own);
-            }
         }
 
         public void SetSymbol(int index, ThemeDefinition.SymbolArt symbolArt)
@@ -177,11 +184,6 @@ namespace RoyalVault.Unity
             }
         }
 
-        private void Update()
-        {
-            FadeFlash(Time.deltaTime);
-        }
-
         // The win flash fades; once nothing is lit the symbol goes back to the shared material so it batches again
         private void FadeFlash(float deltaTime)
         {
@@ -208,11 +210,11 @@ namespace RoyalVault.Unity
         private IEnumerator Pulse(float seconds)
         {
             SymbolStyle style = Style;
-            Color g = GlowColour();
+            Color glowColor = GlowColour();
             Material lit = Lit();
             if (lit != null)
             {
-                lit.SetColor(ShineColor, Color.Lerp(Color.white, new Color(g.r, g.g, g.b, 1f), 0.35f));
+                lit.SetColor(ShineColor, Color.Lerp(Color.white, new Color(glowColor.r, glowColor.g, glowColor.b, 1f), 0.35f));
             }
 
             bool grand = style == SymbolStyle.Wild || style == SymbolStyle.Jackpot || style == SymbolStyle.Scatter;
@@ -223,33 +225,33 @@ namespace RoyalVault.Unity
             }
 
             // the pop: in fast with a little overshoot, settling to the pulse
-            float t = 0f;
+            float time = 0f;
             const float popTime = 0.3f;
-            while (t < popTime && t < seconds)
+            while (time < popTime && time < seconds)
             {
-                float k = t / popTime;
-                float up = Easing.Evaluate(Mathf.Min(1f, k * 1.7f), Ease.OutBack);
-                image.rectTransform.localScale = Vector3.one * Mathf.LerpUnclamped(1f, pop, up) * (1f - 0.06f * k);
-                glow.color = new Color(g.r, g.g, g.b, 0.9f * k);
-                t += Time.deltaTime;
+                float popProgress = time / popTime;
+                float up = Easing.Evaluate(Mathf.Min(1f, popProgress * 1.7f), Ease.OutBack);
+                image.rectTransform.localScale = Vector3.one * Mathf.LerpUnclamped(1f, pop, up) * (1f - 0.06f * popProgress);
+                glow.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0.9f * popProgress);
+                time += Time.deltaTime;
                 yield return null;
             }
 
             // then a gentle pulse while a shine sweeps across every 1.3 s
             float sweep = 0f;
-            while (t < seconds)
+            while (time < seconds)
             {
-                float k = Mathf.Sin((t - popTime) * Mathf.PI * 2f * 0.9f) * 0.5f + 0.5f;
-                image.rectTransform.localScale = Vector3.one * (1.04f + 0.06f * k + (grand ? 0.03f : 0f));
+                float pulseAmount = Mathf.Sin((time - popTime) * Mathf.PI * 2f * 0.9f) * 0.5f + 0.5f;
+                image.rectTransform.localScale = Vector3.one * (1.04f + 0.06f * pulseAmount + (grand ? 0.03f : 0f));
                 if (style == SymbolStyle.Gem)
                 {
-                    image.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 3.1f) * 2.5f);
+                    image.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(time * 3.1f) * 2.5f);
                 }
 
-                glow.color = new Color(g.r, g.g, g.b, 0.4f + 0.45f * k);
+                glow.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0.4f + 0.45f * pulseAmount);
                 sweep += Time.deltaTime / 1.3f;
                 Shine(Mathf.Lerp(-0.4f, 1.4f, Mathf.Clamp01(Mathf.Repeat(sweep, 1f) / 0.75f)));
-                t += Time.deltaTime;
+                time += Time.deltaTime;
                 yield return null;
             }
             pulse = null;
@@ -262,13 +264,13 @@ namespace RoyalVault.Unity
             CharacterAnimation motion = art.winAnimation;
             CharacterAnimation.Clip clip = motion.action.IsValid ? motion.action : motion.idle;
             image.rectTransform.localScale = Vector3.one / Mathf.Clamp(motion.figureShare, 0.1f, 1f);
-            Color g = GlowColour();
-            float t = 0f;
-            while (t < seconds)
+            Color glowColor = GlowColour();
+            float time = 0f;
+            while (time < seconds)
             {
-                image.sprite = clip.frames[Mathf.FloorToInt(t * motion.framesPerSecond) % clip.frames.Length];
-                glow.color = new Color(g.r, g.g, g.b, 0.35f + 0.25f * Mathf.Sin(t * 5f));
-                t += Time.deltaTime;
+                image.sprite = clip.frames[Mathf.FloorToInt(time * motion.framesPerSecond) % clip.frames.Length];
+                glow.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0.35f + 0.25f * Mathf.Sin(time * 5f));
+                time += Time.deltaTime;
                 yield return null;
             }
             pulse = null;

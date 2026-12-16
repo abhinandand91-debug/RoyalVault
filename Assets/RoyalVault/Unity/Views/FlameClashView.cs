@@ -96,9 +96,9 @@ namespace RoyalVault.Unity
 
         private void HideAll()
         {
-            foreach (Image f in fireballs)
+            foreach (Image fireball in fireballs)
             {
-                f.gameObject.SetActive(false);
+                fireball.gameObject.SetActive(false);
             }
 
             if (flash != null)
@@ -106,14 +106,14 @@ namespace RoyalVault.Unity
                 flash.color = new Color(1f, 1f, 1f, 0f);
             }
 
-            foreach (Image r in rings)
+            foreach (Image ring in rings)
             {
-                r.gameObject.SetActive(false);
+                ring.gameObject.SetActive(false);
             }
 
-            foreach (UiParticleEmitter t in trails)
+            foreach (UiParticleEmitter trail in trails)
             {
-                t.Intensity = 0f;
+                trail.Intensity = 0f;
             }
         }
 
@@ -155,12 +155,12 @@ namespace RoyalVault.Unity
 
         private static IEnumerator WindUp(List<CharacterView> active)
         {
-            foreach (CharacterView g in active)
+            foreach (CharacterView guardian in active)
             {
-                g.WindUp();
+                guardian.WindUp();
             }
 
-            for (float t = 0f; t < 1.8f && active.Exists(g => !g.ReadyToThrow); t += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < 1.8f && active.Exists(guardian => !guardian.ReadyToThrow); elapsed += Time.deltaTime)
             {
                 yield return null;
             }
@@ -172,12 +172,12 @@ namespace RoyalVault.Unity
             // a lone guardian throws one flame
             int count = Mathf.Min(active.Count == 1 ? 1 : 2, fireballs.Length);
             var starts = new Vector2[count];
-            for (int i = 0; i < count; i++)
+            for (int index = 0; index < count; index++)
             {
-                starts[i] = i < active.Count ? (Vector2)layer.InverseTransformPoint(active[i].HandPosition) : fallbackStarts[i];
-                if (i < active.Count)
+                starts[index] = index < active.Count ? (Vector2)layer.InverseTransformPoint(active[index].HandPosition) : fallbackStarts[index];
+                if (index < active.Count)
                 {
-                    active[i].Release();
+                    active[index].Release();
                 }
             }
             if (count == 2 && starts[0].x > starts[1].x)
@@ -191,52 +191,52 @@ namespace RoyalVault.Unity
 
         private IEnumerator Fly(Vector2[] starts)
         {
-            for (int i = 0; i < starts.Length; i++)
+            for (int startIndex = 0; startIndex < starts.Length; startIndex++)
             {
-                Light(i);
+                Light(startIndex);
             }
 
-            for (float t = 0f; t < flightSeconds;)
+            for (float elapsed = 0f; elapsed < flightSeconds;)
             {
-                t += Time.deltaTime;
-                float k = Mathf.Clamp01(t / flightSeconds);
-                float e = k * k * (1.6f - 0.6f * k); // slow off the hand, fast into the clash
-                for (int i = 0; i < starts.Length; i++)
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / flightSeconds);
+                float eased = progress * progress * (1.6f - 0.6f * progress); // slow off the hand, fast into the clash
+                for (int startIndex = 0; startIndex < starts.Length; startIndex++)
                 {
-                    PlaceBall(i, starts[i], e, t);
+                    PlaceBall(startIndex, starts[startIndex], eased, elapsed);
                 }
 
                 yield return null;
             }
         }
 
-        private void Light(int i)
+        private void Light(int ballIndex)
         {
-            fireballs[i].gameObject.SetActive(true);
-            fireballs[i].color = new Color(magic.r, magic.g, magic.b, 0.95f);
-            trails[i].StartColor = Whiter(0.6f, 0.95f);
-            trails[i].EndColor = new Color(magic.r, magic.g, magic.b, 0f);
-            trails[i].Intensity = 1f;
+            fireballs[ballIndex].gameObject.SetActive(true);
+            fireballs[ballIndex].color = new Color(magic.r, magic.g, magic.b, 0.95f);
+            trails[ballIndex].StartColor = Whiter(0.6f, 0.95f);
+            trails[ballIndex].EndColor = new Color(magic.r, magic.g, magic.b, 0f);
+            trails[ballIndex].Intensity = 1f;
         }
 
         // Along a rising arc into the meeting point
-        private void PlaceBall(int i, Vector2 start, float e, float t)
+        private void PlaceBall(int ballIndex, Vector2 start, float eased, float time)
         {
             Vector2 control = Vector2.Lerp(start, meetingPoint, 0.5f) + new Vector2(0f, 170f);
-            Vector2 p = Mathf.Pow(1f - e, 2f) * start + 2f * (1f - e) * e * control + e * e * meetingPoint;
-            fireballs[i].rectTransform.anchoredPosition = p;
-            float pulse = 1f + 0.12f * Mathf.Sin(t * 40f + i);
-            fireballs[i].rectTransform.localScale = Vector3.one * Mathf.Lerp(0.7f, 1.25f, e) * pulse;
-            cores[i].rectTransform.localScale = Vector3.one * (0.9f + 0.2f * Mathf.Sin(t * 55f));
-            trails[i].Origin = p - ((RectTransform)trails[i].transform).anchoredPosition;
+            Vector2 position = Mathf.Pow(1f - eased, 2f) * start + 2f * (1f - eased) * eased * control + eased * eased * meetingPoint;
+            fireballs[ballIndex].rectTransform.anchoredPosition = position;
+            float pulse = 1f + 0.12f * Mathf.Sin(time * 40f + ballIndex);
+            fireballs[ballIndex].rectTransform.localScale = Vector3.one * Mathf.Lerp(0.7f, 1.25f, eased) * pulse;
+            cores[ballIndex].rectTransform.localScale = Vector3.one * (0.9f + 0.2f * Mathf.Sin(time * 55f));
+            trails[ballIndex].Origin = position - ((RectTransform)trails[ballIndex].transform).anchoredPosition;
         }
 
         private IEnumerator Clash(int count)
         {
-            for (int i = 0; i < count; i++)
+            for (int index = 0; index < count; index++)
             {
-                fireballs[i].gameObject.SetActive(false);
-                trails[i].Intensity = 0f;
+                fireballs[index].gameObject.SetActive(false);
+                trails[index].Intensity = 0f;
             }
             Clashed?.Invoke();
             UiVfx.Play(impactVfx, layer, meetingPoint, vfxScale, 3f);
@@ -276,20 +276,20 @@ namespace RoyalVault.Unity
             }
 
             Transform machine = shakeTarget;
-            foreach (CharacterView g in active)
+            foreach (CharacterView characterView in active)
             {
-                Transform t = g.transform;
-                if (t.parent != machine.parent || t.GetSiblingIndex() > machine.GetSiblingIndex())
+                Transform guardianTransform = characterView.transform;
+                if (guardianTransform.parent != machine.parent || guardianTransform.GetSiblingIndex() > machine.GetSiblingIndex())
                 {
                     continue;
                 }
 
-                lifted.Add((t, t.GetSiblingIndex()));
+                lifted.Add((guardianTransform, guardianTransform.GetSiblingIndex()));
             }
             // move the later ones first so the remembered indices stay right
-            for (int i = lifted.Count - 1; i >= 0; i--)
+            for (int liftedIndex = lifted.Count - 1; liftedIndex >= 0; liftedIndex--)
             {
-                lifted[i].Item1.SetSiblingIndex(machine.GetSiblingIndex());
+                lifted[liftedIndex].Item1.SetSiblingIndex(machine.GetSiblingIndex());
             }
 
             return lifted;
@@ -306,18 +306,18 @@ namespace RoyalVault.Unity
         // Shockwaves blasting out one after another
         private void Rings()
         {
-            for (int i = 0; i < rings.Length; i++)
+            for (int ringIndex = 0; ringIndex < rings.Length; ringIndex++)
             {
-                Image ring = rings[i];
-                Color c = i == 0 ? Whiter(0.5f, 1f) : new Color(1f, 0.85f, 0.5f, 1f);
-                float seconds = 0.7f + 0.2f * i;
-                float delay = 0.1f * i;
+                Image ring = rings[ringIndex];
+                Color ballColor = ringIndex == 0 ? Whiter(0.5f, 1f) : new Color(1f, 0.85f, 0.5f, 1f);
+                float seconds = 0.7f + 0.2f * ringIndex;
+                float delay = 0.1f * ringIndex;
                 ring.gameObject.SetActive(true);
                 ring.rectTransform.anchoredPosition = meetingPoint;
                 ring.rectTransform.localScale = Vector3.one * 0.2f;
-                ring.color = new Color(c.r, c.g, c.b, 0f);
-                Tween.Scale(ring.rectTransform, 0.2f, 3.2f + i, seconds, Ease.OutCubic, startDelay: delay);
-                Tween.Color(ring, c, new Color(c.r, c.g, c.b, 0f), seconds, Ease.Linear, startDelay: delay);
+                ring.color = new Color(ballColor.r, ballColor.g, ballColor.b, 0f);
+                Tween.Scale(ring.rectTransform, 0.2f, 3.2f + ringIndex, seconds, Ease.OutCubic, startDelay: delay);
+                Tween.Color(ring, ballColor, new Color(ballColor.r, ballColor.g, ballColor.b, 0f), seconds, Ease.Linear, startDelay: delay);
             }
         }
 

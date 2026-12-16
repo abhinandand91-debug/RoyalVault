@@ -32,6 +32,18 @@ namespace GameKit
 
         public bool AnyOpen => open.Count > 0;
 
+        //--------- Unity Methods ------
+        private void Awake()
+        {
+            WireBackdrop();
+        }
+
+        private void OnDisable()
+        {
+            tweens.StopAll();
+        }
+
+        //--------- Unity Methods ------
         public void Setup(Image backdropImage, Button backdropTap)
         {
             backdrop = backdropImage;
@@ -41,11 +53,6 @@ namespace GameKit
             {
                 WireBackdrop();
             }
-        }
-
-        private void Awake()
-        {
-            WireBackdrop();
         }
 
         private void WireBackdrop()
@@ -198,11 +205,11 @@ namespace GameKit
 
         private DialogHandle TopWithBackdrop()
         {
-            for (int i = open.Count - 1; i >= 0; i--)
+            for (int index = open.Count - 1; index >= 0; index--)
             {
-                if (open[i].View.Definition.backdropAlpha > 0f)
+                if (open[index].View.Definition.backdropAlpha > 0f)
                 {
-                    return open[i];
+                    return open[index];
                 }
             }
 
@@ -254,11 +261,6 @@ namespace GameKit
             }
 
             return stack;
-        }
-
-        private void OnDisable()
-        {
-            tweens.StopAll();
         }
     }
 }

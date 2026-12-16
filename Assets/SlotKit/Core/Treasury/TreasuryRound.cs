@@ -61,11 +61,11 @@ namespace SlotKit
         public long CreditsAfter(int picks)
         {
             long credits = 0;
-            for (int i = 0; i < picks && i < Order.Length; i++)
+            for (int index = 0; index < picks && index < Order.Length; index++)
             {
-                if (Order[i].Prize == UrnPrize.Credits)
+                if (Order[index].Prize == UrnPrize.Credits)
                 {
-                    credits += Order[i].TotalBets * TotalBet;
+                    credits += Order[index].TotalBets * TotalBet;
                 }
             }
 
@@ -76,9 +76,9 @@ namespace SlotKit
         public int MultiplierAfter(int picks)
         {
             int multiplier = 1;
-            for (int i = 0; i < picks && i < Order.Length; i++)
+            for (int index = 0; index < picks && index < Order.Length; index++)
             {
-                if (Order[i].Prize == UrnPrize.Multiplier)
+                if (Order[index].Prize == UrnPrize.Multiplier)
                 {
                     multiplier++;
                 }
@@ -91,13 +91,13 @@ namespace SlotKit
         public int ShieldsAfter(int picks)
         {
             int shields = 0;
-            for (int i = 0; i < picks && i < Order.Length; i++)
+            for (int index = 0; index < picks && index < Order.Length; index++)
             {
-                if (Order[i].Prize == UrnPrize.Shield)
+                if (Order[index].Prize == UrnPrize.Shield)
                 {
                     shields++;
                 }
-                else if (Order[i].Prize == UrnPrize.Eye && shields > 0)
+                else if (Order[index].Prize == UrnPrize.Eye && shields > 0)
                 {
                     shields--;
                 }
@@ -137,9 +137,9 @@ namespace SlotKit
         private static int Fill(Urn[] order, int start, int count, Urn urn)
         {
             int end = System.Math.Min(order.Length, start + count);
-            for (int i = start; i < end; i++)
+            for (int index = start; index < end; index++)
             {
-                order[i] = urn;
+                order[index] = urn;
             }
 
             return end;
@@ -154,12 +154,12 @@ namespace SlotKit
             }
 
             int roll = random.Next(total);
-            for (int i = 0; i < values.Length; i++)
+            for (int valueIndex = 0; valueIndex < values.Length; valueIndex++)
             {
-                roll -= weights[i];
+                roll -= weights[valueIndex];
                 if (roll < 0)
                 {
-                    return values[i];
+                    return values[valueIndex];
                 }
             }
 
@@ -168,10 +168,10 @@ namespace SlotKit
 
         private static void Shuffle(Urn[] order, IRandom random)
         {
-            for (int i = order.Length - 1; i > 0; i--)
+            for (int index = order.Length - 1; index > 0; index--)
             {
-                int j = random.Next(i + 1);
-                (order[i], order[j]) = (order[j], order[i]);
+                int swapIndex = random.Next(index + 1);
+                (order[index], order[swapIndex]) = (order[swapIndex], order[index]);
             }
         }
 
@@ -187,16 +187,16 @@ namespace SlotKit
             }
 
             int pick = random.Next(credits);
-            for (int i = 1; i < order.Length; i++)
+            for (int orderIndex = 1; orderIndex < order.Length; orderIndex++)
             {
-                if (order[i].Prize != UrnPrize.Credits)
+                if (order[orderIndex].Prize != UrnPrize.Credits)
                 {
                     continue;
                 }
 
                 if (pick == 0)
                 {
-                    (order[0], order[i]) = (order[i], order[0]);
+                    (order[0], order[orderIndex]) = (order[orderIndex], order[0]);
                     return;
                 }
 
@@ -208,17 +208,17 @@ namespace SlotKit
         private static int CountPicks(Urn[] order)
         {
             int shields = 0;
-            for (int i = 0; i < order.Length; i++)
+            for (int orderIndex = 0; orderIndex < order.Length; orderIndex++)
             {
-                if (order[i].Prize == UrnPrize.Shield)
+                if (order[orderIndex].Prize == UrnPrize.Shield)
                 {
                     shields++;
                 }
-                else if (order[i].Prize == UrnPrize.Eye)
+                else if (order[orderIndex].Prize == UrnPrize.Eye)
                 {
                     if (shields == 0)
                     {
-                        return i + 1;
+                        return orderIndex + 1;
                     }
 
                     shields--;

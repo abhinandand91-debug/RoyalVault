@@ -34,6 +34,20 @@ namespace GameKit
         // A hint is on screen or waiting its turn
         public bool IsShowing => IsOpen || waiting;
 
+        //--------- Unity Methods ------
+        protected override void Awake()
+        {
+            base.Awake();
+            tapArea.onClick.AddListener(() => advance = true);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            tweens.StopAll();
+        }
+
+        //--------- Unity Methods ------
         public void Setup(RectTransform[] shadeRects, RectTransform ringRect, RectTransform bubbleRect, TextMeshProUGUI messageText, Button tap)
         {
             shades = shadeRects;
@@ -41,12 +55,6 @@ namespace GameKit
             bubble = bubbleRect;
             message = messageText;
             tapArea = tap;
-        }
-
-        protected override void Awake()
-        {
-            base.Awake();
-            tapArea.onClick.AddListener(() => advance = true);
         }
 
         public void Advance() => advance = true;
@@ -99,11 +107,11 @@ namespace GameKit
             hole.yMin -= padding;
             hole.yMax += padding;
             Vector2 size = ((RectTransform)transform).rect.size;
-            float l = -size.x / 2f, r = size.x / 2f, b = -size.y / 2f, t = size.y / 2f;
-            Place(shades[0], l, hole.xMin, b, t);
-            Place(shades[1], hole.xMax, r, b, t);
-            Place(shades[2], hole.xMin, hole.xMax, hole.yMax, t);
-            Place(shades[3], hole.xMin, hole.xMax, b, hole.yMin);
+            float left = -size.x / 2f, right = size.x / 2f, bottom = -size.y / 2f, time = size.y / 2f;
+            Place(shades[0], left, hole.xMin, bottom, time);
+            Place(shades[1], hole.xMax, right, bottom, time);
+            Place(shades[2], hole.xMin, hole.xMax, hole.yMax, time);
+            Place(shades[3], hole.xMin, hole.xMax, bottom, hole.yMin);
             ring.anchoredPosition = hole.center;
             ring.sizeDelta = Vector2.one * Mathf.Max(hole.width, hole.height) * 1.25f;
             return hole;
@@ -121,12 +129,6 @@ namespace GameKit
         {
             shade.anchoredPosition = new Vector2((xMin + xMax) / 2f, (yMin + yMax) / 2f);
             shade.sizeDelta = new Vector2(Mathf.Max(0f, xMax - xMin), Mathf.Max(0f, yMax - yMin));
-        }
-
-        protected override void OnDisable()
-        {
-            base.OnDisable();
-            tweens.StopAll();
         }
     }
 }

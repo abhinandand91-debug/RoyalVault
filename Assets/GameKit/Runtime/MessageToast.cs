@@ -28,7 +28,7 @@ namespace GameKit
         // Stays up for its time unless a newer message takes its place
         protected override IEnumerator Content()
         {
-            for (float t = 0f; t < seconds && !CloseRequested; t += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < seconds && !CloseRequested; elapsed += Time.deltaTime)
             {
                 yield return null;
             }

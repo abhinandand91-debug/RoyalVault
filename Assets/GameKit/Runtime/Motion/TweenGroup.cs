@@ -73,19 +73,19 @@ namespace GameKit
         // Finished handles are dropped as new ones arrive, so the lists never grow
         private void Prune()
         {
-            for (int i = tweens.Count - 1; i >= 0; i--)
+            for (int index = tweens.Count - 1; index >= 0; index--)
             {
-                if (!tweens[i].isAlive)
+                if (!tweens[index].isAlive)
                 {
-                    tweens.RemoveAt(i);
+                    tweens.RemoveAt(index);
                 }
             }
 
-            for (int i = sequences.Count - 1; i >= 0; i--)
+            for (int index = sequences.Count - 1; index >= 0; index--)
             {
-                if (!sequences[i].isAlive)
+                if (!sequences[index].isAlive)
                 {
-                    sequences.RemoveAt(i);
+                    sequences.RemoveAt(index);
                 }
             }
         }

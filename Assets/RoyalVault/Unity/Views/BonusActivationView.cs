@@ -27,6 +27,14 @@ namespace RoyalVault.Unity
         private MachineView machine;
         private List<GridPosition> cells;
 
+        //--------- Unity Methods ------
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            tweens.StopAll();
+        }
+
+        //--------- Unity Methods ------
         public void Setup(RectTransform crestRect, RectTransform ringRect, CanvasGroup bannerGroup, Image[] linkImages)
         {
             crest = crestRect;
@@ -50,9 +58,9 @@ namespace RoyalVault.Unity
         {
             crest.localScale = Vector3.zero;
             banner.alpha = 0f;
-            for (int i = 0; i < links.Length; i++)
+            for (int linkIndex = 0; linkIndex < links.Length; linkIndex++)
             {
-                PlaceLink(i);
+                PlaceLink(linkIndex);
             }
         }
 
@@ -80,10 +88,10 @@ namespace RoyalVault.Unity
         {
             machine.HighlightCells(cells, 2.6f);
             int count = Mathf.Min(cells.Count, links.Length);
-            for (int i = 0; i < count; i++)
+            for (int index = 0; index < count; index++)
             {
-                tweens.Add(Tween.ScaleX(links[i].rectTransform, 0f, 1f, 0.4f, Ease.OutCubic, startDelay: i * LinkStagger));
-                tweens.Add(UiMotion.Pulse(links[i], 0.55f, 1f, 0.8f));
+                tweens.Add(Tween.ScaleX(links[index].rectTransform, 0f, 1f, 0.4f, Ease.OutCubic, startDelay: index * LinkStagger));
+                tweens.Add(UiMotion.Pulse(links[index], 0.55f, 1f, 0.8f));
             }
 
             yield return Waits.Seconds(0.4f + count * LinkStagger);
@@ -97,12 +105,6 @@ namespace RoyalVault.Unity
 
         protected override void OnClosed()
         {
-            tweens.StopAll();
-        }
-
-        protected override void OnDisable()
-        {
-            base.OnDisable();
             tweens.StopAll();
         }
     }

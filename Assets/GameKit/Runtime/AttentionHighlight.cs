@@ -23,6 +23,13 @@ namespace GameKit
 
         private readonly TweenGroup tweens = new TweenGroup(5);
 
+        //--------- Unity Methods ------
+        private void OnDisable()
+        {
+            tweens.StopAll();
+        }
+
+        //--------- Unity Methods ------
         public void Setup(RectTransform targetRect, Graphic haloGraphic, RectTransform shineRect)
         {
             target = targetRect;
@@ -88,11 +95,6 @@ namespace GameKit
             Color colour = graphic.color;
             colour.a = alpha;
             graphic.color = colour;
-        }
-
-        private void OnDisable()
-        {
-            tweens.StopAll();
         }
     }
 }

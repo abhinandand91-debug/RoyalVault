@@ -23,6 +23,16 @@ namespace RoyalVault.Unity
         // plaque slot for each tier, -1 when the tier has no plaque
         private int[] slotOfTier = new int[0];
 
+        //--------- Unity Methods ------
+        private void OnDestroy()
+        {
+            if (pool != null)
+            {
+                pool.Changed -= OnChanged;
+            }
+        }
+
+        //--------- Unity Methods ------
         public void Setup(Image[] plaqueImages, TextMeshProUGUI[] nameLabels, CountingText[] valueLabels)
         {
             plaques = plaqueImages;
@@ -57,14 +67,6 @@ namespace RoyalVault.Unity
             }
 
             pool.Changed += OnChanged;
-        }
-
-        private void OnDestroy()
-        {
-            if (pool != null)
-            {
-                pool.Changed -= OnChanged;
-            }
         }
 
         private void OnChanged(int tier)

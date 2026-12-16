@@ -37,6 +37,13 @@ namespace RoyalVault.Unity
 
         public CanvasGroup Group => group;
 
+        //--------- Unity Methods ------
+        private void Update()
+        {
+            Animate(Time.time - shownAt);
+        }
+
+        //--------- Unity Methods ------
         public void Setup(CanvasGroup canvasGroup, Image artImage, Image[] figureImages, TextMeshProUGUI chapterText, TextMeshProUGUI titleText,
                           TextMeshProUGUI captionText, TypewriterText captionTypewriter = null)
         {
@@ -115,73 +122,68 @@ namespace RoyalVault.Unity
         private void PlaceFigures(StoryDefinition.Figure[] cast)
         {
             figureHome = new Vector2[figures.Length];
-            for (int i = 0; i < figures.Length; i++)
+            for (int figureIndex = 0; figureIndex < figures.Length; figureIndex++)
             {
-                StoryDefinition.Figure figure = i < cast.Length ? cast[i] : null;
+                StoryDefinition.Figure figure = figureIndex < cast.Length ? cast[figureIndex] : null;
                 bool show = figure != null && figure.sprite != null;
-                figures[i].gameObject.SetActive(show);
+                figures[figureIndex].gameObject.SetActive(show);
                 if (show)
                 {
-                    PlaceFigure(figures[i], figure);
+                    PlaceFigure(figures[figureIndex], figure);
                 }
 
-                figureHome[i] = show ? figure.position : Vector2.zero;
+                figureHome[figureIndex] = show ? figure.position : Vector2.zero;
             }
         }
 
         private static void PlaceFigure(Image image, StoryDefinition.Figure figure)
         {
             image.sprite = figure.sprite;
-            Rect r = figure.sprite.rect;
-            image.rectTransform.sizeDelta = new Vector2(figure.height * r.width / r.height, figure.height);
+            Rect spriteRect = figure.sprite.rect;
+            image.rectTransform.sizeDelta = new Vector2(figure.height * spriteRect.width / spriteRect.height, figure.height);
             image.rectTransform.localScale = new Vector3(figure.mirrored ? -1f : 1f, 1f, 1f);
         }
 
-        private void Update()
-        {
-            Animate(Time.time - shownAt);
-        }
-
         // The slow camera push, the figures' sway, and the words appearing one after another
-        private void Animate(float t)
+        private void Animate(float elapsed)
         {
-            PushCamera(t);
-            MoveFigures(t);
-            Reveal(chapter, t - 0.25f);
-            Reveal(title, t - 0.45f);
-            Reveal(caption, t - 0.8f);
+            PushCamera(elapsed);
+            MoveFigures(elapsed);
+            Reveal(chapter, elapsed - 0.25f);
+            Reveal(title, elapsed - 0.45f);
+            Reveal(caption, elapsed - 0.8f);
         }
 
-        private void PushCamera(float t)
+        private void PushCamera(float elapsed)
         {
-            float k = Mathf.Clamp01(t / (duration + 1.5f));
-            art.rectTransform.localScale = Vector3.one * (1f + push * (Easing.Evaluate(k, Ease.OutCubic) * 0.6f + k * 0.4f));
+            float progress = Mathf.Clamp01(elapsed / (duration + 1.5f));
+            art.rectTransform.localScale = Vector3.one * (1f + push * (Easing.Evaluate(progress, Ease.OutCubic) * 0.6f + progress * 0.4f));
         }
 
         // Figures step in from their side of the screen, then sway gently
-        private void MoveFigures(float t)
+        private void MoveFigures(float elapsed)
         {
-            float enter = Easing.Evaluate(Mathf.Clamp01((t - 0.2f) / 0.9f), Ease.OutCubic);
-            for (int i = 0; i < figures.Length && i < figureHome.Length; i++)
+            float enter = Easing.Evaluate(Mathf.Clamp01((elapsed - 0.2f) / 0.9f), Ease.OutCubic);
+            for (int index = 0; index < figures.Length && index < figureHome.Length; index++)
             {
-                if (!figures[i].gameObject.activeSelf)
+                if (!figures[index].gameObject.activeSelf)
                 {
                     continue;
                 }
 
-                Vector2 home = figureHome[i];
+                Vector2 home = figureHome[index];
                 float side = Mathf.Sign(home.x);
-                figures[i].rectTransform.anchoredPosition = home + new Vector2(side * figureEntrance * (1f - enter), 6f * Mathf.Sin(t * 0.8f + i));
-                figures[i].color = new Color(1f, 1f, 1f, enter);
+                figures[index].rectTransform.anchoredPosition = home + new Vector2(side * figureEntrance * (1f - enter), 6f * Mathf.Sin(elapsed * 0.8f + index));
+                figures[index].color = new Color(1f, 1f, 1f, enter);
             }
         }
 
         // Text fades in and rises into place
-        private static void Reveal(TextMeshProUGUI text, float t)
+        private static void Reveal(TextMeshProUGUI text, float elapsed)
         {
-            float k = Easing.Evaluate(Mathf.Clamp01(t / 0.7f), Ease.OutCubic);
-            text.alpha = k;
-            text.margin = new Vector4(0f, (1f - k) * 36f, 0f, 0f);
+            float progress = Easing.Evaluate(Mathf.Clamp01(elapsed / 0.7f), Ease.OutCubic);
+            text.alpha = progress;
+            text.margin = new Vector4(0f, (1f - progress) * 36f, 0f, 0f);
         }
     }
 }

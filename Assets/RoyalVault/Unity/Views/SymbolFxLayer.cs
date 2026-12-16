@@ -23,6 +23,13 @@ namespace RoyalVault.Unity
         private ObjectPool<SymbolFx> sparksPool;
         private ObjectPool<SymbolFx> ringPool;
 
+        //--------- Unity Methods ------
+        private void Update()
+        {
+            TickEffects(Time.deltaTime);
+        }
+
+        //--------- Unity Methods ------
         public void Setup(RectTransform backLayer, RectTransform frontLayer, ThemeDefinition theme)
         {
             glow = theme.glow;
@@ -45,9 +52,9 @@ namespace RoyalVault.Unity
         private static void Prewarm(ObjectPool<SymbolFx> pool, int count)
         {
             var built = new SymbolFx[count];
-            for (int i = 0; i < count; i++)
+            for (int index = 0; index < count; index++)
             {
-                built[i] = pool.Get();
+                built[index] = pool.Get();
             }
 
             foreach (SymbolFx fx in built)
@@ -164,20 +171,15 @@ namespace RoyalVault.Unity
             return fx;
         }
 
-        private void Update()
-        {
-            TickEffects(Time.deltaTime);
-        }
-
         // Each live effect plays on; finished ones go back to their pool
         private void TickEffects(float deltaTime)
         {
-            for (int i = live.Count - 1; i >= 0; i--)
+            for (int index = live.Count - 1; index >= 0; index--)
             {
-                if (!live[i].Tick(deltaTime))
+                if (!live[index].Tick(deltaTime))
                 {
-                    live[i].Release();
-                    live.RemoveAt(i);
+                    live[index].Release();
+                    live.RemoveAt(index);
                 }
             }
         }

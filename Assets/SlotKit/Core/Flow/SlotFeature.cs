@@ -93,7 +93,7 @@ namespace SlotKit
         public void Add(ISlotFeature feature)
         {
             features.Add(feature);
-            features.Sort((a, b) => a.Order.CompareTo(b.Order));
+            features.Sort((left, right) => left.Order.CompareTo(right.Order));
         }
 
         public T Get<T>() where T : class, ISlotFeature

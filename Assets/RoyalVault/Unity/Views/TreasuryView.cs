@@ -13,6 +13,14 @@ namespace RoyalVault.Unity
     // eye ends the round. The view never decides anything, it only shows the round
     public sealed class TreasuryView : DialogView
     {
+
+        //--------- Unity Methods ------
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            StopPulses();
+        }
+        //--------- Unity Methods ------
         // The vault door's moving parts
         [Serializable]
         public struct DoorParts
@@ -122,10 +130,10 @@ namespace RoyalVault.Unity
             shield.sprite = ankh;
             opened = new bool[urns.Length];
             pulses = new Tween[urns.Length];
-            for (int i = 0; i < urns.Length; i++)
+            for (int urnIndex = 0; urnIndex < urns.Length; urnIndex++)
             {
-                int index = i;
-                urns[i].button.onClick.AddListener(() => Tap(index));
+                int index = urnIndex;
+                urns[urnIndex].button.onClick.AddListener(() => Tap(index));
             }
 
             tapArea.onClick.AddListener(() => skipped = true);
@@ -193,9 +201,9 @@ namespace RoyalVault.Unity
             }
 
             flash.color = new Color(EyeRed.r, EyeRed.g, EyeRed.b, 0f);
-            for (int i = 0; i < urns.Length; i++)
+            for (int urnIndex = 0; urnIndex < urns.Length; urnIndex++)
             {
-                ResetUrn(urns[i], i);
+                ResetUrn(urns[urnIndex], urnIndex);
             }
         }
 
@@ -266,16 +274,16 @@ namespace RoyalVault.Unity
             }
 
             int pick = UnityEngine.Random.Range(0, closed);
-            for (int i = 0; i < opened.Length; i++)
+            for (int openedIndex = 0; openedIndex < opened.Length; openedIndex++)
             {
-                if (opened[i])
+                if (opened[openedIndex])
                 {
                     continue;
                 }
 
                 if (pick == 0)
                 {
-                    return i;
+                    return openedIndex;
                 }
 
                 pick--;
@@ -286,9 +294,9 @@ namespace RoyalVault.Unity
 
         private void SetButtons(bool live)
         {
-            for (int i = 0; i < urns.Length; i++)
+            for (int urnIndex = 0; urnIndex < urns.Length; urnIndex++)
             {
-                urns[i].button.interactable = live && !opened[i];
+                urns[urnIndex].button.interactable = live && !opened[urnIndex];
             }
         }
 
@@ -385,10 +393,10 @@ namespace RoyalVault.Unity
         private void ShowProgress(TreasuryRound round, int picks)
         {
             collected.Set(round.CreditsAfter(picks), 0.45f);
-            int x = round.MultiplierAfter(picks);
-            if (multiplier.text != "x" + x)
+            int column = round.MultiplierAfter(picks);
+            if (multiplier.text != "x" + column)
             {
-                multiplier.text = "x" + x;
+                multiplier.text = "x" + column;
                 Tween.Scale(multiplier.transform, 1.5f, 1f, 0.4f, Ease.OutBack);
             }
 
@@ -399,17 +407,17 @@ namespace RoyalVault.Unity
         private void ShowUnopened(TreasuryRound round)
         {
             int next = round.Picks;
-            for (int i = 0; i < urns.Length && next < round.Order.Length; i++)
+            for (int index = 0; index < urns.Length && next < round.Order.Length; index++)
             {
-                if (opened[i])
+                if (opened[index])
                 {
                     continue;
                 }
 
-                pulses[i].Stop();
-                urns[i].glow.color = Color.clear;
-                urns[i].body.color = new Color(1f, 1f, 1f, 0.25f);
-                Paint(urns[i], round.Order[next], 0.45f);
+                pulses[index].Stop();
+                urns[index].glow.color = Color.clear;
+                urns[index].body.color = new Color(1f, 1f, 1f, 0.25f);
+                Paint(urns[index], round.Order[next], 0.45f);
                 next++;
             }
         }
@@ -418,10 +426,10 @@ namespace RoyalVault.Unity
         private IEnumerator Total(TreasuryRound round)
         {
             prompt.color = Color.white;
-            int x = round.MultiplierAfter(round.Picks);
-            if (x > 1)
+            int column = round.MultiplierAfter(round.Picks);
+            if (column > 1)
             {
-                prompt.text = "TREASURE x" + x;
+                prompt.text = "TREASURE x" + column;
                 yield return Waits.Seconds(0.6f);
             }
 
@@ -436,7 +444,7 @@ namespace RoyalVault.Unity
         {
             skipped = false;
             tapArea.gameObject.SetActive(true);
-            for (float t = 0f; t < seconds && !skipped; t += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < seconds && !skipped; elapsed += Time.deltaTime)
             {
                 yield return null;
             }
@@ -449,17 +457,11 @@ namespace RoyalVault.Unity
             StopPulses();
         }
 
-        protected override void OnDisable()
-        {
-            base.OnDisable();
-            StopPulses();
-        }
-
         private void StopPulses()
         {
-            for (int i = 0; i < pulses.Length; i++)
+            for (int pulseIndex = 0; pulseIndex < pulses.Length; pulseIndex++)
             {
-                pulses[i].Stop();
+                pulses[pulseIndex].Stop();
             }
         }
     }

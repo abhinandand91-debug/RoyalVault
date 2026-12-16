@@ -26,11 +26,11 @@ namespace RoyalVault.Unity
         {
             RectTransform group = UiFactory.Rect("Stars", parent, Vector2.zero, Vector2.one);
             StarsFx fx = group.gameObject.AddComponent<StarsFx>();
-            for (int i = 0; i < MaxStars; i++)
+            for (int index = 0; index < MaxStars; index++)
             {
                 Image star = UiFactory.Image("Star", group, sparkle, Vector2.zero, Vector2.one * 30f);
                 star.material = additive;
-                fx.stars[i] = star;
+                fx.stars[index] = star;
             }
 
             return fx;
@@ -41,12 +41,12 @@ namespace RoyalVault.Unity
             cell = cellSize;
             count = Mathf.Min(starCount, MaxStars);
             ((RectTransform)transform).sizeDelta = cellSize;
-            for (int i = 0; i < MaxStars; i++)
+            for (int index = 0; index < MaxStars; index++)
             {
-                bool used = i < count;
-                stars[i].gameObject.SetActive(used);
-                colours[i] = jewels ? JewelColours[i % JewelColours.Length] : starColour;
-                stars[i].rectTransform.anchoredPosition = RandomSpot();
+                bool used = index < count;
+                stars[index].gameObject.SetActive(used);
+                colours[index] = jewels ? JewelColours[index % JewelColours.Length] : starColour;
+                stars[index].rectTransform.anchoredPosition = RandomSpot();
             }
 
             Begin(centre, seconds);
@@ -54,26 +54,26 @@ namespace RoyalVault.Unity
 
         protected override void Animate(float time, float seconds)
         {
-            for (int i = 0; i < count; i++)
+            for (int index = 0; index < count; index++)
             {
-                float local = Mathf.Repeat(time * 1.25f + i / (float)count, 1f);
+                float local = Mathf.Repeat(time * 1.25f + index / (float)count, 1f);
                 if (local < Time.deltaTime * 1.25f + 0.001f)
                 {
-                    stars[i].rectTransform.anchoredPosition = RandomSpot();
+                    stars[index].rectTransform.anchoredPosition = RandomSpot();
                 }
 
                 float alpha = Mathf.Pow(Mathf.Sin(local * Mathf.PI), 3f) * Envelope(time, seconds);
-                stars[i].color = WithAlpha(colours[i], alpha);
-                stars[i].rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(14f, cell.y * 0.32f, alpha);
-                stars[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f * local);
+                stars[index].color = WithAlpha(colours[index], alpha);
+                stars[index].rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(14f, cell.y * 0.32f, alpha);
+                stars[index].rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f * local);
             }
         }
 
         private Vector2 RandomSpot()
         {
-            float x = Random.Range(-0.36f, 0.36f) * cell.x;
-            float y = Random.Range(-0.36f, 0.36f) * cell.y;
-            return new Vector2(x, y);
+            float xPosition = Random.Range(-0.36f, 0.36f) * cell.x;
+            float yPosition = Random.Range(-0.36f, 0.36f) * cell.y;
+            return new Vector2(xPosition, yPosition);
         }
     }
 }

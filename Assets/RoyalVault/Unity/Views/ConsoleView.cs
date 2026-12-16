@@ -59,6 +59,23 @@ namespace RoyalVault.Unity
 
         private const float ActiveAutoSpacing = 3f;
 
+        //--------- Unity Methods ------
+        private void Awake()
+        {
+            spin.Pressed += () => SpinPressed?.Invoke();
+            betMinus.onClick.AddListener(() => BetDownPressed?.Invoke());
+            betPlus.onClick.AddListener(() => BetUpPressed?.Invoke());
+            auto.onClick.AddListener(() => AutoPressed?.Invoke());
+            menu.onClick.AddListener(() => MenuPressed?.Invoke());
+            sound.onClick.AddListener(() => SoundPressed?.Invoke());
+            if (gamble != null)
+            {
+                gamble.onClick.AddListener(() => GamblePressed?.Invoke());
+                OfferGamble(false);
+            }
+        }
+
+        //--------- Unity Methods ------
         public void Setup(CountingText balanceText, TextMeshProUGUI winCaption, CountingText winText, TextMeshProUGUI totalBetText,
                           TextMeshProUGUI autoText, SpinButtonView spinButton, Button minus, Button plus, Button autoButton,
                           Button menuButton, Button soundButton, Image soundImage)
@@ -75,21 +92,6 @@ namespace RoyalVault.Unity
             menu = menuButton;
             sound = soundButton;
             soundIcon = soundImage;
-        }
-
-        private void Awake()
-        {
-            spin.Pressed += () => SpinPressed?.Invoke();
-            betMinus.onClick.AddListener(() => BetDownPressed?.Invoke());
-            betPlus.onClick.AddListener(() => BetUpPressed?.Invoke());
-            auto.onClick.AddListener(() => AutoPressed?.Invoke());
-            menu.onClick.AddListener(() => MenuPressed?.Invoke());
-            sound.onClick.AddListener(() => SoundPressed?.Invoke());
-            if (gamble != null)
-            {
-                gamble.onClick.AddListener(() => GamblePressed?.Invoke());
-                OfferGamble(false);
-            }
         }
 
         public void SetBalance(long value, float seconds = 0f)

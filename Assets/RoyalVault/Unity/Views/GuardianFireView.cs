@@ -72,9 +72,9 @@ namespace RoyalVault.Unity
             GridPosition first = outcome.AddedWilds[0];
             int wild = outcome.Grid[first.Reel, first.Row];
             flying = 0;
-            for (int i = 0; i < outcome.AddedWilds.Count; i++)
+            for (int addedWildIndex = 0; addedWildIndex < outcome.AddedWilds.Count; addedWildIndex++)
             {
-                StartCoroutine(Throw(i, outcome.AddedWilds[i], wild));
+                StartCoroutine(Throw(addedWildIndex, outcome.AddedWilds[addedWildIndex], wild));
                 yield return Waits.Seconds(stagger);
             }
 
@@ -97,11 +97,11 @@ namespace RoyalVault.Unity
             Light(ball, trail);
             Thrown?.Invoke();
 
-            for (float t = 0f; t < flightSeconds;)
+            for (float elapsed = 0f; elapsed < flightSeconds;)
             {
-                t += Time.deltaTime;
-                float k = Mathf.Clamp01(t / flightSeconds);
-                Place(ball, trail, start, target, k * k * (1.6f - 0.6f * k));
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / flightSeconds);
+                Place(ball, trail, start, target, progress * progress * (1.6f - 0.6f * progress));
                 yield return null;
             }
 
@@ -135,13 +135,13 @@ namespace RoyalVault.Unity
         }
 
         // Along an arc that rises a little, speeding up into the cell
-        private static void Place(Image ball, UiParticleEmitter trail, Vector2 start, Vector2 target, float e)
+        private static void Place(Image ball, UiParticleEmitter trail, Vector2 start, Vector2 target, float eased)
         {
             Vector2 control = Vector2.Lerp(start, target, 0.5f) + new Vector2(0f, 160f);
-            Vector2 p = Mathf.Pow(1f - e, 2f) * start + 2f * (1f - e) * e * control + e * e * target;
-            ball.rectTransform.anchoredPosition = p;
-            ball.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.55f, 0.95f, e);
-            trail.Origin = p - ((RectTransform)trail.transform).anchoredPosition;
+            Vector2 position = Mathf.Pow(1f - eased, 2f) * start + 2f * (1f - eased) * eased * control + eased * eased * target;
+            ball.rectTransform.anchoredPosition = position;
+            ball.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.55f, 0.95f, eased);
+            trail.Origin = position - ((RectTransform)trail.transform).anchoredPosition;
         }
 
         private void Hit(Vector2 target)

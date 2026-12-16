@@ -41,12 +41,12 @@ namespace RoyalVault.Tests
             foreach (string path in SourceFiles())
             {
                 string[] lines = StripLiteralsAndComments(File.ReadAllText(path)).Split('\n');
-                for (int i = 0; i < lines.Length; i++)
+                for (int lineIndex = 0; lineIndex < lines.Length; lineIndex++)
                 {
-                    bool crowded = TopLevelSemicolons(lines[i]) > 1 || InlineBlock.IsMatch(lines[i]);
-                    if (crowded && !Accessors.IsMatch(lines[i]))
+                    bool crowded = TopLevelSemicolons(lines[lineIndex]) > 1 || InlineBlock.IsMatch(lines[lineIndex]);
+                    if (crowded && !Accessors.IsMatch(lines[lineIndex]))
                     {
-                        violations.Add(Where(path, i + 1));
+                        violations.Add(Where(path, lineIndex + 1));
                     }
                 }
             }
@@ -62,11 +62,11 @@ namespace RoyalVault.Tests
             foreach (string path in SourceFiles())
             {
                 string[] lines = StripLiteralsAndComments(File.ReadAllText(path)).Split('\n');
-                for (int i = 0; i < lines.Length; i++)
+                for (int lineIndex = 0; lineIndex < lines.Length; lineIndex++)
                 {
-                    if (AttributeThenDeclaration.IsMatch(lines[i]))
+                    if (AttributeThenDeclaration.IsMatch(lines[lineIndex]))
                     {
-                        violations.Add(Where(path, i + 1));
+                        violations.Add(Where(path, lineIndex + 1));
                     }
                 }
             }
@@ -84,12 +84,12 @@ namespace RoyalVault.Tests
             foreach (string path in SourceFiles())
             {
                 string[] lines = StripLiteralsAndComments(File.ReadAllText(path)).Split('\n');
-                for (int i = 0; i < lines.Length; i++)
+                for (int lineIndex = 0; lineIndex < lines.Length; lineIndex++)
                 {
-                    string line = lines[i].Trim();
+                    string line = lines[lineIndex].Trim();
                     if (line.EndsWith("{") && line != "{")
                     {
-                        violations.Add(Where(path, i + 1));
+                        violations.Add(Where(path, lineIndex + 1));
                     }
                 }
             }
@@ -163,18 +163,18 @@ namespace RoyalVault.Tests
         private static int ClosingBrace(string code, int open)
         {
             int depth = 0;
-            for (int i = open; i < code.Length; i++)
+            for (int codeIndex = open; codeIndex < code.Length; codeIndex++)
             {
-                if (code[i] == '{')
+                if (code[codeIndex] == '{')
                 {
                     depth++;
                 }
-                else if (code[i] == '}')
+                else if (code[codeIndex] == '}')
                 {
                     depth--;
                     if (depth == 0)
                     {
-                        return i;
+                        return codeIndex;
                     }
                 }
             }
@@ -236,17 +236,17 @@ namespace RoyalVault.Tests
             int depth = 0;
             int count = 0;
 
-            foreach (char c in line)
+            foreach (char character in line)
             {
-                if (c == '(')
+                if (character == '(')
                 {
                     depth++;
                 }
-                else if (c == ')')
+                else if (character == ')')
                 {
                     depth--;
                 }
-                else if (c == ';' && depth == 0)
+                else if (character == ';' && depth == 0)
                 {
                     count++;
                 }
@@ -259,18 +259,18 @@ namespace RoyalVault.Tests
         {
             int depth = 0;
 
-            for (int i = open; i < code.Length; i++)
+            for (int codeIndex = open; codeIndex < code.Length; codeIndex++)
             {
-                if (code[i] == '(')
+                if (code[codeIndex] == '(')
                 {
                     depth++;
                 }
-                else if (code[i] == ')')
+                else if (code[codeIndex] == ')')
                 {
                     depth--;
                     if (depth == 0)
                     {
-                        return i;
+                        return codeIndex;
                     }
                 }
             }
@@ -280,11 +280,11 @@ namespace RoyalVault.Tests
 
         private static char NextVisible(string code, int from)
         {
-            for (int i = from; i < code.Length; i++)
+            for (int codeIndex = from; codeIndex < code.Length; codeIndex++)
             {
-                if (!char.IsWhiteSpace(code[i]))
+                if (!char.IsWhiteSpace(code[codeIndex]))
                 {
-                    return code[i];
+                    return code[codeIndex];
                 }
             }
 
@@ -293,7 +293,7 @@ namespace RoyalVault.Tests
 
         private static int LineOf(string code, int index)
         {
-            return code.Take(index).Count(c => c == '\n') + 1;
+            return code.Take(index).Count(character => character == '\n') + 1;
         }
 
         private static string Where(string path, int line)
@@ -312,26 +312,26 @@ namespace RoyalVault.Tests
         private static string StripLiteralsAndComments(string code)
         {
             var result = new StringBuilder(code.Length);
-            int i = 0;
+            int index = 0;
 
-            while (i < code.Length)
+            while (index < code.Length)
             {
-                if (StartsWith(code, i, "//"))
+                if (StartsWith(code, index, "//"))
                 {
-                    i = SkipTo(code, i, "\n", result, false);
+                    index = SkipTo(code, index, "\n", result, false);
                 }
-                else if (StartsWith(code, i, "/*"))
+                else if (StartsWith(code, index, "/*"))
                 {
-                    i = SkipTo(code, i + 2, "*/", result, true);
+                    index = SkipTo(code, index + 2, "*/", result, true);
                 }
-                else if (code[i] == '"' || code[i] == '\'')
+                else if (code[index] == '"' || code[index] == '\'')
                 {
-                    i = SkipLiteral(code, i, result);
+                    index = SkipLiteral(code, index, result);
                 }
                 else
                 {
-                    result.Append(code[i]);
-                    i++;
+                    result.Append(code[index]);
+                    index++;
                 }
             }
 
@@ -351,9 +351,9 @@ namespace RoyalVault.Tests
                 stop = code.Length;
             }
 
-            foreach (char c in code.Substring(index, stop - index).Where(c => c == '\n'))
+            foreach (char character in code.Substring(index, stop - index).Where(newline => newline == '\n'))
             {
-                result.Append(c);
+                result.Append(character);
             }
 
             return consumeEnd ? Mathf.Min(code.Length, stop + end.Length) : stop;
@@ -363,20 +363,20 @@ namespace RoyalVault.Tests
         {
             char quote = code[index];
             bool verbatim = index > 0 && code[index - 1] == '@';
-            int i = index + 1;
+            int scanIndex = index + 1;
 
-            while (i < code.Length && code[i] != quote)
+            while (scanIndex < code.Length && code[scanIndex] != quote)
             {
-                if (code[i] == '\\' && !verbatim)
+                if (code[scanIndex] == '\\' && !verbatim)
                 {
-                    i++;
+                    scanIndex++;
                 }
 
-                i++;
+                scanIndex++;
             }
 
             result.Append(quote).Append(quote);
-            return i + 1;
+            return scanIndex + 1;
         }
     }
 }

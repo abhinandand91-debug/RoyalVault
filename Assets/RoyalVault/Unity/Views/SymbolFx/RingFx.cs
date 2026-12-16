@@ -30,9 +30,9 @@ namespace RoyalVault.Unity
 
         protected override void Animate(float time, float seconds)
         {
-            float k = time / seconds;
-            image.rectTransform.sizeDelta = cell * Mathf.Lerp(0.6f, 1.7f, Easing.Evaluate(k, Ease.OutCubic));
-            image.color = WithAlpha(colour, 0.85f * (1f - k));
+            float progress = time / seconds;
+            image.rectTransform.sizeDelta = cell * Mathf.Lerp(0.6f, 1.7f, Easing.Evaluate(progress, Ease.OutCubic));
+            image.color = WithAlpha(colour, 0.85f * (1f - progress));
         }
     }
 }

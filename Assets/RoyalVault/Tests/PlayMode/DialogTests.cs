@@ -19,7 +19,7 @@ namespace RoyalVault.Tests
 
             protected override IEnumerator Content()
             {
-                for (float t = 0f; !CloseRequested && (CloseAfter < 0f || t < CloseAfter); t += Time.deltaTime)
+                for (float elapsed = 0f; !CloseRequested && (CloseAfter < 0f || elapsed < CloseAfter); elapsed += Time.deltaTime)
                 {
                     yield return null;
                 }
@@ -66,7 +66,7 @@ namespace RoyalVault.Tests
 
         private static IEnumerator Frames(int count = 3)
         {
-            for (int i = 0; i < count; i++)
+            for (int index = 0; index < count; index++)
             {
                 yield return null;
             }
@@ -94,23 +94,23 @@ namespace RoyalVault.Tests
             TestDialog first = Dialog("First", DialogLayer.Popup, DialogPolicy.Queue);
             TestDialog low = Dialog("Low", DialogLayer.Popup, DialogPolicy.Queue, 0);
             TestDialog high = Dialog("High", DialogLayer.Popup, DialogPolicy.Queue, 5);
-            DialogHandle a = first.Present();
-            DialogHandle b = low.Present();
-            DialogHandle c = high.Present();
+            DialogHandle dialogHandle = first.Present();
+            DialogHandle lowHandle = low.Present();
+            DialogHandle highHandle = high.Present();
             yield return Frames();
             Assert.IsTrue(first.IsOpen);
             Assert.IsFalse(low.IsOpen || high.IsOpen, "one dialog at a time on a layer");
 
-            a.Close();
-            yield return a;
+            dialogHandle.Close();
+            yield return dialogHandle;
             yield return Frames();
             Assert.IsTrue(high.IsOpen, "the higher priority goes next");
-            c.Close();
-            yield return c;
+            highHandle.Close();
+            yield return highHandle;
             yield return Frames();
             Assert.IsTrue(low.IsOpen);
-            b.Close();
-            yield return b;
+            lowHandle.Close();
+            yield return lowHandle;
             CollectionAssert.AreEqual(new[] { "open First", "close First", "open High", "close High", "open Low", "close Low" }, log);
         }
 

@@ -11,15 +11,17 @@ namespace GameKit
         [SerializeField]
         private CanvasGroup group;
 
+        //--------- Unity Methods ------
+        private void LateUpdate()
+        {
+            SyncCanvasToAlpha();
+        }
+
+        //--------- Unity Methods ------
         public void Setup(Canvas ownCanvas, CanvasGroup fadingGroup)
         {
             canvas = ownCanvas;
             group = fadingGroup;
-        }
-
-        private void LateUpdate()
-        {
-            SyncCanvasToAlpha();
         }
 
         // The canvas draws only while its group can be seen

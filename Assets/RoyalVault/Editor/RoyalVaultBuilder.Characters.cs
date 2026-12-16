@@ -96,12 +96,12 @@ namespace RoyalVault.EditorTools
             clip.frames = new Sprite[count];
             clip.hand = new Vector2[count];
             clip.flame = new float[count];
-            for (int i = 0; i < count; i++)
+            for (int index = 0; index < count; index++)
             {
-                clip.frames[i] = AssetDatabase.LoadAssetAtPath<Sprite>($"{folder}/{prefix}_{i:000}.png");
+                clip.frames[index] = AssetDatabase.LoadAssetAtPath<Sprite>($"{folder}/{prefix}_{index:000}.png");
                 // a character without magic in its hand has no hand path
-                clip.hand[i] = data.hand != null && data.hand.Length > i * 2 + 1 ? new Vector2(data.hand[i * 2], data.hand[i * 2 + 1]) : Vector2.zero;
-                clip.flame[i] = data.flame[i];
+                clip.hand[index] = data.hand != null && data.hand.Length > index * 2 + 1 ? new Vector2(data.hand[index * 2], data.hand[index * 2 + 1]) : Vector2.zero;
+                clip.flame[index] = data.flame[index];
             }
             return clip;
         }
@@ -129,9 +129,9 @@ namespace RoyalVault.EditorTools
                         "Ruby's grandfather made it this far.",
                         "The guardians bow. The worthy may leave with the gold." },
             };
-            for (int i = 0; i < story.scenes.Length && i < beats.Length; i++)
+            for (int index = 0; index < story.scenes.Length && index < beats.Length; index++)
             {
-                story.scenes[i].lines = beats[i];
+                story.scenes[index].lines = beats[index];
             }
 
             story.controlHints = new[]
@@ -192,18 +192,18 @@ namespace RoyalVault.EditorTools
             };
         }
 
-        private static StoryDefinition.Figure StoryFigure(Sprite sprite, float x, float y, float height, bool mirrored = false) =>
-            new StoryDefinition.Figure { sprite = sprite, position = new Vector2(x, y), height = height, mirrored = mirrored };
+        private static StoryDefinition.Figure StoryFigure(Sprite sprite, float xPosition, float yPosition, float height, bool mirrored = false) =>
+            new StoryDefinition.Figure { sprite = sprite, position = new Vector2(xPosition, yPosition), height = height, mirrored = mirrored };
 
         // A figure without its (licensed) sprite is left out
-        private static StoryDefinition.Scene StoryScene(int n, string title, string caption, StoryMoment moment, params StoryDefinition.Figure[] figures) =>
+        private static StoryDefinition.Scene StoryScene(int sceneNumber, string title, string caption, StoryMoment moment, params StoryDefinition.Figure[] figures) =>
             new StoryDefinition.Scene
             {
                 title = title,
                 caption = caption,
-                art = Sprite("Story/scene_" + n, ".jpg"),
+                art = Sprite("Story/scene_" + sceneNumber, ".jpg"),
                 moment = moment,
-                figures = System.Array.FindAll(figures, f => f.sprite != null)
+                figures = System.Array.FindAll(figures, array => array.sprite != null)
             };
     }
 }

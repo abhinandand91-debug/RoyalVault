@@ -117,11 +117,11 @@ namespace RoyalVault.Unity
                 return null;
             }
 
-            foreach (Sound s in sounds)
+            foreach (Sound sound in sounds)
             {
-                if (s != null && s.cue == cue)
+                if (sound != null && sound.cue == cue)
                 {
-                    return s;
+                    return sound;
                 }
             }
 
@@ -133,10 +133,10 @@ namespace RoyalVault.Unity
         {
             Array cues = Enum.GetValues(typeof(SoundCue));
             var all = new Sound[cues.Length];
-            for (int i = 0; i < cues.Length; i++)
+            for (int cueIndex = 0; cueIndex < cues.Length; cueIndex++)
             {
-                var cue = (SoundCue)cues.GetValue(i);
-                all[i] = Find(cue) ?? new Sound { cue = cue };
+                var cue = (SoundCue)cues.GetValue(cueIndex);
+                all[cueIndex] = Find(cue) ?? new Sound { cue = cue };
             }
             sounds = all;
         }

@@ -101,6 +101,20 @@ namespace RoyalVault.Unity
         // The celebration has faded away
         public event System.Action Closed;
 
+        //--------- Unity Methods ------
+        protected override void Awake()
+        {
+            base.Awake();
+            if (guardian != null)
+            {
+                restingGuardian = guardian.rectTransform.anchoredPosition;
+            }
+
+            skip.onClick.AddListener(() => skipped = true);
+            coins.Intensity = 0f;
+        }
+
+        //--------- Unity Methods ------
         public void Setup(Image bannerImage, TextMeshProUGUI titleText, TextMeshProUGUI subtitleText, CountingText amountText,
                           RectTransform raysRect, UiParticleEmitter coinShower, Button skipButton)
         {
@@ -136,31 +150,31 @@ namespace RoyalVault.Unity
             tierColours = colours;
         }
 
-        private bool HasHero(int i) => i < heroMotion.Length && heroMotion[i] != null && heroMotion[i].IsValid;
+        private bool HasHero(int heroIndex) => heroIndex < heroMotion.Length && heroMotion[heroIndex] != null && heroMotion[heroIndex].IsValid;
 
         // Shows the heroes' frames at t seconds and slides them in by enter (0..1)
-        private void PoseHeroes(float t, float enter)
+        private void PoseHeroes(float time, float enter)
         {
-            for (int i = 0; i < heroes.Length; i++)
+            for (int heroeIndex = 0; heroeIndex < heroes.Length; heroeIndex++)
             {
-                if (!HasHero(i))
+                if (!HasHero(heroeIndex))
                 {
-                    heroes[i].gameObject.SetActive(false);
+                    heroes[heroeIndex].gameObject.SetActive(false);
                     continue;
                 }
-                CharacterAnimation motion = heroMotion[i];
+                CharacterAnimation motion = heroMotion[heroeIndex];
                 CharacterAnimation.Clip clip = motion.action.IsValid ? motion.action : motion.idle;
-                heroes[i].gameObject.SetActive(true);
-                heroes[i].sprite = clip.frames[Mathf.FloorToInt(t * motion.framesPerSecond) % clip.frames.Length];
-                Vector2 home = heroHome[i];
+                heroes[heroeIndex].gameObject.SetActive(true);
+                heroes[heroeIndex].sprite = clip.frames[Mathf.FloorToInt(time * motion.framesPerSecond) % clip.frames.Length];
+                Vector2 home = heroHome[heroeIndex];
                 float side = Mathf.Sign(home.x);
-                heroes[i].rectTransform.anchoredPosition = home + new Vector2(side * 520f * (1f - Easing.Evaluate(enter, Ease.OutCubic)), 0f);
-                heroes[i].color = new Color(1f, 1f, 1f, enter);
+                heroes[heroeIndex].rectTransform.anchoredPosition = home + new Vector2(side * 520f * (1f - Easing.Evaluate(enter, Ease.OutCubic)), 0f);
+                heroes[heroeIndex].color = new Color(1f, 1f, 1f, enter);
             }
         }
 
         // The guardian strides in beside the heading; its words follow once the amount is rolling
-        private void PoseGuardian(float t, float enter)
+        private void PoseGuardian(float time, float enter)
         {
             if (guardian == null || !guardianActs)
             {
@@ -168,10 +182,10 @@ namespace RoyalVault.Unity
             }
 
             float slide = 1f - Easing.Evaluate(enter, Ease.OutCubic);
-            float hover = Mathf.Sin(t * Mathf.PI * 2f / 2.4f) * 5f;
+            float hover = Mathf.Sin(time * Mathf.PI * 2f / 2.4f) * 5f;
             guardian.rectTransform.anchoredPosition = guardianHome + new Vector2(-420f * slide, hover);
             guardian.color = new Color(1f, 1f, 1f, enter);
-            reaction.alpha = Mathf.Clamp01((t - 0.9f) / 0.4f);
+            reaction.alpha = Mathf.Clamp01((time - 0.9f) / 0.4f);
         }
 
         // The colours and the guardian for this kind of celebration
@@ -180,9 +194,9 @@ namespace RoyalVault.Unity
             int index = (int)kind;
             if (halo != null && index < tierColours.Length)
             {
-                Color c = tierColours[index];
-                halo.color = new Color(c.r, c.g, c.b, 0.42f);
-                Color tint = Color.Lerp(Color.white, c, 0.4f);
+                Color tierColour = tierColours[index];
+                halo.color = new Color(tierColour.r, tierColour.g, tierColour.b, 0.42f);
+                Color tint = Color.Lerp(Color.white, tierColour, 0.4f);
                 ringArt.color = new Color(tint.r, tint.g, tint.b, 0.4f);
             }
 
@@ -197,18 +211,6 @@ namespace RoyalVault.Unity
             reaction.gameObject.SetActive(guardianActs);
             reaction.alpha = 0f;
             guardian.sprite = kind == CelebrationKind.Jackpot ? jackpotPose : winPose;
-        }
-
-        protected override void Awake()
-        {
-            base.Awake();
-            if (guardian != null)
-            {
-                restingGuardian = guardian.rectTransform.anchoredPosition;
-            }
-
-            skip.onClick.AddListener(() => skipped = true);
-            coins.Intensity = 0f;
         }
 
         // Celebrates a big win or a jackpot; finishes when the count is done and the player has seen it
@@ -255,7 +257,7 @@ namespace RoyalVault.Unity
         protected override IEnumerator Content()
         {
             long value = current.Value;
-            yield return Tween.Custom(this, 0f, 1f, 0.35f, (view, k) => view.PopIn(k), Ease.Linear).ToYieldInstruction();
+            yield return Tween.Custom(this, 0f, 1f, 0.35f, (view, progress) => view.PopIn(progress), Ease.Linear).ToYieldInstruction();
             yield return Hold(value > 0 ? current.Seconds + 1.4f : current.Seconds, current.Coins ? current.Seconds : 0f);
             if (skipped && value > 0)
             {
@@ -263,7 +265,7 @@ namespace RoyalVault.Unity
                 yield return settle;
             }
 
-            yield return Tween.Custom(this, 0f, 1f, 0.3f, (view, k) => view.FadeOut(k), Ease.Linear).ToYieldInstruction();
+            yield return Tween.Custom(this, 0f, 1f, 0.3f, (view, progress) => view.FadeOut(progress), Ease.Linear).ToYieldInstruction();
         }
 
         protected override void OnClosed()
@@ -289,34 +291,34 @@ namespace RoyalVault.Unity
             }
         }
 
-        private void PopIn(float k)
+        private void PopIn(float progress)
         {
-            Group.alpha = k;
-            popping.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, Easing.Evaluate(k, Ease.OutBack));
+            Group.alpha = progress;
+            popping.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, Easing.Evaluate(progress, Ease.OutBack));
         }
 
         // Turns the rays, poses the heroes and showers coins for coinSeconds
         private IEnumerator Hold(float seconds, float coinSeconds)
         {
             const float stride = 0.55f;
-            for (float t = 0f; t < seconds && !skipped;)
+            for (float elapsed = 0f; elapsed < seconds && !skipped;)
             {
-                t += Time.deltaTime;
+                elapsed += Time.deltaTime;
                 heroClock += Time.deltaTime;
                 PoseHeroes(heroClock, Mathf.Clamp01(heroClock / stride));
                 PoseGuardian(heroClock, Mathf.Clamp01(heroClock / stride));
-                PulseHeading(t);
+                PulseHeading(elapsed);
                 if (rays != null)
                 {
-                    rays.localRotation = Quaternion.Euler(0f, 0f, -t * 12f);
+                    rays.localRotation = Quaternion.Euler(0f, 0f, -elapsed * 12f);
                 }
 
                 if (ring != null)
                 {
-                    ring.localRotation = Quaternion.Euler(0f, 0f, t * 6f);
+                    ring.localRotation = Quaternion.Euler(0f, 0f, elapsed * 6f);
                 }
 
-                coins.Intensity = t < coinSeconds ? 1f : 0f;
+                coins.Intensity = elapsed < coinSeconds ? 1f : 0f;
                 yield return null;
             }
 
@@ -324,17 +326,17 @@ namespace RoyalVault.Unity
         }
 
         // The larger wins keep beating, 1.00 to 1.04
-        private void PulseHeading(float t)
+        private void PulseHeading(float time)
         {
             if (current.Kind == CelebrationKind.MegaWin || current.Kind == CelebrationKind.EpicWin || current.Kind == CelebrationKind.Jackpot)
             {
-                popping.localScale = Vector3.one * (1.02f + 0.02f * Mathf.Sin(t * 4f));
+                popping.localScale = Vector3.one * (1.02f + 0.02f * Mathf.Sin(time * 4f));
             }
         }
 
-        private void FadeOut(float k)
+        private void FadeOut(float progress)
         {
-            Group.alpha = 1f - k;
+            Group.alpha = 1f - progress;
             heroClock += Time.deltaTime;
             PoseHeroes(heroClock, 1f);
             PoseGuardian(heroClock, 1f);

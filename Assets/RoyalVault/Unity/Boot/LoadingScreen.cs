@@ -59,36 +59,7 @@ namespace RoyalVault.Unity
         private readonly TweenGroup tweens = new TweenGroup(2);
         private int tipIndex;
 
-        public void Setup(CanvasGroup canvasGroup, RectTransform logoRect, RectTransform fillAreaRect, Image fillImage, RectTransform tipRect,
-                          RectTransform shineRect, TextMeshProUGUI percentText, TextMeshProUGUI tipLabel, RectTransform dustRect, Sprite dustImage,
-                          string[] tipLines)
-        {
-            group = canvasGroup;
-            logo = logoRect;
-            fillArea = fillAreaRect;
-            fill = fillImage;
-            tip = tipRect;
-            shine = shineRect;
-            percent = percentText;
-            tipText = tipLabel;
-            dustLayer = dustRect;
-            dustSprite = dustImage;
-            tips = tipLines;
-        }
-
-        public void SetupSound(SoundPlayer player)
-        {
-            sound = player;
-        }
-
-        public void SetupStory(StoryDefinition storyAsset, StoryCardView[] storyCards, CanvasGroup chrome, StoryIntroView intro = null)
-        {
-            introView = intro;
-            story = storyAsset;
-            cards = storyCards;
-            storyChrome = chrome;
-        }
-
+        //--------- Unity Methods ------
         private void Start()
         {
             StartLoops();
@@ -124,9 +95,54 @@ namespace RoyalVault.Unity
             StartCoroutine(firstTime ? TellFirstTime(intro) : ShowLastScene(intro));
         }
 
+        private void Update()
+        {
+            float time = Time.time;
+            PulseTipText(time);
+            SweepShine(time);
+            DriftDust(time, Time.deltaTime);
+        }
+
+        private void OnDestroy()
+        {
+            tipCycle.Stop();
+            tweens.StopAll();
+        }
+
+        //--------- Unity Methods ------
+        public void Setup(CanvasGroup canvasGroup, RectTransform logoRect, RectTransform fillAreaRect, Image fillImage, RectTransform tipRect,
+                          RectTransform shineRect, TextMeshProUGUI percentText, TextMeshProUGUI tipLabel, RectTransform dustRect, Sprite dustImage,
+                          string[] tipLines)
+        {
+            group = canvasGroup;
+            logo = logoRect;
+            fillArea = fillAreaRect;
+            fill = fillImage;
+            tip = tipRect;
+            shine = shineRect;
+            percent = percentText;
+            tipText = tipLabel;
+            dustLayer = dustRect;
+            dustSprite = dustImage;
+            tips = tipLines;
+        }
+
+        public void SetupSound(SoundPlayer player)
+        {
+            sound = player;
+        }
+
+        public void SetupStory(StoryDefinition storyAsset, StoryCardView[] storyCards, CanvasGroup chrome, StoryIntroView intro = null)
+        {
+            introView = intro;
+            story = storyAsset;
+            cards = storyCards;
+            storyChrome = chrome;
+        }
+
         private void SpawnDust()
         {
-            for (int i = 0; i < 26; i++)
+            for (int index = 0; index < 26; index++)
             {
                 dust.Add(UiFactory.Image("Dust", dustLayer, dustSprite, RandomDustPosition(true), Vector2.one * Random.Range(10f, 30f)));
             }
@@ -181,14 +197,6 @@ namespace RoyalVault.Unity
             yield return Tween.Alpha(group, 1f, 0f, 0.45f, Ease.InOutSine).ToYieldInstruction();
         }
 
-        private void Update()
-        {
-            float time = Time.time;
-            PulseTipText(time);
-            SweepShine(time);
-            DriftDust(time, Time.deltaTime);
-        }
-
         // The logo breathes a little light and the bar's tip twinkles, for as long as the screen is up
         private void StartLoops()
         {
@@ -221,20 +229,20 @@ namespace RoyalVault.Unity
             {
                 RectTransform rect = mote.rectTransform;
                 float phase = Phase(rect);
-                Vector2 p = rect.anchoredPosition + new Vector2(Mathf.Sin(time + phase) * 6f, 38f) * deltaTime;
-                if (p.y > 560f)
+                Vector2 position = rect.anchoredPosition + new Vector2(Mathf.Sin(time + phase) * 6f, 38f) * deltaTime;
+                if (position.y > 560f)
                 {
-                    p = RandomDustPosition(false);
+                    position = RandomDustPosition(false);
                 }
 
-                rect.anchoredPosition = p;
+                rect.anchoredPosition = position;
                 mote.color = new Color(1f, 0.86f, 0.55f, 0.15f + 0.35f * (Mathf.Sin(time * 2f + phase * 3f) * 0.5f + 0.5f));
             }
         }
 
-        private static float Phase(RectTransform t)
+        private static float Phase(RectTransform moteTransform)
         {
-            return t.GetInstanceID() * 0.37f;
+            return moteTransform.GetInstanceID() * 0.37f;
         }
 
         private static Vector2 RandomDustPosition(bool anywhere)
@@ -250,12 +258,6 @@ namespace RoyalVault.Unity
                 .Chain(Tween.Alpha(tipText, 0f, 1f, 0.35f, Ease.Linear))
                 .ChainDelay(1.3f)
                 .Chain(Tween.Alpha(tipText, 1f, 0f, 0.35f, Ease.Linear));
-        }
-
-        private void OnDestroy()
-        {
-            tipCycle.Stop();
-            tweens.StopAll();
         }
 
         private void NextTip()

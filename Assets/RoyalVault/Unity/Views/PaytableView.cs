@@ -30,16 +30,24 @@ namespace RoyalVault.Unity
         private Tween pageFade;
         private int page;
 
-        public void Setup(RectTransform contentRect, Button closeButton)
-        {
-            content = contentRect;
-            close = closeButton;
-        }
-
+        //--------- Unity Methods ------
         protected override void Awake()
         {
             base.Awake();
             close.onClick.AddListener(Close);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            pageFade.Stop();
+        }
+
+        //--------- Unity Methods ------
+        public void Setup(RectTransform contentRect, Button closeButton)
+        {
+            content = contentRect;
+            close = closeButton;
         }
 
         public void Build(MachineDefinition machine, ThemeDefinition themeDefinition, BetModel betModel)
@@ -75,22 +83,16 @@ namespace RoyalVault.Unity
             WriteValues();
         }
 
-        protected override void OnDisable()
-        {
-            base.OnDisable();
-            pageFade.Stop();
-        }
-
         // Shows the tab at index; the tab buttons and the screenshot test call it
         public void ShowPage(int index, bool animate = true)
         {
             page = Mathf.Clamp(index, 0, pages.Count - 1);
-            for (int i = 0; i < pages.Count; i++)
+            for (int pageIndex = 0; pageIndex < pages.Count; pageIndex++)
             {
-                bool shown = i == page;
-                pages[i].gameObject.SetActive(shown);
-                tabs[i].color = shown ? ActiveTab : IdleTab;
-                tabLabels[i].color = shown ? theme.paleGold : theme.dimGold;
+                bool shown = pageIndex == page;
+                pages[pageIndex].gameObject.SetActive(shown);
+                tabs[pageIndex].color = shown ? ActiveTab : IdleTab;
+                tabLabels[pageIndex].color = shown ? theme.paleGold : theme.dimGold;
             }
 
             pageFade.Stop();
@@ -123,9 +125,9 @@ namespace RoyalVault.Unity
 
         private void Clear()
         {
-            for (int i = content.childCount - 1; i >= 0; i--)
+            for (int index = content.childCount - 1; index >= 0; index--)
             {
-                Destroy(content.GetChild(i).gameObject);
+                Destroy(content.GetChild(index).gameObject);
             }
 
             pays.Clear();
@@ -137,15 +139,15 @@ namespace RoyalVault.Unity
         private void TabBar()
         {
             const float width = 230f;
-            for (int i = 0; i < TabNames.Length; i++)
+            for (int tabNameIndex = 0; tabNameIndex < TabNames.Length; tabNameIndex++)
             {
-                var position = new Vector2((i - (TabNames.Length - 1) * 0.5f) * (width + 14f), 186f);
-                Image pill = UiFactory.Image(TabNames[i] + " Tab", content, theme.pillButton, position, new Vector2(width, 50f));
+                var position = new Vector2((tabNameIndex - (TabNames.Length - 1) * 0.5f) * (width + 14f), 186f);
+                Image pill = UiFactory.Image(TabNames[tabNameIndex] + " Tab", content, theme.pillButton, position, new Vector2(width, 50f));
                 pill.type = Image.Type.Sliced;
                 Button button = UiFactory.PressButton(pill);
-                int index = i;
+                int index = tabNameIndex;
                 button.onClick.AddListener(() => ShowPage(index));
-                TextMeshProUGUI label = UiFactory.Text("Label", pill.transform, theme.headingFont, TabNames[i], 18f, theme.dimGold, Vector2.zero,
+                TextMeshProUGUI label = UiFactory.Text("Label", pill.transform, theme.headingFont, TabNames[tabNameIndex], 18f, theme.dimGold, Vector2.zero,
                                                        new Vector2(width, 50f), TextAlignmentOptions.Center, 16f);
                 tabs.Add(pill);
                 tabLabels.Add(label);

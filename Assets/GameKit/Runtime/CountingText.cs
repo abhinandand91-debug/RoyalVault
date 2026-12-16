@@ -17,6 +17,13 @@ namespace GameKit
 
         public string Prefix = "";
 
+        //--------- Unity Methods ------
+        private void Update()
+        {
+            Advance(Time.deltaTime);
+        }
+
+        //--------- Unity Methods ------
         // Adds counting to a text and points it at that text
         public static CountingText Attach(TextMeshProUGUI text)
         {
@@ -52,11 +59,6 @@ namespace GameKit
             {
                 return System.Math.Abs(shown - target) < 0.5;
             }
-        }
-
-        private void Update()
-        {
-            Advance(Time.deltaTime);
         }
 
         // Moves the shown number towards its target at the counting speed

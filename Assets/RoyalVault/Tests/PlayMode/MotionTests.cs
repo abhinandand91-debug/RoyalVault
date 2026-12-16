@@ -90,7 +90,7 @@ namespace RoyalVault.Tests
         {
             (RectTransform rect, _) = Panel(Vector2.zero);
             var tweens = new TweenGroup(2);
-            for (int i = 0; i < 20; i++)
+            for (int index = 0; index < 20; index++)
             {
                 yield return tweens.Add(UiMotion.Punch(rect, 1.1f, 0.02f)).ToYieldInstruction();
             }

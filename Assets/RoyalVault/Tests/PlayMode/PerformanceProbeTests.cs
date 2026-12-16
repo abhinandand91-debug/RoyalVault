@@ -72,7 +72,7 @@ namespace RoyalVault.Tests
 
         private static IEnumerator WaitIdle(GameBootstrap game)
         {
-            for (float t = 0f; t < 60f && game.Flow.State != SpinState.Idle; t += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < 60f && game.Flow.State != SpinState.Idle; elapsed += Time.deltaTime)
             {
                 yield return null;
             }
@@ -88,7 +88,7 @@ namespace RoyalVault.Tests
             }
 
             ResetTotals();
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < seconds; elapsed += Time.deltaTime)
             {
                 yield return null;
                 if (Camera.main != null && Camera.main.targetTexture != null)
@@ -192,7 +192,7 @@ namespace RoyalVault.Tests
                 largest.Add((size, line));
             }
 
-            largest.Sort((a, b) => b.size.CompareTo(a.size));
+            largest.Sort((left, right) => right.size.CompareTo(left.size));
 
             long audio = 0;
             foreach (AudioClip clip in Resources.FindObjectsOfTypeAll<AudioClip>())
@@ -206,9 +206,9 @@ namespace RoyalVault.Tests
             report.AppendLine("  total allocated: " + (Profiler.GetTotalAllocatedMemoryLong() / 1048576f).ToString("0.0") + " MB");
             report.AppendLine("  managed heap: " + (Profiler.GetMonoUsedSizeLong() / 1048576f).ToString("0.0") + " MB");
             report.AppendLine("largest textures");
-            for (int i = 0; i < largest.Count && i < 500; i++)
+            for (int index = 0; index < largest.Count && index < 500; index++)
             {
-                report.AppendLine("  " + largest[i].line);
+                report.AppendLine("  " + largest[index].line);
             }
         }
 

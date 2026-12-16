@@ -108,11 +108,11 @@ namespace SlotKit
                 outcome.Tier = WinTier.Epic;
                 return;
             }
-            for (int i = 0; i < tiers.Length && i < 3; i++)
+            for (int index = 0; index < tiers.Length && index < 3; index++)
             {
-                if (win >= tiers[i] * outcome.TotalBet)
+                if (win >= tiers[index] * outcome.TotalBet)
                 {
-                    outcome.Tier = (WinTier)((int)WinTier.Big + i);
+                    outcome.Tier = (WinTier)((int)WinTier.Big + index);
                 }
             }
         }

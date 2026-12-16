@@ -41,20 +41,20 @@ namespace RoyalVault.Unity
 
         public event Action Pressed;
 
-        public void Setup(Button spinButton, Image glowImage, Image raysImage, Image medallionImage, TextMeshProUGUI labelText)
-        {
-            button = spinButton;
-            glow = glowImage;
-            rays = raysImage;
-            medallion = medallionImage;
-            label = labelText;
-        }
-
+        //--------- Unity Methods ------
         private void Awake()
         {
             button.onClick.AddListener(OnClick);
             CopyShineMaterial();
             SetSpinning(false);
+        }
+
+        private void Update()
+        {
+            UpdatePress();
+            UpdateRays();
+            UpdateGlow();
+            UpdateShine();
         }
 
         private void OnDestroy()
@@ -63,6 +63,16 @@ namespace RoyalVault.Unity
             {
                 Destroy(shine);
             }
+        }
+
+        //--------- Unity Methods ------
+        public void Setup(Button spinButton, Image glowImage, Image raysImage, Image medallionImage, TextMeshProUGUI labelText)
+        {
+            button = spinButton;
+            glow = glowImage;
+            rays = raysImage;
+            medallion = medallionImage;
+            label = labelText;
         }
 
         private void CopyShineMaterial()
@@ -107,14 +117,6 @@ namespace RoyalVault.Unity
             }
         }
 
-        private void Update()
-        {
-            UpdatePress();
-            UpdateRays();
-            UpdateGlow();
-            UpdateShine();
-        }
-
         private void UpdatePress()
         {
             press = Mathf.MoveTowards(press, 0f, Time.deltaTime * 6f);
@@ -153,10 +155,10 @@ namespace RoyalVault.Unity
                 return;
             }
 
-            float t = Mathf.Repeat(Time.time, shineEvery) / 0.9f;
-            shine.SetFloat(ShinePos, t <= 1f ? Mathf.Lerp(-0.4f, 1.4f, t) : -1f);
+            float shinePhase = Mathf.Repeat(Time.time, shineEvery) / 0.9f;
+            shine.SetFloat(ShinePos, shinePhase <= 1f ? Mathf.Lerp(-0.4f, 1.4f, shinePhase) : -1f);
         }
 
-        private static Color WithAlpha(Color c, float a) => new Color(c.r, c.g, c.b, a);
+        private static Color WithAlpha(Color baseColor, float alpha) => new Color(baseColor.r, baseColor.g, baseColor.b, alpha);
     }
 }

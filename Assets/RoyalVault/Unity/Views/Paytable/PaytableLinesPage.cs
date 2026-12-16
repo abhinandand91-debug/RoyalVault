@@ -17,12 +17,12 @@ namespace RoyalVault.Unity
         {
             int rows = Mathf.CeilToInt(machine.Paylines.Length / (float)Columns);
             float top = (rows - 1) * Spacing.y * 0.5f - 52f;
-            for (int i = 0; i < machine.Paylines.Length; i++)
+            for (int paylineIndex = 0; paylineIndex < machine.Paylines.Length; paylineIndex++)
             {
-                int column = i % Columns;
-                int row = i / Columns;
+                int column = paylineIndex % Columns;
+                int row = paylineIndex / Columns;
                 var centre = new Vector2((column - (Columns - 1) * 0.5f) * Spacing.x, top - row * Spacing.y);
-                Line(page, machine, theme, i, centre);
+                Line(page, machine, theme, paylineIndex, centre);
             }
 
             string note = "Wins pay left to right from the first reel, on all " + machine.Paylines.Length + " lines. Only the highest win on each line pays.";

@@ -54,7 +54,7 @@ namespace SlotKit
         {
             FindCandidates(machine, outcome.Grid);
             int count = settings.MinWilds + random.Next(settings.MaxWilds - settings.MinWilds + 1);
-            for (int i = 0; i < count && candidates.Count > 0; i++)
+            for (int index = 0; index < count && candidates.Count > 0; index++)
             {
                 int pick = random.Next(candidates.Count);
                 GridPosition position = candidates[pick];

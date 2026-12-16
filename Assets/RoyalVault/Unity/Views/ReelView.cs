@@ -50,9 +50,9 @@ namespace RoyalVault.Unity
             // one view above and one below the window, so symbols scroll in and out smoothly
             views = new SymbolView[rows + 2];
             Vector2 symbolSize = Vector2.one * cell.y * symbolScale;
-            for (int k = 0; k < views.Length; k++)
+            for (int viewIndex = 0; viewIndex < views.Length; viewIndex++)
             {
-                views[k] = SymbolView.Create(transform, symbolSize, glow, symbolMaterial);
+                views[viewIndex] = SymbolView.Create(transform, symbolSize, glow, symbolMaterial);
             }
 
             position = startTop;
@@ -86,7 +86,7 @@ namespace RoyalVault.Unity
 
         private IEnumerator SpinRoutine(int target, float delay, float runSeconds, Action onStopped)
         {
-            for (float t = 0f; t < delay && !hurry; t += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < delay && !hurry; elapsed += Time.deltaTime)
             {
                 yield return null;
             }
@@ -94,12 +94,12 @@ namespace RoyalVault.Unity
             float start = position;
             if (!hurry)
             {
-                yield return Tween.Custom(this, start, start + WindUp, 0.12f, (reel, p) => reel.MoveTo(p, false), Ease.OutCubic).ToYieldInstruction();
+                yield return Tween.Custom(this, start, start + WindUp, 0.12f, (reel, reelPosition) => reel.MoveTo(reelPosition, false), Ease.OutCubic).ToYieldInstruction();
             }
 
             float end = StopBefore(target, Speed * runSeconds);
             yield return Run(end, runSeconds);
-            yield return Tween.Custom(this, end, end + Overshoot, 0.2f, (reel, p) => reel.MoveTo(p, false), Ease.OutCubic).ToYieldInstruction();
+            yield return Tween.Custom(this, end, end + Overshoot, 0.2f, (reel, reelPosition) => reel.MoveTo(reelPosition, false), Ease.OutCubic).ToYieldInstruction();
             position = target;
             Layout(false);
             spin = null;
@@ -127,30 +127,30 @@ namespace RoyalVault.Unity
             float jump = from - end - planned;
             float duration = Mathf.Max(0.05f, runSeconds);
             bool jumped = false;
-            for (float t = 0f; t < duration; t += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
             {
-                if (hurry && duration - t > 0.15f)
+                if (hurry && duration - elapsed > 0.15f)
                 {
                     yield return FinishQuickly(end);
                     yield break;
                 }
-                float u = t / duration;
-                bool blurred = u > Acceleration * 0.4f && u < 0.98f;
+                float progress = elapsed / duration;
+                bool blurred = progress > Acceleration * 0.4f && progress < 0.98f;
                 jumped |= blurred;
-                position = from - planned * Travelled(u) - (jumped ? jump : 0f);
+                position = from - planned * Travelled(progress) - (jumped ? jump : 0f);
                 Layout(blurred);
                 yield return null;
             }
         }
 
         // Share of the planned distance covered at u: accelerates, then full speed
-        private static float Travelled(float u) =>
-            (u < Acceleration ? u * u / (2f * Acceleration) : u - Acceleration * 0.5f) / (1f - Acceleration * 0.5f);
+        private static float Travelled(float progress) =>
+            (progress < Acceleration ? progress * progress / (2f * Acceleration) : progress - Acceleration * 0.5f) / (1f - Acceleration * 0.5f);
 
         private IEnumerator FinishQuickly(float end)
         {
             float remaining = Mathf.Min(1.5f, position - end);
-            yield return Tween.Custom(this, end + remaining, end, 0.1f, (reel, p) => reel.MoveTo(p, true), Ease.Linear).ToYieldInstruction();
+            yield return Tween.Custom(this, end + remaining, end, 0.1f, (reel, reelPosition) => reel.MoveTo(reelPosition, true), Ease.Linear).ToYieldInstruction();
         }
 
         private void MoveTo(float newPosition, bool blur)
@@ -163,21 +163,21 @@ namespace RoyalVault.Unity
         private void Layout(bool blur)
         {
             int top = Mathf.FloorToInt(position);
-            for (int k = 0; k < views.Length; k++)
+            for (int viewIndex = 0; viewIndex < views.Length; viewIndex++)
             {
-                int index = top + k - 1;
+                int index = top + viewIndex - 1;
                 float rowFromTop = index - position;
-                views[k].Rect.anchoredPosition = new Vector2(0f, topY - rowFromTop * pitch);
+                views[viewIndex].Rect.anchoredPosition = new Vector2(0f, topY - rowFromTop * pitch);
                 int symbol = strip[Mod(index, strip.Length)];
-                views[k].SetSymbol(symbol, artFor(symbol));
-                views[k].SetBlur(blur);
+                views[viewIndex].SetSymbol(symbol, artFor(symbol));
+                views[viewIndex].SetBlur(blur);
             }
         }
 
         private static int Mod(int value, int length)
         {
-            int m = value % length;
-            return m < 0 ? m + length : m;
+            int wrapped = value % length;
+            return wrapped < 0 ? wrapped + length : wrapped;
         }
     }
 }

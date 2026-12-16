@@ -16,10 +16,10 @@ namespace RoyalVault.Tests
     {
         private static IEnumerator WaitFor(System.Func<bool> condition, float timeout = 60f)
         {
-            float t = 0f;
-            while (!condition() && t < timeout)
+            float time = 0f;
+            while (!condition() && time < timeout)
             {
-                t += Time.deltaTime;
+                time += Time.deltaTime;
                 yield return null;
             }
             Assert.IsTrue(condition(), "timed out; " + GameState());
@@ -34,8 +34,10 @@ namespace RoyalVault.Tests
                 return "no game";
             }
 
-            bool bigWin = Object.FindFirstObjectByType<BigWinView>(FindObjectsInactive.Include)?.IsShowing ?? false;
-            bool treasury = Object.FindFirstObjectByType<TreasuryView>(FindObjectsInactive.Include)?.IsOpen ?? false;
+            var bigWinView = Object.FindFirstObjectByType<BigWinView>(FindObjectsInactive.Include);
+            var treasuryView = Object.FindFirstObjectByType<TreasuryView>(FindObjectsInactive.Include);
+            bool bigWin = bigWinView != null && bigWinView.IsShowing;
+            bool treasury = treasuryView != null && treasuryView.IsOpen;
             return "state " + game.Flow.State + ", free spins left " + game.Session.FreeSpins.Remaining + ", big win showing " + bigWin
                    + ", treasury open " + treasury + ", treasury held " + (game.Session.Treasury.Round != null);
         }
@@ -116,12 +118,12 @@ namespace RoyalVault.Tests
                         CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4 }, landed, "left to right");
                     }
                     // the reels show exactly what the engine decided, whatever the order
-                    for (int r = 0; r < game.Machine.Reels; r++)
+                    for (int index = 0; index < game.Machine.Reels; index++)
                     {
                         for (int row = 0; row < game.Machine.Rows; row++)
                         {
-                            Assert.AreEqual(decided.Grid[r, row], machine.SymbolAt(new GridPosition(r, row)).SymbolIndex,
-                                            start + "/" + stop + " cell " + r + "," + row);
+                            Assert.AreEqual(decided.Grid[index, row], machine.SymbolAt(new GridPosition(index, row)).SymbolIndex,
+                                            start + "/" + stop + " cell " + index + "," + row);
                         }
                     }
                 }
@@ -154,9 +156,9 @@ namespace RoyalVault.Tests
             int second = SecondSealReel(game);
             List<int> expected = Enumerable.Range(second + 1, game.Machine.Reels - second - 1).ToList();
             CollectionAssert.AreEqual(expected, machine.AnticipatedReels, "anticipated after reel " + second);
-            foreach (int r in expected)
+            foreach (int expectedRow in expected)
             {
-                Assert.Greater(landedAt[r] - landedAt[r - 1], 1.0f, "reel " + r + " is held back");
+                Assert.Greater(landedAt[expectedRow] - landedAt[expectedRow - 1], 1.0f, "reel " + expectedRow + " is held back");
             }
 
             CollectionAssert.Contains(sound.History, SoundCue.AnticipationLoop);
@@ -175,13 +177,13 @@ namespace RoyalVault.Tests
             int scatter = game.Machine.FirstIndexOfKind(SymbolKind.Scatter);
             SpinOutcome outcome = game.Engine.Evaluate(ThreeSeals, 1);
             int seals = 0;
-            for (int r = 0; r < game.Machine.Reels; r++)
+            for (int index = 0; index < game.Machine.Reels; index++)
             {
                 for (int row = 0; row < game.Machine.Rows; row++)
                 {
-                    if (outcome.Grid[r, row] == scatter && ++seals == 2)
+                    if (outcome.Grid[index, row] == scatter && ++seals == 2)
                     {
-                        return r;
+                        return index;
                     }
                 }
             }
@@ -413,10 +415,13 @@ namespace RoyalVault.Tests
             }
 
             Assert.AreEqual(12, urns.Count);
-            for (float t = 0f; view.IsOpen && t < 90f; t += Time.deltaTime)
+            for (float elapsed = 0f; view.IsOpen && elapsed < 90f; elapsed += Time.deltaTime)
             {
                 Button closed = urns.Find(urn => urn.interactable);
-                closed?.onClick.Invoke();
+                if (closed != null)
+                {
+                    closed.onClick.Invoke();
+                }
                 yield return null;
             }
 

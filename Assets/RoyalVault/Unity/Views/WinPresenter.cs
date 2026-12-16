@@ -109,9 +109,9 @@ namespace RoyalVault.Unity
             cells.AddRange(outcome.JackpotPositions);
             AddRelicCells(outcome, cells);
             machine.HighlightCells(cells, seconds);
-            for (int i = 0; i < outcome.LineWins.Count; i++)
+            for (int lineWinIndex = 0; lineWinIndex < outcome.LineWins.Count; lineWinIndex++)
             {
-                machine.ShowLine(outcome.LineWins[i].Line, 0, i);
+                machine.ShowLine(outcome.LineWins[lineWinIndex].Line, 0, lineWinIndex);
             }
 
             if (strip != null)

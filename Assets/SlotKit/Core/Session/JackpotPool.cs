@@ -16,9 +16,9 @@ namespace SlotKit
         {
             this.tiers = tiers;
             centi = new long[tiers.Length];
-            for (int i = 0; i < tiers.Length; i++)
+            for (int tierIndex = 0; tierIndex < tiers.Length; tierIndex++)
             {
-                centi[i] = 100 * (saved != null && i < saved.Length && saved[i] >= tiers[i].Seed ? saved[i] : tiers[i].Seed);
+                centi[tierIndex] = 100 * (saved != null && tierIndex < saved.Length && saved[tierIndex] >= tiers[tierIndex].Seed ? saved[tierIndex] : tiers[tierIndex].Seed);
             }
         }
 
@@ -43,9 +43,9 @@ namespace SlotKit
         public long[] Values()
         {
             var values = new long[tiers.Length];
-            for (int i = 0; i < values.Length; i++)
+            for (int valueIndex = 0; valueIndex < values.Length; valueIndex++)
             {
-                values[i] = Value(i);
+                values[valueIndex] = Value(valueIndex);
             }
 
             return values;
@@ -54,13 +54,13 @@ namespace SlotKit
         // Adds each tier's share of a paid bet
         public void Contribute(long bet)
         {
-            for (int i = 0; i < tiers.Length; i++)
+            for (int tierIndex = 0; tierIndex < tiers.Length; tierIndex++)
             {
-                long before = Value(i);
-                centi[i] += (long)Math.Round(bet * tiers[i].ContributionPercent);
-                if (Value(i) != before)
+                long before = Value(tierIndex);
+                centi[tierIndex] += (long)Math.Round(bet * tiers[tierIndex].ContributionPercent);
+                if (Value(tierIndex) != before)
                 {
-                    Changed?.Invoke(i);
+                    Changed?.Invoke(tierIndex);
                 }
             }
         }

@@ -28,11 +28,11 @@ namespace RoyalVault.EditorTools
 
             RectTransform board = UiFactory.Rect("Board", overlay, new Vector2(0, -10), new Vector2(1600, 640));
             var urns = new TreasuryView.UrnParts[UrnCount];
-            for (int i = 0; i < urns.Length; i++)
+            for (int urnIndex = 0; urnIndex < urns.Length; urnIndex++)
             {
-                int column = i % UrnColumns;
-                int row = i / UrnColumns;
-                urns[i] = TreasuryUrn(board, theme, i, new Vector2(-625 + column * 250, 145 - row * 300));
+                int column = urnIndex % UrnColumns;
+                int row = urnIndex / UrnColumns;
+                urns[urnIndex] = TreasuryUrn(board, theme, urnIndex, new Vector2(-625 + column * 250, 145 - row * 300));
             }
 
             UiParticleEmitter burst = TreasuryBurst(board, theme);

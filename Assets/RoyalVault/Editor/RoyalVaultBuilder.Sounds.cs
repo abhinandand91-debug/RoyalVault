@@ -47,7 +47,7 @@ namespace RoyalVault.EditorTools
             {
                 if (sound.clips != null)
                 {
-                    sound.clips = Array.FindAll(sound.clips, c => c != null);
+                    sound.clips = Array.FindAll(sound.clips, array => array != null);
                 }
             }
             // a destroyed clip only compares equal to null; assigning null clears it for real
@@ -135,15 +135,15 @@ namespace RoyalVault.EditorTools
 
         // Longest names first, so "ReelSpinLoop" is never taken for "ReelStop"
         private static readonly SoundCue[] CuesByLength =
-            ((SoundCue[])Enum.GetValues(typeof(SoundCue))).OrderByDescending(c => c.ToString().Length).ToArray();
+            ((SoundCue[])Enum.GetValues(typeof(SoundCue))).OrderByDescending(soundCue => soundCue.ToString().Length).ToArray();
 
         private static bool CueFor(string name, out SoundCue cue)
         {
-            foreach (SoundCue c in CuesByLength)
+            foreach (SoundCue cuesByLength in CuesByLength)
             {
-                if (name.StartsWith(c.ToString(), StringComparison.OrdinalIgnoreCase))
+                if (name.StartsWith(cuesByLength.ToString(), StringComparison.OrdinalIgnoreCase))
                 {
-                    cue = c;
+                    cue = cuesByLength;
                     return true;
                 }
             }

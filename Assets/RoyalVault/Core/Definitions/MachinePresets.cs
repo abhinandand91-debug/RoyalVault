@@ -10,9 +10,9 @@ namespace RoyalVault.Core
         {
             string[] ids = { "card_10", "card_J", "card_Q", "card_K", "card_A", "emerald", "sapphire", "ruby", "ankh", "gold_bars", "vault_key", "wild" };
             var symbols = new SymbolDefinition[14];
-            for (int i = 0; i < ids.Length; i++)
+            for (int idsIndex = 0; idsIndex < ids.Length; idsIndex++)
             {
-                symbols[i] = new SymbolDefinition(ids[i], i == 11 ? SymbolKind.Wild : SymbolKind.Regular, pays[i]);
+                symbols[idsIndex] = new SymbolDefinition(ids[idsIndex], idsIndex == 11 ? SymbolKind.Wild : SymbolKind.Regular, pays[idsIndex]);
             }
 
             symbols[12] = new SymbolDefinition("vault_seal", SymbolKind.Scatter);

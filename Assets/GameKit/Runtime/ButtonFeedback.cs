@@ -17,6 +17,14 @@ namespace GameKit
 
         private readonly TweenGroup tweens = new TweenGroup(1);
 
+        //--------- Unity Methods ------
+        private void OnDisable()
+        {
+            tweens.StopAll();
+            target.localScale = Vector3.one;
+        }
+
+        //--------- Unity Methods ------
         // Adds press feedback to a button and points it at the button
         public static ButtonFeedback Attach(Selectable button)
         {
@@ -43,12 +51,6 @@ namespace GameKit
         {
             tweens.StopAll();
             tweens.Add(Tween.Scale(target, target.localScale.x, scale, seconds, ease));
-        }
-
-        private void OnDisable()
-        {
-            tweens.StopAll();
-            target.localScale = Vector3.one;
         }
     }
 }

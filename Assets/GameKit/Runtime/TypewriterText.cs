@@ -19,6 +19,13 @@ namespace GameKit
 
         public bool IsTyping => text != null && text.maxVisibleCharacters < text.textInfo.characterCount;
 
+        //--------- Unity Methods ------
+        private void Update()
+        {
+            Type(Time.deltaTime);
+        }
+
+        //--------- Unity Methods ------
         // Adds typing to a text and points it at that text
         public static TypewriterText Attach(TMP_Text target)
         {
@@ -53,11 +60,6 @@ namespace GameKit
             {
                 text.text = "";
             }
-        }
-
-        private void Update()
-        {
-            Type(Time.deltaTime);
         }
 
         // Reveals the characters due by now, after any pause at a sentence's end

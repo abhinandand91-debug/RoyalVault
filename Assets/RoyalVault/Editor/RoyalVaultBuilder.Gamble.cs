@@ -96,9 +96,9 @@ namespace RoyalVault.EditorTools
             var calls = new Button[6];
             calls[0] = ColourCall(overlay, theme, "RED  x2", new Vector2(-470, -300), new Color(1f, 0.55f, 0.55f, 1f));
             calls[1] = ColourCall(overlay, theme, "BLACK  x2", new Vector2(-270, -300), new Color(0.75f, 0.75f, 0.8f, 1f));
-            for (int i = 0; i < 4; i++)
+            for (int index = 0; index < 4; index++)
             {
-                calls[2 + i] = SuitCall(overlay, theme, i, new Vector2(-95 + i * 92, -300));
+                calls[2 + index] = SuitCall(overlay, theme, index, new Vector2(-95 + index * 92, -300));
             }
 
             return calls;
@@ -127,10 +127,10 @@ namespace RoyalVault.EditorTools
             UiFactory.Text("Previous", overlay, theme.labelFont, "PREVIOUS CARDS", 14, theme.dimGold, new Vector2(500, 175), new Vector2(360, 22),
                            TextAlignmentOptions.Center, 24);
             var history = new GambleView.CardParts[5];
-            for (int i = 0; i < history.Length; i++)
+            for (int historyIndex = 0; historyIndex < history.Length; historyIndex++)
             {
-                history[i] = GambleCard("Previous " + (i + 1), overlay, theme, new Vector2(360 + i * 70, 110), new Vector2(60, 84));
-                history[i].root.gameObject.SetActive(false);
+                history[historyIndex] = GambleCard("Previous " + (historyIndex + 1), overlay, theme, new Vector2(360 + historyIndex * 70, 110), new Vector2(60, 84));
+                history[historyIndex].root.gameObject.SetActive(false);
             }
 
             return history;

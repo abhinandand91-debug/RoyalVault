@@ -9,6 +9,22 @@ namespace GameKit
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class UiParticleEmitter : MaskableGraphic
     {
+
+        //--------- Unity Methods ------
+        protected override void Awake()
+        {
+            base.Awake();
+            raycastTarget = false;
+        }
+
+        private void Update()
+        {
+            float deltaTime = Time.deltaTime;
+            EmitDue(deltaTime);
+            AgeParticles(deltaTime);
+            RedrawWhileMoving();
+        }
+        //--------- Unity Methods ------
         private struct Particle
         {
             public Vector2 Position;
@@ -83,20 +99,6 @@ namespace GameKit
             }
         }
 
-        protected override void Awake()
-        {
-            base.Awake();
-            raycastTarget = false;
-        }
-
-        private void Update()
-        {
-            float deltaTime = Time.deltaTime;
-            EmitDue(deltaTime);
-            AgeParticles(deltaTime);
-            RedrawWhileMoving();
-        }
-
         // New particles at the emitter's rate
         private void EmitDue(float deltaTime)
         {
@@ -111,18 +113,18 @@ namespace GameKit
         // Each particle grows older and moves; the dead are dropped
         private void AgeParticles(float deltaTime)
         {
-            for (int i = live.Count - 1; i >= 0; i--)
+            for (int index = live.Count - 1; index >= 0; index--)
             {
-                Particle particle = live[i];
+                Particle particle = live[index];
                 particle.Age += deltaTime;
                 if (particle.Age >= particle.Life)
                 {
-                    live.RemoveAt(i);
+                    live.RemoveAt(index);
                     continue;
                 }
 
                 Move(ref particle, deltaTime);
-                live[i] = particle;
+                live[index] = particle;
             }
         }
 
@@ -140,7 +142,7 @@ namespace GameKit
         public void Burst(int count, float speed = 2.5f)
         {
             burstSpeed = speed;
-            for (int i = 0; i < count; i++)
+            for (int index = 0; index < count; index++)
             {
                 Spawn(true);
             }
@@ -160,9 +162,9 @@ namespace GameKit
         {
             vertices.Clear();
             Vector4 uv = Sprite != null ? DataUtility.GetOuterUV(Sprite) : new Vector4(0f, 0f, 1f, 1f);
-            for (int i = 0; i < live.Count; i++)
+            for (int liveIndex = 0; liveIndex < live.Count; liveIndex++)
             {
-                AddQuad(vertices, live[i], uv);
+                AddQuad(vertices, live[liveIndex], uv);
             }
         }
 
@@ -180,12 +182,12 @@ namespace GameKit
 
         private void AddQuad(VertexHelper vertices, Particle particle, Vector4 uv)
         {
-            float t = particle.Age / particle.Life;
-            float fade = Fades ? Mathf.Min(1f, t * 8f) * (1f - t * t) : 1f;
-            Color tint = Color.Lerp(StartColor, EndColor, t) * color;
+            float time = particle.Age / particle.Life;
+            float fade = Fades ? Mathf.Min(1f, time * 8f) * (1f - time * time) : 1f;
+            Color tint = Color.Lerp(StartColor, EndColor, time) * color;
             tint.a *= fade;
 
-            float half = particle.Size * Mathf.Lerp(1f, EndSize, t) * 0.5f;
+            float half = particle.Size * Mathf.Lerp(1f, EndSize, time) * 0.5f;
             float angle = particle.Spin * particle.Age * Mathf.Deg2Rad;
             var right = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * half;
             var up = new Vector2(-right.y, right.x);

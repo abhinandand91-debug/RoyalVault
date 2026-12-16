@@ -102,11 +102,11 @@ namespace RoyalVault.Unity
             MachineDefinition machine = engine.Machine;
             int[] stops = new int[machine.Reels];
             int[] result = null;
-            for (int i = 0; i < SearchTries && result == null; i++)
+            for (int index = 0; index < SearchTries && result == null; index++)
             {
-                for (int r = 0; r < stops.Length; r++)
+                for (int stopIndex = 0; stopIndex < stops.Length; stopIndex++)
                 {
-                    stops[r] = random.Next(machine.Strips[r].Length);
+                    stops[stopIndex] = random.Next(machine.Strips[stopIndex].Length);
                 }
 
                 if (Matches(kind, engine.Evaluate(stops, 1), machine))

@@ -366,7 +366,7 @@ namespace RoyalVault.EditorTools
         private static void GenerateTextures()
         {
             EnsureFolder(Generated);
-            Write("white", 4, 4, (x, y) => Color.white);
+            Write("white", 4, 4, (column, row) => Color.white);
             Write("glow", 256, 256, GlowPixel);
             Write("line", 64, 24, LinePixel);
             Write("vignette", 512, 288, VignettePixel);
@@ -376,100 +376,100 @@ namespace RoyalVault.EditorTools
                 WriteCrack(stage);
             }
             // dark at the foot of the screen, clear from 70% up: lays text over a painting
-            Write("fade", 4, 256, (x, y) => new Color(0f, 0f, 0f, Mathf.Pow(Mathf.Clamp01(1f - y / 180f), 1.4f)));
-            Write("bar", 4, 256, (x, y) => Color.Lerp(new Color32(6, 6, 8, 255), new Color32(23, 21, 28, 255), y / 255f));
+            Write("fade", 4, 256, (column, row) => new Color(0f, 0f, 0f, Mathf.Pow(Mathf.Clamp01(1f - row / 180f), 1.4f)));
+            Write("bar", 4, 256, (column, row) => Color.Lerp(new Color32(6, 6, 8, 255), new Color32(23, 21, 28, 255), row / 255f));
             Write("rule", 1024, 8, RulePixel);
             Write("socket", 320, 320, SocketPixel);
             Color fill = new Color32(18, 17, 24, 255), stroke = new Color32(184, 135, 59, 255);
-            Write("pill", 256, 128, (x, y) => RoundedRect(x, y, 256, 128, 63.5f, fill, stroke, 3f));
-            Write("ring", 128, 128, (x, y) => RoundedRect(x, y, 128, 128, 63.5f, new Color32(28, 24, 32, 255), new Color32(232, 199, 122, 255), 3f));
-            Write("card", 128, 128, (x, y) => RoundedRect(x, y, 128, 128, 18f, new Color32(14, 12, 18, 235), new Color32(150, 112, 52, 255), 2f));
+            Write("pill", 256, 128, (column, row) => RoundedRect(column, row, 256, 128, 63.5f, fill, stroke, 3f));
+            Write("ring", 128, 128, (column, row) => RoundedRect(column, row, 128, 128, 63.5f, new Color32(28, 24, 32, 255), new Color32(232, 199, 122, 255), 3f));
+            Write("card", 128, 128, (column, row) => RoundedRect(column, row, 128, 128, 18f, new Color32(14, 12, 18, 235), new Color32(150, 112, 52, 255), 2f));
             WriteCardTextures();
             WriteTreasuryTextures();
             WriteEmeraldTextures();
             AssetDatabase.Refresh();
         }
 
-        private static Color GlowPixel(int x, int y)
+        private static Color GlowPixel(int column, int row)
         {
-            float d = Vector2.Distance(new Vector2(x, y), new Vector2(127.5f, 127.5f)) / 128f;
-            return new Color(1f, 1f, 1f, Mathf.Pow(Mathf.Clamp01(1f - d), 2.2f));
+            float distance = Vector2.Distance(new Vector2(column, row), new Vector2(127.5f, 127.5f)) / 128f;
+            return new Color(1f, 1f, 1f, Mathf.Pow(Mathf.Clamp01(1f - distance), 2.2f));
         }
 
         // A bright core with a warm halo, for paylines
-        private static Color LinePixel(int x, int y)
+        private static Color LinePixel(int column, int row)
         {
-            float d = Mathf.Abs(y - 11.5f) / 12f;
-            float core = Mathf.Clamp01(1f - d * 4f);
-            float halo = Mathf.Pow(Mathf.Clamp01(1f - d), 2f) * 0.55f;
+            float distance = Mathf.Abs(row - 11.5f) / 12f;
+            float core = Mathf.Clamp01(1f - distance * 4f);
+            float halo = Mathf.Pow(Mathf.Clamp01(1f - distance), 2f) * 0.55f;
             return new Color(1f, 1f - 0.15f * (1f - core), 1f - 0.4f * (1f - core), Mathf.Max(core, halo));
         }
 
-        private static Color VignettePixel(int x, int y)
+        private static Color VignettePixel(int column, int row)
         {
-            float dx = (x - 255.5f) / 256f, dy = (y - 143.5f) / 144f;
-            float d = Mathf.Sqrt(dx * dx + dy * dy) / 1.41f;
-            return new Color(0.01f, 0.01f, 0.015f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, d)) * 0.82f);
+            float dx = (column - 255.5f) / 256f, dy = (row - 143.5f) / 144f;
+            float distance = Mathf.Sqrt(dx * dx + dy * dy) / 1.41f;
+            return new Color(0.01f, 0.01f, 0.015f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, distance)) * 0.82f);
         }
 
-        private static Color RaysPixel(int x, int y)
+        private static Color RaysPixel(int column, int row)
         {
-            var p = new Vector2(x - 511.5f, y - 511.5f);
-            float r = p.magnitude / 512f;
-            float ray = Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.Atan2(p.y, p.x) * 9f)), 6f);
-            return new Color(1f, 0.86f, 0.52f, ray * Mathf.Clamp01(1f - r) * Mathf.Clamp01(r * 6f) * 0.55f);
+            var position = new Vector2(column - 511.5f, row - 511.5f);
+            float radialDistance = position.magnitude / 512f;
+            float ray = Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.Atan2(position.y, position.x) * 9f)), 6f);
+            return new Color(1f, 0.86f, 0.52f, ray * Mathf.Clamp01(1f - radialDistance) * Mathf.Clamp01(radialDistance * 6f) * 0.55f);
         }
 
         // A gold rule, brightest in the middle, fading at its ends
-        private static Color RulePixel(int x, int y)
+        private static Color RulePixel(int column, int row)
         {
-            float u = x / 1023f;
-            float ends = Mathf.SmoothStep(0f, 1f, Mathf.Min(u, 1f - u) * 8f);
-            float centre = Mathf.Lerp(0.72f, 1f, 1f - Mathf.Abs(u - 0.5f) * 2f);
+            float horizontal = column / 1023f;
+            float ends = Mathf.SmoothStep(0f, 1f, Mathf.Min(horizontal, 1f - horizontal) * 8f);
+            float centre = Mathf.Lerp(0.72f, 1f, 1f - Mathf.Abs(horizontal - 0.5f) * 2f);
             Color gold = Color.Lerp(new Color32(184, 135, 59, 255), new Color32(255, 241, 193, 255), centre - 0.72f);
-            gold.a = ends * Mathf.Clamp01(1f - Mathf.Abs(y - 3.5f) / 4f);
+            gold.a = ends * Mathf.Clamp01(1f - Mathf.Abs(row - 3.5f) / 4f);
             return gold;
         }
 
         // A dark disc in a gold ring that fades towards the bottom, with a soft glow around
-        private static Color SocketPixel(int x, int y)
+        private static Color SocketPixel(int column, int row)
         {
             const float radius = 122f;
-            float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(160f, 160f));
-            if (d > radius + 1f)
+            float distance = Vector2.Distance(new Vector2(column + 0.5f, row + 0.5f), new Vector2(160f, 160f));
+            if (distance > radius + 1f)
             {
-                return d < radius + 36f ? new Color(0.91f, 0.78f, 0.48f, Mathf.Pow(Mathf.Clamp01(1f - (d - radius) / 36f), 2f) * 0.28f) : Color.clear;
+                return distance < radius + 36f ? new Color(0.91f, 0.78f, 0.48f, Mathf.Pow(Mathf.Clamp01(1f - (distance - radius) / 36f), 2f) * 0.28f) : Color.clear;
             }
 
-            float top = Mathf.Clamp01((y - 40f) / 240f);
+            float top = Mathf.Clamp01((row - 40f) / 240f);
             Color ring = Color.Lerp(new Color(0.48f, 0.33f, 0.09f, 0.25f), new Color(1f, 0.945f, 0.757f, 1f), top);
-            Color c = d > radius - 2.5f ? ring : (Color)new Color32(10, 9, 13, 255);
-            c.a *= Mathf.Clamp01(radius + 1f - d);
-            return c;
+            Color color = distance > radius - 2.5f ? ring : (Color)new Color32(10, 9, 13, 255);
+            color.a *= Mathf.Clamp01(radius + 1f - distance);
+            return color;
         }
 
         // A rounded rectangle with a stroke, antialiased
-        private static Color RoundedRect(int x, int y, int w, int h, float radius, Color fill, Color stroke, float strokeWidth)
+        private static Color RoundedRect(int column, int row, int rectWidth, int rectHeight, float radius, Color fill, Color stroke, float strokeWidth)
         {
-            float px = x + 0.5f, py = y + 0.5f;
-            float cx = Mathf.Clamp(px, radius, w - radius), cy = Mathf.Clamp(py, radius, h - radius);
-            float d = radius - Vector2.Distance(new Vector2(px, py), new Vector2(cx, cy)); // distance inside the edge
-            if (d < 0f)
+            float px = column + 0.5f, py = row + 0.5f;
+            float cx = Mathf.Clamp(px, radius, rectWidth - radius), cy = Mathf.Clamp(py, radius, rectHeight - radius);
+            float distance = radius - Vector2.Distance(new Vector2(px, py), new Vector2(cx, cy)); // distance inside the edge
+            if (distance < 0f)
             {
                 return Color.clear;
             }
 
-            float edge = Mathf.Clamp01(d);
-            Color c = d < strokeWidth ? stroke : Color.Lerp(stroke, fill, Mathf.Clamp01(d - strokeWidth));
-            c.a *= edge;
-            return c;
+            float edge = Mathf.Clamp01(distance);
+            Color color = distance < strokeWidth ? stroke : Color.Lerp(stroke, fill, Mathf.Clamp01(distance - strokeWidth));
+            color.a *= edge;
+            return color;
         }
 
         // Jagged glowing fractures running out from near the centre of a 128 x 128 seal
         private static void WriteCrack(int stage)
         {
             var random = new System.Random(stage * 7919);
-            var segments = new System.Collections.Generic.List<(Vector2 a, Vector2 b)>();
+            var segments = new System.Collections.Generic.List<(Vector2 from, Vector2 to)>();
             float[][] angles = { new[] { 25f, 150f, 268f }, new[] { 92f, 205f, 330f }, new[] { 55f, 120f, 238f, 300f } };
             var centre = new Vector2(64f, 64f);
             foreach (float degrees in angles[stage - 1])
@@ -477,28 +477,28 @@ namespace RoyalVault.EditorTools
                 float angle = degrees * Mathf.Deg2Rad;
                 float start = stage == 3 ? 22f : 5f;
                 float length = stage == 3 ? 30f : 54f;
-                Vector2 p = centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * start;
-                for (int i = 1; i <= 5; i++)
+                Vector2 branchFrom = centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * start;
+                for (int index = 1; index <= 5; index++)
                 {
-                    float a = angle + (float)(random.NextDouble() - 0.5) * 0.9f;
-                    float r = start + length * i / 5f;
-                    Vector2 q = centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
-                    segments.Add((p, q));
-                    p = q;
+                    float branchAngle = angle + (float)(random.NextDouble() - 0.5) * 0.9f;
+                    float branchRadius = start + length * index / 5f;
+                    Vector2 branchTo = centre + new Vector2(Mathf.Cos(branchAngle), Mathf.Sin(branchAngle)) * branchRadius;
+                    segments.Add((branchFrom, branchTo));
+                    branchFrom = branchTo;
                 }
             }
-            Write("crack_" + stage, 128, 128, (x, y) =>
+            Write("crack_" + stage, 128, 128, (column, row) =>
             {
-                var point = new Vector2(x + 0.5f, y + 0.5f);
-                float d = float.MaxValue;
-                foreach (var (a, b) in segments)
+                var point = new Vector2(column + 0.5f, row + 0.5f);
+                float distance = float.MaxValue;
+                foreach (var (segmentStart, segmentEnd) in segments)
                 {
-                    Vector2 ab = b - a;
-                    float t = Mathf.Clamp01(Vector2.Dot(point - a, ab) / ab.sqrMagnitude);
-                    d = Mathf.Min(d, Vector2.Distance(point, a + ab * t));
+                    Vector2 ab = segmentEnd - segmentStart;
+                    float time = Mathf.Clamp01(Vector2.Dot(point - segmentStart, ab) / ab.sqrMagnitude);
+                    distance = Mathf.Min(distance, Vector2.Distance(point, segmentStart + ab * time));
                 }
-                float core = Mathf.Clamp01(1.4f - d * 0.8f);
-                float halo = Mathf.Exp(-d / 2.5f) * 0.45f;
+                float core = Mathf.Clamp01(1.4f - distance * 0.8f);
+                float halo = Mathf.Exp(-distance / 2.5f) * 0.45f;
                 return new Color(1f, 1f, 1f, Mathf.Max(core, halo));
             });
         }
@@ -506,11 +506,11 @@ namespace RoyalVault.EditorTools
         private static void Write(string name, int width, int height, System.Func<int, int, Color> pixel)
         {
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            for (int y = 0; y < height; y++)
+            for (int row = 0; row < height; row++)
             {
-                for (int x = 0; x < width; x++)
+                for (int column = 0; column < width; column++)
                 {
-                    texture.SetPixel(x, y, pixel(x, y));
+                    texture.SetPixel(column, row, pixel(column, row));
                 }
             }
 

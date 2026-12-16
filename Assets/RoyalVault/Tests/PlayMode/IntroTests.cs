@@ -16,10 +16,10 @@ namespace RoyalVault.Tests
     {
         private static IEnumerator WaitFor(System.Func<bool> condition, float timeout = 30f)
         {
-            float t = 0f;
-            while (!condition() && t < timeout)
+            float time = 0f;
+            while (!condition() && time < timeout)
             {
-                t += Time.deltaTime;
+                time += Time.deltaTime;
                 yield return null;
             }
             Assert.IsTrue(condition(), "timed out");
@@ -48,7 +48,7 @@ namespace RoyalVault.Tests
             yield return SceneManager.LoadSceneAsync("Boot");
             var intro = Object.FindFirstObjectByType<StoryIntroView>();
             yield return WaitFor(() => intro.IsPlaying);
-            for (int i = 0; i < 40 && !intro.ShowsEnter; i++)
+            for (int index = 0; index < 40 && !intro.ShowsEnter; index++)
             {
                 intro.Advance();
                 yield return new WaitForSeconds(0.3f);
@@ -56,7 +56,7 @@ namespace RoyalVault.Tests
             Assert.IsTrue(intro.ShowsEnter, "the story never reached its last page");
 
             yield return new WaitForSeconds(0.5f);
-            Button enter = intro.GetComponentsInChildren<Button>().First(b => b.name == "Enter");
+            Button enter = intro.GetComponentsInChildren<Button>().First(button => button.name == "Enter");
             Click(enter);
             yield return WaitFor(() => SceneManager.GetActiveScene().name == "Game", 40f);
         }

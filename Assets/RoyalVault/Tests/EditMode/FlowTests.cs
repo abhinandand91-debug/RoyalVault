@@ -23,9 +23,9 @@ namespace RoyalVault.Tests
         {
             SpinContext played = null;
             flow.SpinPaid += Capture;
-            void Capture(SpinContext c)
+            void Capture(SpinContext spinContext)
             {
-                played = c;
+                played = spinContext;
             }
             flow.RequestSpin();
             flow.ReelsStopped();
@@ -49,7 +49,7 @@ namespace RoyalVault.Tests
         {
             var (session, flow, _) = Create(10);
             string reason = null;
-            flow.SpinRejected += c => reason = c.Rejection;
+            flow.SpinRejected += spinContext => reason = spinContext.Rejection;
             Assert.IsFalse(flow.RequestSpin());
             Assert.IsNotNull(reason);
             Assert.AreEqual(10, session.Wallet.Balance);
@@ -96,7 +96,7 @@ namespace RoyalVault.Tests
         public void ThreeCrowns_PayTheMinorJackpotAndResetIt()
         {
             var (session, flow, engine) = Create();
-            for (int i = 0; i < 20; i++)
+            for (int index = 0; index < 20; index++)
             {
                 session.Jackpots.Contribute(1000);
             }

@@ -109,12 +109,12 @@ namespace RoyalVault.Unity
         // Faster at first, slowing as the relic draws near
         private IEnumerator Flicker()
         {
-            for (int i = 0; i < Flickers && faces.Count > 0; i++)
+            for (int index = 0; index < Flickers && faces.Count > 0; index++)
             {
                 symbol.sprite = faces[UnityEngine.Random.Range(0, faces.Count)];
                 Ticked?.Invoke();
-                float k = i / (float)Flickers;
-                yield return Waits.Seconds(Mathf.Lerp(0.05f, 0.2f, k * k));
+                float flickerProgress = index / (float)Flickers;
+                yield return Waits.Seconds(Mathf.Lerp(0.05f, 0.2f, flickerProgress * flickerProgress));
             }
         }
 
@@ -130,7 +130,7 @@ namespace RoyalVault.Unity
 
         private IEnumerator Hold()
         {
-            for (float t = 0f; t < holdSeconds && !tapped; t += Time.deltaTime)
+            for (float elapsed = 0f; elapsed < holdSeconds && !tapped; elapsed += Time.deltaTime)
             {
                 yield return null;
             }

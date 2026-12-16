@@ -156,20 +156,20 @@ namespace RoyalVault.Unity
                     CreditWeights = (int[])treasuryCreditWeights.Clone(),
                 },
             };
-            for (int i = 0; i < symbols.Length; i++)
+            for (int symbolIndex = 0; symbolIndex < symbols.Length; symbolIndex++)
             {
-                definition.Symbols[i] = new SymbolDefinition(symbols[i].id, symbols[i].kind, (int[])symbols[i].pays.Clone());
+                definition.Symbols[symbolIndex] = new SymbolDefinition(symbols[symbolIndex].id, symbols[symbolIndex].kind, (int[])symbols[symbolIndex].pays.Clone());
             }
 
-            for (int i = 0; i < scatterAwards.Length; i++)
+            for (int scatterAwardIndex = 0; scatterAwardIndex < scatterAwards.Length; scatterAwardIndex++)
             {
-                definition.ScatterAwards[i] = new ScatterAward(scatterAwards[i].count, scatterAwards[i].totalBetMultiplier, scatterAwards[i].freeSpins);
+                definition.ScatterAwards[scatterAwardIndex] = new ScatterAward(scatterAwards[scatterAwardIndex].count, scatterAwards[scatterAwardIndex].totalBetMultiplier, scatterAwards[scatterAwardIndex].freeSpins);
             }
 
-            for (int i = 0; i < jackpotTiers.Length; i++)
+            for (int jackpotTierIndex = 0; jackpotTierIndex < jackpotTiers.Length; jackpotTierIndex++)
             {
-                JackpotEntry j = jackpotTiers[i];
-                definition.JackpotTiers[i] = new JackpotTierDefinition(j.name, j.symbolCount, j.seed, j.contributionPercent);
+                JackpotEntry jackpotTier = jackpotTiers[jackpotTierIndex];
+                definition.JackpotTiers[jackpotTierIndex] = new JackpotTierDefinition(jackpotTier.name, jackpotTier.symbolCount, jackpotTier.seed, jackpotTier.contributionPercent);
             }
             return definition;
         }
@@ -181,24 +181,24 @@ namespace RoyalVault.Unity
             reels = definition.Reels;
             rows = definition.Rows;
             symbols = new SymbolEntry[definition.Symbols.Length];
-            for (int i = 0; i < symbols.Length; i++)
+            for (int symbolIndex = 0; symbolIndex < symbols.Length; symbolIndex++)
             {
-                SymbolDefinition s = definition.Symbols[i];
-                symbols[i] = new SymbolEntry { id = s.Id, kind = s.Kind, pays = (int[])s.Pays.Clone() };
+                SymbolDefinition symbol = definition.Symbols[symbolIndex];
+                symbols[symbolIndex] = new SymbolEntry { id = symbol.Id, kind = symbol.Kind, pays = (int[])symbol.Pays.Clone() };
             }
             strips = Entries(definition.Strips);
             paylines = Entries(definition.Paylines);
             scatterAwards = new ScatterEntry[definition.ScatterAwards.Length];
-            for (int i = 0; i < scatterAwards.Length; i++)
+            for (int scatterAwardIndex = 0; scatterAwardIndex < scatterAwards.Length; scatterAwardIndex++)
             {
-                ScatterAward a = definition.ScatterAwards[i];
-                scatterAwards[i] = new ScatterEntry { count = a.Count, totalBetMultiplier = a.TotalBetMultiplier, freeSpins = a.FreeSpins };
+                ScatterAward scatterAward = definition.ScatterAwards[scatterAwardIndex];
+                scatterAwards[scatterAwardIndex] = new ScatterEntry { count = scatterAward.Count, totalBetMultiplier = scatterAward.TotalBetMultiplier, freeSpins = scatterAward.FreeSpins };
             }
             jackpotTiers = new JackpotEntry[definition.JackpotTiers.Length];
-            for (int i = 0; i < jackpotTiers.Length; i++)
+            for (int jackpotTierIndex = 0; jackpotTierIndex < jackpotTiers.Length; jackpotTierIndex++)
             {
-                JackpotTierDefinition t = definition.JackpotTiers[i];
-                jackpotTiers[i] = new JackpotEntry { name = t.Name, symbolCount = t.SymbolCount, seed = t.Seed, contributionPercent = t.ContributionPercent };
+                JackpotTierDefinition jackpotTier = definition.JackpotTiers[jackpotTierIndex];
+                jackpotTiers[jackpotTierIndex] = new JackpotEntry { name = jackpotTier.Name, symbolCount = jackpotTier.SymbolCount, seed = jackpotTier.Seed, contributionPercent = jackpotTier.ContributionPercent };
             }
             lineBets = (int[])definition.LineBets.Clone();
             defaultLineBetIndex = definition.DefaultLineBetIndex;
@@ -232,11 +232,11 @@ namespace RoyalVault.Unity
             randomWildChancePerMille = definition.RandomWilds.ChancePerMille;
             randomWildMin = definition.RandomWilds.MinWilds;
             randomWildMax = definition.RandomWilds.MaxWilds;
-            for (int i = 0; i < symbols.Length && i < definition.Symbols.Length; i++)
+            for (int index = 0; index < symbols.Length && index < definition.Symbols.Length; index++)
             {
-                if (symbols[i].id == definition.Symbols[i].Id)
+                if (symbols[index].id == definition.Symbols[index].Id)
                 {
-                    symbols[i].pays = (int[])definition.Symbols[i].Pays.Clone();
+                    symbols[index].pays = (int[])definition.Symbols[index].Pays.Clone();
                 }
             }
 
@@ -254,9 +254,9 @@ namespace RoyalVault.Unity
         private static int[][] Rows(IntRow[] rowsIn)
         {
             var result = new int[rowsIn.Length][];
-            for (int i = 0; i < rowsIn.Length; i++)
+            for (int rowsInIndex = 0; rowsInIndex < rowsIn.Length; rowsInIndex++)
             {
-                result[i] = (int[])(rowsIn[i]?.values ?? new int[0]).Clone();
+                result[rowsInIndex] = (int[])(rowsIn[rowsInIndex]?.values ?? new int[0]).Clone();
             }
 
             return result;
@@ -265,9 +265,9 @@ namespace RoyalVault.Unity
         private static IntRow[] Entries(int[][] rowsIn)
         {
             var result = new IntRow[rowsIn.Length];
-            for (int i = 0; i < rowsIn.Length; i++)
+            for (int rowsInIndex = 0; rowsInIndex < rowsIn.Length; rowsInIndex++)
             {
-                result[i] = new IntRow { values = (int[])rowsIn[i].Clone() };
+                result[rowsInIndex] = new IntRow { values = (int[])rowsIn[rowsInIndex].Clone() };
             }
 
             return result;

@@ -15,12 +15,7 @@ namespace RoyalVault.Unity
         [SerializeField]
         private float minimumSeconds = 2.6f;
 
-        public void Setup(LoadingScreen screen, string scene)
-        {
-            loadingScreen = screen;
-            gameScene = scene;
-        }
-
+        //--------- Unity Methods ------
         private void Awake()
         {
             Application.targetFrameRate = 60;
@@ -49,6 +44,13 @@ namespace RoyalVault.Unity
             yield return new WaitForSecondsRealtime(0.25f);
             yield return loadingScreen.FadeOut();
             load.allowSceneActivation = true;
+        }
+
+        //--------- Unity Methods ------
+        public void Setup(LoadingScreen screen, string scene)
+        {
+            loadingScreen = screen;
+            gameScene = scene;
         }
     }
 }

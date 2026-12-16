@@ -53,20 +53,13 @@ namespace RoyalVault.Unity
             }
         }
 
-        // Forgets the cues played so far (tests count one moment at a time)
-        public void ClearHistory() => history.Clear();
-
-        public void Setup(SoundBank soundBank)
-        {
-            bank = soundBank;
-        }
-
+        //--------- Unity Methods ------
         private void Awake()
         {
             AudioListener.volume = Muted ? 0f : 1f;
-            for (int i = 0; i < Channels; i++)
+            for (int index = 0; index < Channels; index++)
             {
-                effects.Add(NewSource("Effect " + (i + 1), false));
+                effects.Add(NewSource("Effect " + (index + 1), false));
             }
 
             music[0] = NewSource("Music A", true);
@@ -84,6 +77,15 @@ namespace RoyalVault.Unity
                     Tween.StopAll(source);
                 }
             }
+        }
+
+        //--------- Unity Methods ------
+        // Forgets the cues played so far (tests count one moment at a time)
+        public void ClearHistory() => history.Clear();
+
+        public void Setup(SoundBank soundBank)
+        {
+            bank = soundBank;
         }
 
         private AudioSource NewSource(string name, bool loop)

@@ -44,17 +44,17 @@ namespace RoyalVault.Unity
         private static List<SymbolDefinition> PayingSymbols(MachineDefinition machine)
         {
             var paying = new List<SymbolDefinition>();
-            for (int i = 0; i < machine.Symbols.Length; i++)
+            for (int symbolIndex = 0; symbolIndex < machine.Symbols.Length; symbolIndex++)
             {
-                SymbolDefinition symbol = machine.Symbols[i];
+                SymbolDefinition symbol = machine.Symbols[symbolIndex];
                 bool pays = symbol.Kind == SymbolKind.Regular || symbol.Kind == SymbolKind.Wild;
-                if (pays && OnReels(machine, i))
+                if (pays && OnReels(machine, symbolIndex))
                 {
                     paying.Add(symbol);
                 }
             }
 
-            paying.Sort((a, b) => b.Pays[b.Pays.Length - 1].CompareTo(a.Pays[a.Pays.Length - 1]));
+            paying.Sort((left, right) => right.Pays[right.Pays.Length - 1].CompareTo(left.Pays[left.Pays.Length - 1]));
             return paying;
         }
 
@@ -71,15 +71,15 @@ namespace RoyalVault.Unity
             return false;
         }
 
-        private static void Row(RectTransform page, List<SymbolDefinition> symbols, ThemeDefinition theme, float y, float width, float height,
+        private static void Row(RectTransform page, List<SymbolDefinition> symbols, ThemeDefinition theme, float yPosition, float width, float height,
                                 List<PayValues> values)
         {
             const float gap = 18f;
             float start = -(symbols.Count - 1) * (width + gap) * 0.5f;
-            for (int i = 0; i < symbols.Count; i++)
+            for (int symbolIndex = 0; symbolIndex < symbols.Count; symbolIndex++)
             {
-                var centre = new Vector2(start + i * (width + gap), y);
-                values.Add(Card(page, symbols[i], theme, centre, new Vector2(width, height)));
+                var centre = new Vector2(start + symbolIndex * (width + gap), yPosition);
+                values.Add(Card(page, symbols[symbolIndex], theme, centre, new Vector2(width, height)));
             }
         }
 
@@ -109,9 +109,9 @@ namespace RoyalVault.Unity
         }
 
         // A soft light behind the art; brighter behind the wild
-        private static void Glow(RectTransform card, ThemeDefinition theme, float x, float size, bool wild)
+        private static void Glow(RectTransform card, ThemeDefinition theme, float xPosition, float size, bool wild)
         {
-            Image glow = UiFactory.Image("Glow", card, theme.glow, new Vector2(x, 0f), Vector2.one * size * 1.3f);
+            Image glow = UiFactory.Image("Glow", card, theme.glow, new Vector2(xPosition, 0f), Vector2.one * size * 1.3f);
             glow.material = theme.additive;
             glow.color = new Color(1f, 0.8f, 0.45f, wild ? 0.35f : 0.12f);
             glow.transform.SetSiblingIndex(0);

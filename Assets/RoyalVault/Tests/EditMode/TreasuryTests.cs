@@ -64,7 +64,7 @@ namespace RoyalVault.Tests
         {
             var settings = new TreasurySettings { Enabled = true };
             var random = new SeededRandom(5);
-            for (int i = 0; i < 2000; i++)
+            for (int index = 0; index < 2000; index++)
             {
                 TreasuryRound round = TreasuryRound.Draw(settings, random, 100, new List<GridPosition>());
                 var counts = new int[4];
@@ -96,11 +96,17 @@ namespace RoyalVault.Tests
         {
             var settings = new TreasurySettings
             {
-                Enabled = true, Urns = 6, Eyes = 2, Shields = 1, Multipliers = 1, CreditValues = new[] { 4 }, CreditWeights = new[] { 1 },
+                Enabled = true,
+                Urns = 6,
+                Eyes = 2,
+                Shields = 1,
+                Multipliers = 1,
+                CreditValues = new[] { 4 },
+                CreditWeights = new[] { 1 },
             };
             var random = new SeededRandom(8);
             bool sawShieldSave = false;
-            for (int i = 0; i < 500; i++)
+            for (int index = 0; index < 500; index++)
             {
                 TreasuryRound round = TreasuryRound.Draw(settings, random, 10, new List<GridPosition>());
                 int eyesSeen = 0;

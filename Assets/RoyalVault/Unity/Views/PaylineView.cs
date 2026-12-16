@@ -35,21 +35,21 @@ namespace RoyalVault.Unity
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
             group.alpha = 1f;
-            for (int i = 0; i < points.Count - 1; i++)
+            for (int index = 0; index < points.Count - 1; index++)
             {
-                Image segment = Segment(i);
-                Vector2 a = points[i], b = points[i + 1];
-                Vector2 d = b - a;
+                Image segment = Segment(index);
+                Vector2 firstPoint = points[index], secondPoint = points[index + 1];
+                Vector2 direction = secondPoint - firstPoint;
                 RectTransform rect = segment.rectTransform;
-                rect.anchoredPosition = (a + b) * 0.5f;
-                rect.sizeDelta = new Vector2(d.magnitude + 14f, 28f);
-                rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+                rect.anchoredPosition = (firstPoint + secondPoint) * 0.5f;
+                rect.sizeDelta = new Vector2(direction.magnitude + 14f, 28f);
+                rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
                 segment.color = color;
                 segment.gameObject.SetActive(true);
             }
-            for (int i = points.Count - 1; i < segments.Count; i++)
+            for (int segmentIndex = points.Count - 1; segmentIndex < segments.Count; segmentIndex++)
             {
-                segments[i].gameObject.SetActive(false);
+                segments[segmentIndex].gameObject.SetActive(false);
             }
 
             badge.gameObject.SetActive(win > 0);

@@ -60,11 +60,11 @@ namespace SlotKit
             }
 
             regulars.Clear();
-            for (int i = 0; i < machine.Symbols.Length; i++)
+            for (int symbolIndex = 0; symbolIndex < machine.Symbols.Length; symbolIndex++)
             {
-                if (machine.Symbols[i].Kind == SymbolKind.Regular && InPool(machine, machine.Symbols[i].Id))
+                if (machine.Symbols[symbolIndex].Kind == SymbolKind.Regular && InPool(machine, machine.Symbols[symbolIndex].Id))
                 {
-                    regulars.Add(i);
+                    regulars.Add(symbolIndex);
                 }
             }
 

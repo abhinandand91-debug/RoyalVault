@@ -29,6 +29,21 @@ namespace GameKit
         // Closing has been asked for
         protected bool CloseRequested => closeRequested;
 
+        //--------- Unity Methods ------
+        protected virtual void Awake()
+        {
+            if (group != null)
+            {
+                Hide();
+            }
+        }
+
+        protected virtual void OnDisable()
+        {
+            tweens.StopAll();
+        }
+
+        //--------- Unity Methods ------
         public void SetupDialog(DialogDefinition dialogDefinition, RectTransform movingPanel, DialogManager dialogManager, CanvasGroup canvasGroup)
         {
             definition = dialogDefinition;
@@ -37,14 +52,6 @@ namespace GameKit
             group = canvasGroup;
             // set up while playing (tests, tools), Awake has already run without a group
             if (Application.isPlaying)
-            {
-                Hide();
-            }
-        }
-
-        protected virtual void Awake()
-        {
-            if (group != null)
             {
                 Hide();
             }
@@ -122,11 +129,6 @@ namespace GameKit
             IsOpen = false;
             group.alpha = 0f;
             group.blocksRaycasts = false;
-        }
-
-        protected virtual void OnDisable()
-        {
-            tweens.StopAll();
         }
     }
 }

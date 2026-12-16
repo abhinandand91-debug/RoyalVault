@@ -47,9 +47,9 @@ namespace RoyalVault.Unity
             return null;
         }
 
-        private static void Panel(RectTransform page, ThemeDefinition theme, float x, string symbolId, string heading, string body)
+        private static void Panel(RectTransform page, ThemeDefinition theme, float xPosition, string symbolId, string heading, string body)
         {
-            Image card = UiFactory.Image(heading, page, theme.card, new Vector2(x, -48f), PanelSize);
+            Image card = UiFactory.Image(heading, page, theme.card, new Vector2(xPosition, -48f), PanelSize);
             card.type = Image.Type.Sliced;
             RectTransform rect = card.rectTransform;
 
@@ -101,9 +101,9 @@ namespace RoyalVault.Unity
         private static string CrownText(MachineDefinition machine)
         {
             var text = new StringBuilder();
-            for (int i = machine.JackpotTiers.Length - 1; i >= 0; i--)
+            for (int index = machine.JackpotTiers.Length - 1; index >= 0; index--)
             {
-                JackpotTierDefinition tier = machine.JackpotTiers[i];
+                JackpotTierDefinition tier = machine.JackpotTiers[index];
                 text.Append("<color=#E8C77A>").Append(tier.SymbolCount).Append(" crowns</color>  ").Append(tier.Name).Append(" jackpot\n");
             }
 
