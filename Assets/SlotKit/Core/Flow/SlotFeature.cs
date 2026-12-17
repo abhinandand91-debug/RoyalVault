@@ -35,8 +35,12 @@ namespace SlotKit
     {
         int Order { get; }
 
-        // Before the bet is taken: may set the cost, mark a free spin or reject the spin
+        // Before the bet is taken: may set the cost, mark a free spin or reject the spin. Must not change any state,
+        // because the spin may still be rejected
         void OnSpinRequested(SpinContext context);
+
+        // The spin is accepted and paid for (or is a free spin): commit state that belongs to a taken spin
+        void OnSpinCommitted(SpinContext context);
 
         // The outcome is decided but not shown: may change multipliers, awards or the outcome itself
         void OnOutcome(SpinContext context);
@@ -56,6 +60,9 @@ namespace SlotKit
             }
         }
         public virtual void OnSpinRequested(SpinContext context)
+        {
+        }
+        public virtual void OnSpinCommitted(SpinContext context)
         {
         }
         public virtual void OnOutcome(SpinContext context)
@@ -118,6 +125,14 @@ namespace SlotKit
                 {
                     return;
                 }
+            }
+        }
+
+        public void SpinCommitted(SpinContext context)
+        {
+            foreach (ISlotFeature feature in features)
+            {
+                feature.OnSpinCommitted(context);
             }
         }
 

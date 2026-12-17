@@ -92,9 +92,13 @@ namespace SlotMathLab
         internal void Finish(FeatureSimulation simulation, TimeSpan duration)
         {
             FullGame = simulation;
-            Rtp = simulation.RtpWithoutJackpots.Value.ToDouble();
-            Lower = simulation.RtpWithoutJackpotsInterval.Lower;
-            Upper = simulation.RtpWithoutJackpotsInterval.Upper;
+            FullGameStatistics statistics = simulation.WithoutJackpots;
+            Rtp = statistics.Rtp.Value.ToDouble();
+            Lower = statistics.RtpInterval.Lower;
+            Upper = statistics.RtpInterval.Upper;
+            HitFrequency = statistics.HitFrequency.Value.ToDouble();
+            StandardDeviation = statistics.StandardDeviation.Value;
+            MaximumPayout = statistics.MaximumPayout;
             Complete(duration, Spins);
         }
 

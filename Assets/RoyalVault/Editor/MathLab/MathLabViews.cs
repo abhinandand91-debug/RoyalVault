@@ -420,10 +420,11 @@ namespace RoyalVault.EditorTools.MathLab
             if (profile == null)
             {
                 root.Add(Note("This base game is too large to enumerate. Run a base-game simulation in the Simulation section to see its volatility."));
+                root.Add(WholeGame(model));
                 return root;
             }
 
-            root.Add(Note("Base game only (line and scatter pays), in total bets per spin. Features are in Bonus Features."));
+            root.Add(Note("Base game only (line and scatter pays), in total bets per spin. Features are in Bonus Features; the whole game is below."));
             root.Add(Table("Volatility", DashboardData.Volatility(profile, source)));
             var histogram = new BarChart("Payout histogram (probability by pay band, total bets)", "pay band", true);
             histogram.SetData(DashboardData.Histogram(profile));
@@ -434,7 +435,42 @@ namespace RoyalVault.EditorTools.MathLab
             var hits = new LineChart("Hit frequency: P(pay >= x)", "log10 pay (total bets)", true);
             hits.SetData(new[] { new ChartSeries("P(pay >= x)", DashboardData.HitFrequency(profile)) }, null);
             root.Add(hits);
+            root.Add(WholeGame(model));
             return root;
+        }
+
+        // Whole-game volatility exists only as a simulation: shown from the latest full-game run of this machine
+        private static VisualElement WholeGame(DashboardViewModel model)
+        {
+            VisualElement root = Column();
+            root.Add(Heading("Whole game (simulated)"));
+            SimulationRun run = LatestFullGameRun(model);
+            if (run == null)
+            {
+                root.Add(Note("Run a full-game simulation in the Simulation section. Whole-game variance is not calculated exactly."));
+                return root;
+            }
+
+            root.Add(Note($"Run #{run.Number}: each paid spin's return includes its random wilds, Treasury round and whole free spin round. Line bet {run.FullGame.LineBet}, seed {run.Seed}."));
+            root.Add(Groups(DashboardData.FullGame(run.FullGame)));
+            var histogram = new BarChart("Whole-game payout histogram, jackpots excluded (total bets)", "pay band", true);
+            histogram.SetData(DashboardData.Histogram(run.FullGame.WithoutJackpots));
+            root.Add(histogram);
+            return root;
+        }
+
+        private static SimulationRun LatestFullGameRun(DashboardViewModel model)
+        {
+            for (int index = model.Runs.Count - 1; index >= 0; index--)
+            {
+                SimulationRun run = model.Runs[index];
+                if (run.Machine == model.SelectedName && run.FullGame != null)
+                {
+                    return run;
+                }
+            }
+
+            return null;
         }
 
         private static VisualElement Bonus(MachineTheory theory)

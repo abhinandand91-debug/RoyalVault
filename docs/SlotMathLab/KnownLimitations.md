@@ -1,5 +1,7 @@
 # Slot Math Lab: Known Limitations
 
+> **Status.** Slot Math Lab is an analysis and design tool. It is not a certified real-money gaming system, and its results are not a regulatory submission or certification.
+
 This analysis is a calculation from the game's configuration, checked by independent methods and by simulation. It is **not** a mathematical certification, a regulatory submission or a statement of production readiness. Passing tests show that the implementation agrees with its checks, not that the checks cover every case.
 
 ## Mathematics
@@ -16,11 +18,14 @@ This analysis is a calculation from the game's configuration, checked by indepen
 | The Royal Vault Treasury (12 urns) is not exhaustively enumerated through the game's draw (12! orders) | The exact walk is checked exhaustively on smaller urn sets, and statistically on the real one | — |
 | The relic pays across non-adjacent reels | Matches the code as it stands | If the design intends adjacent reels only, the game and the analysis must both change |
 
+| Shared jackpots are not simulated | Returns including jackpots are not reported for a machine with a shared tier | A network model would be needed |
+| Whole-game statistics are Simulated | Rare long rounds dominate; the interval is approximate | Run more paid spins; compare seeds |
+
 ## Engineering
 
 | Limitation | Effect |
 |---|---|
-| Math Lab compiles into `SlotKit.Core`, so its code is included in player builds | Larger player assemblies; the code is never called at runtime. Managed code stripping may remove it, but this was not measured. |
+| Math Lab compiles into `SlotKit.Core`, so its code is included in player builds | Measured: Math Lab is 228 KB of the 246 KB `SlotKit.Core.dll` (about 86% of its IL). The code is never called at runtime; how much a player build keeps depends on stripping, and a player build was not measured. See the migration plan in Architecture.md. |
 | The dashboard's default analysis samples 1,000,000 random-wild placements | Opening Royal Vault was observed to finish within about 25 seconds on this Mac (one observation, not a benchmark), on a background thread; the Editor stays responsive |
 | Simulation summaries survive a domain reload; their charts do not | A restored run says it needs a new run for charts |
 | `SampleMoments` keeps exact BigInteger sums | Correct at any size, at some allocation and CPU cost per sample |

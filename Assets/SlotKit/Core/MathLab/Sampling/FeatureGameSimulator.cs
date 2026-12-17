@@ -24,8 +24,13 @@ namespace SlotMathLab
         public readonly MathResult<Rational> RtpWithoutJackpots;
         public readonly ConfidenceInterval RtpWithoutJackpotsInterval;
         public readonly string Sample;
+        // Whole-game statistics per paid spin, without and with progressive jackpot pay (Simulated)
+        public readonly FullGameStatistics WithoutJackpots;
+        // Null when a jackpot tier could not be simulated; JackpotsNotSimulated says why
+        public readonly FullGameStatistics WithJackpots;
+        public readonly string JackpotsNotSimulated;
 
-        public FeatureSimulation(long paidSpins, long lineBet, long wagered, long basePay, long randomWildPay, long treasuryPay, long freeSpinPay, long jackpotPay, long randomWildTriggers, long treasuryRounds, long treasuriesCancelled, long freeSpinRounds, long freeSpinsPlayed, long retriggeredRounds, IReadOnlyList<long> jackpotHits, MathResult<Rational> rtpWithoutJackpots, ConfidenceInterval rtpWithoutJackpotsInterval, string sample)
+        public FeatureSimulation(long paidSpins, long lineBet, long wagered, long basePay, long randomWildPay, long treasuryPay, long freeSpinPay, long jackpotPay, long randomWildTriggers, long treasuryRounds, long treasuriesCancelled, long freeSpinRounds, long freeSpinsPlayed, long retriggeredRounds, IReadOnlyList<long> jackpotHits, FullGameStatistics withoutJackpots, FullGameStatistics withJackpots, string jackpotsNotSimulated, string sample)
         {
             PaidSpins = paidSpins;
             LineBet = lineBet;
@@ -42,8 +47,11 @@ namespace SlotMathLab
             FreeSpinsPlayed = freeSpinsPlayed;
             RetriggeredRounds = retriggeredRounds;
             JackpotHits = ReadOnly.Copy(jackpotHits);
-            RtpWithoutJackpots = rtpWithoutJackpots;
-            RtpWithoutJackpotsInterval = rtpWithoutJackpotsInterval;
+            WithoutJackpots = withoutJackpots;
+            WithJackpots = withJackpots;
+            JackpotsNotSimulated = jackpotsNotSimulated;
+            RtpWithoutJackpots = withoutJackpots.Rtp;
+            RtpWithoutJackpotsInterval = withoutJackpots.RtpInterval;
             Sample = sample;
         }
 
@@ -101,14 +109,34 @@ namespace SlotMathLab
             }
 
             var simulator = new FeatureGameSimulator(machine, features, lineBetIndex, seed);
-            var returns = new SampleMoments($"{paidSpins} paid spins", ResultKind.Simulated);
+            string sample = simulator.SampleName(paidSpins, seed);
+            var withoutJackpots = new FullGameReturns("Excluding progressive jackpots", sample, simulator.totalBet);
+            var withJackpots = new FullGameReturns("Including progressive jackpots", sample, simulator.totalBet);
             for (long spin = 0; spin < paidSpins; spin++)
             {
-                returns.Add(simulator.PaidSpin());
+                long jackpotsBefore = simulator.tally.Jackpots;
+                long paid = simulator.PaidSpin();
+                withoutJackpots.Add(paid);
+                withJackpots.Add(paid + simulator.tally.Jackpots - jackpotsBefore);
                 SimulationControl.Tick(control, spin + 1, paidSpins);
             }
 
-            return simulator.Result(paidSpins, seed, returns);
+            return simulator.Result(paidSpins, sample, withoutJackpots, withJackpots);
+        }
+
+        // Why jackpot pay cannot be simulated for one player, or null. A shared pool is fed by other players too, so
+        // simulating it as this player's own pool would misstate both its size at a win and its return.
+        public static string JackpotProblem(FeatureRules features)
+        {
+            foreach (JackpotTierRules tier in features.Jackpots)
+            {
+                if (tier.Kind == JackpotKind.Shared)
+                {
+                    return $"{tier.Name} is a shared (networked) jackpot. Its pool is fed and won by other players too, so one player's simulation cannot give its pay; returns including jackpots are not reported. Its hits are still counted, and paid as 0 credits.";
+                }
+            }
+
+            return null;
         }
 
         // One paid spin and everything it leads to; returns the credits paid without jackpots
@@ -117,7 +145,7 @@ namespace SlotMathLab
             tally.Wagered += totalBet;
             for (int tier = 0; tier < pools.Length; tier++)
             {
-                if (features.Jackpots[tier].Kind != JackpotKind.Fixed)
+                if (features.Jackpots[tier].Kind == JackpotKind.Local)
                 {
                     pools[tier] += poolGrowth[tier];
                 }
@@ -338,6 +366,11 @@ namespace SlotMathLab
 
             tally.JackpotHits[tier]++;
             JackpotTierRules rules = features.Jackpots[tier];
+            if (rules.Kind == JackpotKind.Shared)
+            {
+                return;
+            }
+
             if (rules.Kind == JackpotKind.Fixed)
             {
                 tally.Jackpots += rules.Seed;
@@ -438,15 +471,41 @@ namespace SlotMathLab
             return -1;
         }
 
-        private FeatureSimulation Result(long paidSpins, ulong seed, SampleMoments returns)
+        private string SampleName(long paidSpins, ulong seed)
         {
-            string sample = $"{paidSpins} seeded paid spins of {machine.Name} at line bet {lineBet} (SplitMix64 seed {seed}), with every feature they lead to";
-            Rational bet = totalBet;
-            Rational rtp = returns.Mean().Value / bet;
-            double standardError = returns.StandardErrorOfMean().Value / totalBet;
-            var provenance = new Provenance("RTP = mean credits returned per paid spin (jackpots excluded) / total bet", sample, sample, "Sampled; see the confidence interval.", ResultKind.Simulated);
-            ConfidenceInterval interval = ConfidenceInterval.NormalMean(rtp.ToDouble(), standardError, paidSpins, null);
-            return new FeatureSimulation(paidSpins, lineBet, tally.Wagered, tally.Base, tally.Wilds, tally.Treasury, tally.FreeSpins, tally.Jackpots, tally.WildTriggers, tally.TreasuryRounds, tally.TreasuriesCancelled, tally.FreeSpinRounds, tally.FreeSpinsPlayed, tally.Retriggered, tally.JackpotHits, new MathResult<Rational>(rtp, provenance), interval, sample);
+            return $"{paidSpins} seeded paid spins of {machine.Name} at line bet {lineBet} (SplitMix64 seed {seed}), with every feature they lead to";
+        }
+
+        private FeatureSimulation Result(long paidSpins, string sample, FullGameReturns withoutJackpots, FullGameReturns withJackpots)
+        {
+            string jackpotProblem = JackpotProblem(features);
+            FullGameStatistics without = withoutJackpots.Summarise(sample, FeatureWarnings());
+            FullGameStatistics with = null;
+            if (jackpotProblem == null)
+            {
+                with = withJackpots.Summarise(sample, JackpotWarnings());
+            }
+
+            return new FeatureSimulation(paidSpins, lineBet, tally.Wagered, tally.Base, tally.Wilds, tally.Treasury, tally.FreeSpins, tally.Jackpots, tally.WildTriggers, tally.TreasuryRounds, tally.TreasuriesCancelled, tally.FreeSpinRounds, tally.FreeSpinsPlayed, tally.Retriggered, tally.JackpotHits, without, with, jackpotProblem, sample);
+        }
+
+        private static List<string> FeatureWarnings()
+        {
+            return new List<string>
+            {
+                "Each paid spin's return includes its whole free spin round and Treasury round, so rare long rounds dominate the spread and the interval is approximate.",
+            };
+        }
+
+        private List<string> JackpotWarnings()
+        {
+            List<string> warnings = FeatureWarnings();
+            if (pools.Length > 0)
+            {
+                warnings.Add("Progressive pools carry over from spin to spin, so returns including jackpots are not independent; they also start at the seed, so a short run understates the long-run jackpot return.");
+            }
+
+            return warnings;
         }
 
         private sealed class Tally

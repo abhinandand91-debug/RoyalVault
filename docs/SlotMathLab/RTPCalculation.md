@@ -1,5 +1,7 @@
 # Slot Math Lab: RTP Calculation
 
+> **Status.** Slot Math Lab is an analysis and design tool. It is not a certified real-money gaming system, and its results are not a regulatory submission or certification.
+
 RTP = expected pay per paid spin / total bet. The total bet is line bet x paylines. Expected values add by linearity even when the parts are correlated, so the RTP is the sum of separately computed contributions. The feature state model (MathematicalModel.md) assigns every credit to exactly one contribution.
 
 ## Contributions
@@ -46,6 +48,14 @@ This is long-run behaviour, labelled Analytical: one session's jackpot pay depen
 The total depends on the line bet, through the jackpot seeds: 101.95% at line bet 1, 93.66% at line bet 100. The README's "about 95.5%" is not confirmed by this analysis at any single bet.
 
 The Total RTP is a calculation from the configuration. It is not a certification. See KnownLimitations.md.
+
+## Same denominator, counted once
+
+Every contribution is credits returned per paid spin divided by the total bet of that paid spin. Free spin, Treasury and jackpot pays are attributed to the paid spin that led to them, so free spins never add to the denominator. `FullGameTests.WholeGameStatisticsRestateTheRunsOwnTallies` checks that the simulated series equals the sum of the feature tallies over the amount wagered and that jackpot pay appears only in the series including jackpots.
+
+## Multi-seed reconciliation
+
+`FeatureTests.RoyalVaultReconcilesAcrossIndependentSeeds` compares the analysis with four seeds of Math Lab's state model (500,000 paid spins each) and three seeds of SlotKit's real spin flow (300,000 each). Every run and the inverse-variance pooled result must lie within 4.5 standard errors of the analysed RTP without jackpots. Its table is printed to the test log. Jackpot pay in finite runs is not compared with the long-run range, because the pools start at their seeds.
 
 ## Validation
 

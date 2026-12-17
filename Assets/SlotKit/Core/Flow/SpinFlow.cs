@@ -52,7 +52,8 @@ namespace SlotKit
             this.features = features;
         }
 
-        // Starts a spin if the machine is idle and the features and wallet allow it
+        // Starts a spin if the machine is idle and the features and wallet allow it. All or nothing: features only
+        // check, the wager is validated and taken, and only then do features commit their state.
         public bool RequestSpin()
         {
             if (State != SpinState.Idle)
@@ -62,6 +63,11 @@ namespace SlotKit
 
             var context = new SpinContext(session, session.Bet.TotalBet);
             features.SpinRequested(context);
+            if (!context.Rejected)
+            {
+                context.Rejection = WagerProblem(context);
+            }
+
             if (!context.Rejected && !context.IsFreeSpin && !session.Wallet.TryDebit(context.Cost))
             {
                 context.Rejection = "Not enough credits for this bet.";
@@ -73,6 +79,7 @@ namespace SlotKit
                 return false;
             }
 
+            features.SpinCommitted(context);
             context.Outcome = engine.Spin(session.Bet.LineBet);
             features.Outcome(context);
             current = context;
@@ -80,6 +87,27 @@ namespace SlotKit
             session.Save();
             SpinStarted?.Invoke(context);
             return true;
+        }
+
+        // Null when the wager can be taken: a paid spin must cost more than nothing and the wallet must cover it
+        private string WagerProblem(SpinContext context)
+        {
+            if (context.IsFreeSpin)
+            {
+                return null;
+            }
+
+            if (context.Cost <= 0)
+            {
+                return "This bet is not valid.";
+            }
+
+            if (!session.Wallet.CanAfford(context.Cost))
+            {
+                return "Not enough credits for this bet.";
+            }
+
+            return null;
         }
 
         // Called by the presentation when every reel has landed: pays the win

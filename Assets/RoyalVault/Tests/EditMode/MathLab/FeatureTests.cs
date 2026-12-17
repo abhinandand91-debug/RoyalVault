@@ -452,6 +452,68 @@ namespace RoyalVault.Tests
             Debug.Log("SLOT MATH LAB ROYAL VAULT FEATURES BEGIN\n" + report + "\nSLOT MATH LAB ROYAL VAULT FEATURES END");
         }
 
+        // Full-game reconciliation: the analysis against Math Lab's state model and SlotKit's real spin flow, each run
+        // with several independent seeds. Every run, and the pooled runs, must agree within the stated error.
+        [Test]
+        public void RoyalVaultReconcilesAcrossIndependentSeeds()
+        {
+            MachineDefinition definition = MachinePresets.RoyalVault5x3();
+            MachineModel machine = Model(definition);
+            FeatureRules rules = Rules(definition);
+            int betIndex = definition.DefaultLineBetIndex;
+            FeatureGameAnalysis analysis = FeatureGameAnalyzer.Analyze(machine, rules, new FeatureAnalysisSettings(100000000, 1000000, 20261217));
+            var text = new System.Text.StringBuilder();
+            text.AppendLine("| Run | Seed | Paid spins | Base | Random wilds | Treasury (net) | Free spins | RTP without jackpots (95%) | Jackpots | RTP with jackpots |");
+            text.AppendLine("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+            var means = new List<double>();
+            var errors = new List<double>();
+            foreach (ulong seed in new ulong[] { 101, 202, 303, 404 })
+            {
+                FeatureSimulation run = FeatureGameSimulator.Run(machine, rules, betIndex, 500000, seed);
+                double error = HalfWidth(run.RtpWithoutJackpotsInterval) / ConfidenceInterval.Z95;
+                AssertNear(run.RtpWithoutJackpots.Value.ToDouble(), error, analysis, $"state model seed {seed}");
+                means.Add(run.RtpWithoutJackpots.Value.ToDouble());
+                errors.Add(error);
+                text.AppendLine($"| Math Lab model | {seed} | {run.PaidSpins} | {Share(run, run.BasePay)} | {Share(run, run.RandomWildPay)} | {Share(run, run.TreasuryPay)} | {Share(run, run.FreeSpinPay)} | {Pct(run.WithoutJackpots.Rtp.Value.ToDouble())} ({Pct(run.WithoutJackpots.RtpInterval.Lower)} to {Pct(run.WithoutJackpots.RtpInterval.Upper)}) | {Share(run, run.JackpotPay)} | {Pct(run.WithJackpots.Rtp.Value.ToDouble())} |");
+            }
+
+            foreach (int seed in new[] { 505, 606, 707 })
+            {
+                GameRun game = PlayGame(definition, 300000, seed);
+                AssertNear(game.Rtp, game.StandardError, analysis, $"SlotKit spin flow seed {seed}");
+                means.Add(game.Rtp);
+                errors.Add(game.StandardError);
+                text.AppendLine($"| SlotKit spin flow | {seed} | {game.PaidSpins} | | | | | {Pct(game.Rtp)} (+-{Pct(ConfidenceInterval.Z95 * game.StandardError)}) | {Pct((double)game.JackpotPay / (game.PaidSpins * game.TotalBet))} | |");
+            }
+
+            double pooledMean = 0;
+            double pooledVariance = 0;
+            for (int runIndex = 0; runIndex < means.Count; runIndex++)
+            {
+                double weight = 1 / (errors[runIndex] * errors[runIndex]);
+                pooledMean += weight * means[runIndex];
+                pooledVariance += weight;
+            }
+
+            pooledMean /= pooledVariance;
+            double pooledError = System.Math.Sqrt(1 / pooledVariance);
+            AssertNear(pooledMean, pooledError, analysis, "all runs pooled");
+            Rational treasuryNet = analysis.TreasuryTrigger.Value * analysis.Treasury.ExpectedPayout.Value;
+            text.AppendLine($"| Analysis | | | {Pct(analysis.BaseGame.Total.Value.ToDouble())} | {Pct(analysis.RandomWilds.Rtp.Value.ToDouble())} | {Pct(treasuryNet.ToDouble())} | {Pct(analysis.FreeSpins.Rtp.Value.ToDouble())} | {Pct(analysis.TotalWithoutJackpots.Value.ToDouble())} ({Pct(analysis.TotalWithoutJackpotsInterval.Lower)} to {Pct(analysis.TotalWithoutJackpotsInterval.Upper)}) | {Pct(analysis.Jackpots.TotalRtp(betIndex, false).ToDouble())} to {Pct(analysis.Jackpots.TotalRtp(betIndex, true).ToDouble())} long run | |");
+            text.AppendLine($"| Pooled (inverse-variance) | | | | | | | {Pct(pooledMean)} (+-{Pct(ConfidenceInterval.Z95 * pooledError)}) | | |");
+            Debug.Log("SLOT MATH LAB RECONCILIATION BEGIN\n" + text + "SLOT MATH LAB RECONCILIATION END");
+        }
+
+        private static string Share(FeatureSimulation run, long credits)
+        {
+            return Pct(run.Share(credits));
+        }
+
+        private static string Pct(double value)
+        {
+            return (value * 100).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + "%";
+        }
+
         // Analyses the machine, runs the state model and SlotKit's real flow at the default bet, checks they agree
         // within the stated error and returns the report with the real-flow comparison added
         private static string Report(MachineDefinition definition, long wildSamples, long paidSpins)

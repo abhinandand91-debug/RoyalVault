@@ -1,5 +1,7 @@
 # Slot Math Lab: Feature Analysis
 
+> **Status.** Slot Math Lab is an analysis and design tool. It is not a certified real-money gaming system, and its results are not a regulatory submission or certification.
+
 Features are analysed together in one state model (MathematicalModel.md), never independently: wilds feed the Treasury, free spins feed the jackpots, and each interaction is counted once.
 
 ## Free spins
@@ -49,6 +51,21 @@ Features are analysed together in one state model (MathematicalModel.md), never 
 - hand counts, including the game's banker's rounding at line bet 3 (1.5 hundredths becomes 2);
 - tier hit counts in the real flow;
 - SlotKit's real `JackpotPool` driven through `SpinFlow` for 400,000 spins at two line bets, inside the analysed range (`ValidationTests.JackpotLongRunRtpMatchesTheGamesOwnPools`).
+
+### Shared jackpots
+
+A shared pool is fed and won by other players, so one player's simulation cannot give its pay. The analyzer reports shared tiers as not analysed. The simulator counts their hits, pays them as 0 credits and does **not** report returns including jackpots (`FeatureSimulation.WithJackpots` is null and `JackpotsNotSimulated` says why). A network model (players, contribution flows, award rules) is not built.
+
+## How the features shape whole-game volatility
+
+Simulated per paid spin, so each figure includes the rounds a paid spin leads to:
+
+- **Free spins** add rare, long rounds. With retriggers a round's length has a long tail, which dominates the whole-game standard deviation.
+- **Treasury** adds rare mid-size pays of up to (credits x multipliers) total bets.
+- **Random wilds** turn some losing spins into small wins: they raise hit frequency and slightly lower the spread.
+- **Jackpots** add very rare, very large pays. They barely move a run's measured spread but dominate the maximum payout.
+
+The base-game volatility in the dashboard is therefore a lower bound on the whole game's spread; the whole-game figures are in the Volatility section and the feature report.
 
 ## Gamble
 

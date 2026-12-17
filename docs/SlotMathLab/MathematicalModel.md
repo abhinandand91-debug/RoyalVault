@@ -1,5 +1,7 @@
 # Slot Math Lab: Mathematical Model
 
+> **Status.** Slot Math Lab is an analysis and design tool. It is not a certified real-money gaming system, and its results are not a regulatory submission or certification.
+
 ## Probability space
 
 - **A paid spin:** each reel stops independently at one of its L positions, all equally likely. The space is the product of the strip lengths: 18,928 for Classic 3x3, 47 x 49 x 49 x 49 x 47 = 259,886,641 for Royal Vault 5x3.

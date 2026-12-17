@@ -286,6 +286,45 @@ namespace SlotMathLab
             text.AppendLine();
             text.AppendLine("Jackpot pay in a finite run is not compared with the long-run RTP: the pools start at their seeds and the large tiers are too rare for a run this size. Their hit counts are compared instead.");
             text.AppendLine();
+            WriteWholeGame(text, simulation);
+        }
+
+        // Simulated whole-game spread per paid spin; there is no exact counterpart to compare with
+        private static void WriteWholeGame(StringBuilder text, FeatureSimulation simulation)
+        {
+            text.AppendLine("### Whole-game statistics per paid spin (Simulated)");
+            text.AppendLine();
+            text.AppendLine("Each paid spin's return includes its random wilds, its Treasury round and its whole free spin round. These figures are sampled, not exact; whole-game variance is not calculated analytically.");
+            text.AppendLine();
+            FullGameStatistics without = simulation.WithoutJackpots;
+            FullGameStatistics with = simulation.WithJackpots;
+            text.AppendLine(with == null ? "| Measure | Excluding jackpots |" : "| Measure | Excluding jackpots | Including jackpots |");
+            text.AppendLine(with == null ? "|---|---:|" : "|---|---:|---:|");
+            WholeGameRow(text, "RTP", Percent(without.Rtp.Value), with == null ? null : Percent(with.Rtp.Value));
+            WholeGameRow(text, "95% interval", $"{Percent(without.RtpInterval.Lower)} to {Percent(without.RtpInterval.Upper)}", with == null ? null : $"{Percent(with.RtpInterval.Lower)} to {Percent(with.RtpInterval.Upper)}");
+            WholeGameRow(text, "Average payout (credits)", Number(without.AveragePayout.Value.ToDouble()), with == null ? null : Number(with.AveragePayout.Value.ToDouble()));
+            WholeGameRow(text, "Hit frequency", Percent(without.HitFrequency.Value), with == null ? null : Percent(with.HitFrequency.Value));
+            WholeGameRow(text, "Average win (total bets)", Number(without.AverageWin), with == null ? null : Number(with.AverageWin));
+            WholeGameRow(text, "Sample variance (total bets^2)", Number(without.Variance.Value.ToDouble()), with == null ? null : Number(with.Variance.Value.ToDouble()));
+            WholeGameRow(text, "Standard deviation (total bets)", Number(without.StandardDeviation.Value), with == null ? null : Number(with.StandardDeviation.Value));
+            WholeGameRow(text, "Maximum observed payout (total bets)", Number(without.MaximumPayout), with == null ? null : Number(with.MaximumPayout));
+            text.AppendLine();
+            if (simulation.JackpotsNotSimulated != null)
+            {
+                text.AppendLine(simulation.JackpotsNotSimulated);
+                text.AppendLine();
+            }
+        }
+
+        private static void WholeGameRow(StringBuilder text, string label, string without, string with)
+        {
+            if (with == null)
+            {
+                text.AppendLine($"| {label} | {without} |");
+                return;
+            }
+
+            text.AppendLine($"| {label} | {without} | {with} |");
         }
 
         private static void WriteFreeSpinRows(StringBuilder text, FeatureGameAnalysis analysis, FeatureSimulation simulation)

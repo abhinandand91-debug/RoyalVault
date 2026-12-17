@@ -1,5 +1,7 @@
 # Slot Math Lab: Simulation Methodology
 
+> **Status.** Slot Math Lab is an analysis and design tool. It is not a certified real-money gaming system, and its results are not a regulatory submission or certification.
+
 Simulation measures the game; it does not prove it. Every simulated figure is labelled Simulated and comes with a 95% interval and the seed that reproduces it.
 
 ## Random source
@@ -15,6 +17,17 @@ Simulation measures the game; it does not prove it. Every simulated figure is la
 | `MonteCarloBaseGame.Run(machine, spins, seed, control)` | Independent uniform reel stops, line and scatter pays | RTP, hit rate, SD, maximum win, the observed pay distribution, convergence checkpoints |
 | `FeatureGameSimulator.Run(machine, features, lineBetIndex, paidSpins, seed, control)` | The feature state model step by step: random wilds, Treasury draw, free spin rounds with retriggers and relic, jackpot pools in hundredths of a credit | RTP without jackpots, per-feature shares, trigger counts, jackpot hits |
 | `RandomWildAnalyzer` (Monte Carlo mode) | A conditional estimator: the exact trigger chance times one random placement per eligible spin | Random wild RTP and the Treasury rounds the wilds cancel |
+
+## Whole-game statistics
+
+`FeatureGameSimulator` reports two series per paid spin, each a `FullGameStatistics`:
+
+- **Excluding progressive jackpots:** base pays, random wilds, the Treasury round and the whole free spin round the paid spin leads to.
+- **Including progressive jackpots:** the same plus jackpot pay. Not reported when a tier is shared (see FeatureAnalysis.md).
+
+Each gives the average payout, RTP with a 95% interval, sample variance (Bessel), standard deviation, hit frequency with a Wilson interval, average win, maximum observed payout and the observed payout distribution. All are **Simulated**. Whole-game variance is not calculated exactly.
+
+The interval is approximate: rare long free spin rounds dominate the spread, and with jackpots included the pools carry over between spins, so returns are not independent.
 
 ## Intervals
 

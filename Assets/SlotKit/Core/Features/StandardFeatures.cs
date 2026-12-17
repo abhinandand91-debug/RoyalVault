@@ -15,13 +15,22 @@ namespace SlotKit
 
         public override void OnSpinRequested(SpinContext context)
         {
-            if (!context.Session.FreeSpins.TryConsume())
+            if (context.Session.FreeSpins.Remaining <= 0)
             {
                 return;
             }
 
             context.IsFreeSpin = true;
             context.Cost = 0;
+        }
+
+        // The free spin is used only once the spin is accepted
+        public override void OnSpinCommitted(SpinContext context)
+        {
+            if (context.IsFreeSpin)
+            {
+                context.Session.FreeSpins.TryConsume();
+            }
         }
 
         public override void OnOutcome(SpinContext context)
@@ -63,7 +72,8 @@ namespace SlotKit
             }
         }
 
-        public override void OnSpinRequested(SpinContext context)
+        // Only a paid spin that was accepted feeds the pools
+        public override void OnSpinCommitted(SpinContext context)
         {
             if (!context.IsFreeSpin)
             {
@@ -160,7 +170,8 @@ namespace SlotKit
             Changed?.Invoke(this);
         }
 
-        public override void OnSpinRequested(SpinContext context)
+        // Counts down only for a paid spin that was accepted
+        public override void OnSpinCommitted(SpinContext context)
         {
             if (!Active || context.IsFreeSpin)
             {

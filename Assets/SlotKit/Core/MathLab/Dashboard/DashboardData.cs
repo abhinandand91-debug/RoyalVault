@@ -641,11 +641,22 @@ namespace SlotMathLab
         // Probability of each pay band, in total bets; bands are fixed so runs and machines compare
         public static IReadOnlyList<ChartBar> Histogram(VolatilityProfile profile)
         {
+            return Histogram(profile.Payouts, 1);
+        }
+
+        // The same bands for a simulated whole-game distribution held in credits
+        public static IReadOnlyList<ChartBar> Histogram(FullGameStatistics statistics)
+        {
+            return Histogram(statistics.PayDistribution, statistics.TotalBet);
+        }
+
+        private static IReadOnlyList<ChartBar> Histogram(DiscreteDistribution payouts, long unitsPerTotalBet)
+        {
             double[] edges = { 0, 0.5, 1, 2, 3, 5, 10, 20, 50, 100 };
             var totals = new double[edges.Length + 1];
-            foreach (Outcome outcome in profile.Payouts.Outcomes)
+            foreach (Outcome outcome in payouts.Outcomes)
             {
-                totals[Band(outcome.Value.ToDouble(), edges)] += outcome.Probability.ToDouble();
+                totals[Band(outcome.Value.ToDouble() / unitsPerTotalBet, edges)] += outcome.Probability.ToDouble();
             }
 
             var bars = new List<ChartBar> { new ChartBar("0", totals[0]) };
@@ -698,6 +709,44 @@ namespace SlotMathLab
             }
 
             return bars;
+        }
+
+        // Whole-game statistics of a full-game run, one group per series; every figure is Simulated
+        public static IReadOnlyList<RowGroup> FullGame(FeatureSimulation simulation)
+        {
+            var groups = new List<RowGroup> { FullGameGroup(simulation.WithoutJackpots) };
+            if (simulation.WithJackpots != null)
+            {
+                groups.Add(FullGameGroup(simulation.WithJackpots));
+            }
+            else if (simulation.JackpotsNotSimulated != null)
+            {
+                groups.Add(new RowGroup("Including progressive jackpots", new[] { new ValueRow("Not simulated", simulation.JackpotsNotSimulated) }));
+            }
+
+            return groups;
+        }
+
+        private static RowGroup FullGameGroup(FullGameStatistics statistics)
+        {
+            ResultKind kind = ResultKind.Simulated;
+            double totalBet = statistics.TotalBet;
+            var rows = new List<ValueRow>
+            {
+                new ValueRow("RTP", Percent(statistics.Rtp.Value), kind, IntervalText(statistics.RtpInterval)),
+                new ValueRow("Average payout per paid spin", $"{Number(statistics.AveragePayout.Value.ToDouble())} credits ({Number(statistics.AveragePayout.Value.ToDouble() / totalBet)} total bets)", kind),
+                new ValueRow("Hit frequency", Percent(statistics.HitFrequency.Value), kind, IntervalText(statistics.HitFrequencyInterval)),
+                new ValueRow("Average win (total bets)", Number(statistics.AverageWin), kind, "Mean return of the paid spins that returned anything."),
+                new ValueRow("Sample variance (total bets^2)", Number(statistics.Variance.Value.ToDouble()), kind),
+                new ValueRow("Standard deviation (total bets)", Number(statistics.StandardDeviation.Value), kind, "Per paid spin, including the feature rounds it leads to. Simulated, not exact."),
+                new ValueRow("Maximum observed payout (total bets)", Number(statistics.MaximumPayout), kind),
+            };
+            foreach (int threshold in new[] { 10, 50, 100 })
+            {
+                rows.Add(new ValueRow($"P(pay >= {threshold} total bets)", Scientific(statistics.ChanceOfAtLeast(new Rational(threshold, 1))), kind));
+            }
+
+            return new RowGroup($"{statistics.Name} ({Whole(statistics.PaidSpins)} paid spins)", rows);
         }
 
         public static IReadOnlyList<ValueRow> Volatility(VolatilityProfile profile, string source)

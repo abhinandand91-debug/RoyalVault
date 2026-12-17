@@ -1,5 +1,7 @@
 # Slot Math Lab: Usage Guide
 
+> **Status.** Slot Math Lab is an analysis and design tool. It is not a certified real-money gaming system, and its results are not a regulatory submission or certification.
+
 ## Open the dashboard
 
 **Royal Vault > Slot Math Lab.**
@@ -33,6 +35,10 @@ The **Line bet** picker in the sidebar changes jackpot figures and the bet used 
 4. Each finished run is added to the comparison table, with its 95% interval, the exact figure it estimates, and whether that figure lies inside the interval.
 
 The same seed and settings always reproduce the same run.
+
+## Whole-game volatility
+
+After a **Full game** run, the Volatility section shows the whole game per paid spin, excluding and including progressive jackpots: RTP, average payout, hit frequency, average win, variance, standard deviation, maximum payout and a payout histogram. These are simulated. A machine with a shared jackpot shows why returns including jackpots are not reported.
 
 ## Using the engine from code
 
