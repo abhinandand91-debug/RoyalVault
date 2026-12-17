@@ -1,0 +1,300 @@
+.ml-root {
+    flex-grow: 1;
+    background-color: rgb(24, 25, 29);
+    color: rgb(214, 218, 226);
+}
+
+.ml-sidebar {
+    min-width: 170px;
+    padding: 10px 8px;
+    background-color: rgb(30, 31, 36);
+    border-right-width: 1px;
+    border-right-color: rgb(44, 46, 53);
+}
+
+.ml-title {
+    -unity-font-style: bold;
+    font-size: 14px;
+    color: rgb(120, 190, 255);
+    margin: 2px 4px 10px 4px;
+    letter-spacing: 2px;
+}
+
+.ml-picker > .unity-base-field__label {
+    min-width: 60px;
+}
+
+.ml-nav {
+    -unity-text-align: middle-left;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin: 1px 0;
+    color: rgb(190, 195, 205);
+}
+
+.ml-nav:hover {
+    background-color: rgb(42, 44, 52);
+}
+
+.ml-nav-selected {
+    background-color: rgb(38, 64, 96);
+    color: rgb(235, 242, 255);
+}
+
+.ml-main {
+    flex-grow: 1;
+    padding: 8px 12px;
+}
+
+.ml-status {
+    color: rgb(150, 156, 168);
+    padding-bottom: 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(44, 46, 53);
+    margin-bottom: 6px;
+}
+
+.ml-scroll {
+    flex-grow: 1;
+}
+
+.ml-column {
+    flex-direction: column;
+}
+
+.ml-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 20px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(36, 38, 44);
+}
+
+.ml-header-row {
+    -unity-font-style: bold;
+    color: rgb(150, 160, 175);
+}
+
+.ml-total-row {
+    -unity-font-style: bold;
+    background-color: rgb(32, 40, 52);
+}
+
+.ml-heading {
+    -unity-font-style: bold;
+    font-size: 13px;
+    margin: 10px 0 4px 0;
+    color: rgb(225, 230, 240);
+}
+
+.ml-note {
+    white-space: normal;
+    color: rgb(140, 146, 158);
+    margin: 2px 0 6px 0;
+}
+
+.ml-card {
+    background-color: rgb(30, 31, 37);
+    border-radius: 6px;
+    padding: 6px 10px 8px 10px;
+    margin: 4px 0 8px 0;
+}
+
+.ml-error {
+    border-left-width: 3px;
+    border-left-color: rgb(230, 90, 90);
+}
+
+.ml-cell-name {
+    width: 230px;
+    min-width: 110px;
+    flex-shrink: 1;
+    white-space: normal;
+    padding-right: 8px;
+}
+
+.ml-cell-value {
+    white-space: normal;
+    color: rgb(235, 238, 245);
+}
+
+.ml-cell {
+    width: 200px;
+    min-width: 90px;
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+.ml-cell-small {
+    width: 90px;
+    min-width: 50px;
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+.ml-cell-run {
+    width: 110px;
+    min-width: 110px;
+    white-space: normal;
+}
+
+.ml-cell-note {
+    white-space: normal;
+    font-size: 11px;
+    color: rgb(130, 136, 148);
+}
+
+.ml-mono {
+    font-size: 11px;
+    color: rgb(185, 190, 200);
+}
+
+.ml-badge {
+    width: 80px;
+    flex-shrink: 0;
+    font-size: 10px;
+    -unity-text-align: middle-center;
+    border-radius: 3px;
+    padding: 1px 4px;
+    margin: 1px 4px;
+}
+
+.ml-badge-empty {
+    width: 88px;
+}
+
+.ml-badge-exact {
+    background-color: rgb(30, 90, 60);
+    color: rgb(170, 240, 200);
+}
+
+.ml-badge-analytical {
+    background-color: rgb(32, 70, 100);
+    color: rgb(170, 215, 250);
+}
+
+.ml-badge-estimated {
+    background-color: rgb(100, 76, 26);
+    color: rgb(250, 215, 150);
+}
+
+.ml-badge-simulated {
+    background-color: rgb(90, 40, 90);
+    color: rgb(240, 190, 240);
+}
+
+.ml-reel-strip {
+    max-height: 520px;
+}
+
+.ml-reel-strip > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+    flex-direction: row;
+}
+
+.ml-reel {
+    width: 340px;
+    margin-right: 10px;
+    background-color: rgb(30, 31, 37);
+    border-radius: 6px;
+    padding: 6px;
+}
+
+.ml-reel-sequence {
+    height: 220px;
+    margin-bottom: 6px;
+}
+
+.ml-window {
+    border-bottom-width: 0;
+    margin: 6px 0 10px 0;
+}
+
+.ml-window-reel {
+    margin-right: 4px;
+}
+
+.ml-window-cell {
+    width: 110px;
+    height: 26px;
+    -unity-text-align: middle-center;
+    background-color: rgb(36, 38, 46);
+    border-width: 1px;
+    border-color: rgb(55, 58, 68);
+    margin: 1px;
+}
+
+.ml-chart {
+    height: 220px;
+    margin: 8px 0 14px 0;
+    background-color: rgb(28, 29, 34);
+    border-radius: 6px;
+}
+
+.ml-chart-title {
+    position: absolute;
+    top: 4px;
+    left: 10px;
+    color: rgb(200, 205, 215);
+}
+
+.ml-axis-label {
+    position: absolute;
+    font-size: 10px;
+    color: rgb(140, 146, 158);
+}
+
+.ml-axis-max {
+    top: 20px;
+    left: 2px;
+}
+
+.ml-axis-min {
+    bottom: 18px;
+    left: 2px;
+}
+
+.ml-axis-x {
+    top: 4px;
+    right: 10px;
+}
+
+.ml-bar-labels {
+    position: absolute;
+    left: 36px;
+    right: 8px;
+    bottom: 2px;
+    flex-direction: row;
+}
+
+.ml-bar-label {
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 9px;
+    -unity-text-align: middle-center;
+    overflow: hidden;
+    color: rgb(150, 156, 168);
+}
+
+.ml-report {
+    min-height: 400px;
+    white-space: normal;
+}
+
+.ml-cell-bullet {
+    width: 16px;
+    color: rgb(120, 190, 255);
+}
+
+.ml-value-box {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 140px;
+    padding: 2px 0;
+}
+
+.ml-cell-count {
+    width: 44px;
+    flex-shrink: 0;
+}
