@@ -255,8 +255,4 @@ a suit a quarter of the time and pays x4), so it does not change the RTP. It all
 
 ## Licence
 
-No licence has been chosen yet, so all rights are reserved: you may read the code here but not reuse it.
-
-## License
-
 Code: MIT, see [LICENSE](LICENSE). The bundled fonts keep their own SIL Open Font License (`Assets/RoyalVault/Fonts/OFL-*.txt`), and the licensed art described above is not part of this repository.
