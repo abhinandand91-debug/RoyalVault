@@ -1,5 +1,7 @@
 # Slot Math Lab
 
+New to slot maths? Start with the [tutorial](SlotMathLab/Tutorial.md).
+
 Detailed documents: [Architecture](SlotMathLab/Architecture.md), [Mathematical model](SlotMathLab/MathematicalModel.md), [RTP calculation](SlotMathLab/RTPCalculation.md), [Reel probability](SlotMathLab/ReelProbability.md), [Simulation methodology](SlotMathLab/SimulationMethodology.md), [Feature analysis](SlotMathLab/FeatureAnalysis.md), [Known limitations](SlotMathLab/KnownLimitations.md), [Usage guide](SlotMathLab/UsageGuide.md).
 
 A reusable analysis engine for slot-game mathematics, built as plain C# in `Assets/SlotKit/Core/MathLab` (namespace `SlotMathLab`). It compiles into `SlotKit.Core`, which has `noEngineReferences`, so the engine cannot use UnityEngine. A test (`NumericsTests.TheEngineDependsOnNothingButItself`) keeps it free of Royal Vault and of SlotKit engine types; only the `Adapters/` folder may reference SlotKit.

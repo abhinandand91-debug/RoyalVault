@@ -2,6 +2,8 @@
 
 > **Status.** Slot Math Lab is an analysis and design tool. It is not a certified real-money gaming system, and its results are not a regulatory submission or certification.
 
+New to slot maths? Read the [tutorial](Tutorial.md) first.
+
 ## Open the dashboard
 
 **Royal Vault > Slot Math Lab.**
