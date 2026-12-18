@@ -25,7 +25,7 @@ This analysis is a calculation from the game's configuration, checked by indepen
 
 | Limitation | Effect |
 |---|---|
-| Math Lab compiles into `SlotKit.Core`, so its code is included in player builds | Measured: Math Lab is 228 KB of the 246 KB `SlotKit.Core.dll` (about 86% of its IL). The code is never called at runtime; how much a player build keeps depends on stripping, and a player build was not measured. See the migration plan in Architecture.md. |
+| Math Lab compiles into `SlotKit.Core`, so its code is included in player builds | Measured: Math Lab is 228 KB of the 246 KB `SlotKit.Core.dll` (about 86% of its IL). The code is never called at runtime; how much a player build keeps depends on stripping, and a player build was not measured. |
 | The dashboard's default analysis samples 1,000,000 random-wild placements | Opening Royal Vault was observed to finish within about 25 seconds on this Mac (one observation, not a benchmark), on a background thread; the Editor stays responsive |
 | Simulation summaries survive a domain reload; their charts do not | A restored run says it needs a new run for charts |
 | `SampleMoments` keeps exact BigInteger sums | Correct at any size, at some allocation and CPU cost per sample |

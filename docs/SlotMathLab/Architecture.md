@@ -37,46 +37,11 @@ graph LR
 - Game code (`RoyalVault.Unity`, `RoyalVault.Core`, SlotKit's engine) never references Math Lab, so the analysis cannot change gameplay.
 - There are no cycles. `SlotKit.Core` references nothing. `RoyalVault.Editor` sits at the top and nothing references it.
 
-## Assembly review and migration plan
+## Assemblies
 
-Measured on 2026-12-18 by compiling `Assets/SlotKit/Core` with Unity's bundled Roslyn (`-optimize+`, netstandard 2.1):
+No asmdefs and no DLLs: by the owner's rule, Math Lab stays plain source inside `SlotKit.Core`. The folder boundary is kept by convention and by `NumericsTests.TheEngineDependsOnNothingButItself`. Only `Adapters/` names SlotKit types, and no gameplay code references `SlotMathLab`.
 
-| Build | Files | Size |
-|---|---:|---:|
-| `SlotKit.Core` as it is (game + Math Lab) | 79 | 252,416 bytes |
-| Game code only | 22 | 34,816 bytes |
-| Math Lab core, without adapters | 54 | 219,136 bytes |
-| Math Lab adapters | 3 | 9,216 bytes |
-
-- The Math Lab core compiles with **no reference to SlotKit at all**, and the adapters compile against the game DLL and the core DLL. The three-way split is therefore mechanically possible today.
-- About 86% of the managed IL in `SlotKit.Core` is Math Lab, and the player build ships it although nothing calls it at runtime. How much of it a player build keeps depends on the managed stripping level (the project uses the platform default). **A player build was not measured.**
-
-Proposed split (not applied):
-
-```mermaid
-graph TD
-    MLCore[SlotMathLab.Core<br/>noEngineReferences, Editor only] 
-    MLAdapter[SlotMathLab.SlotKitAdapter<br/>Editor only] --> MLCore
-    MLAdapter --> SK[SlotKit.Core<br/>game engine]
-    MLEditor[SlotMathLab.Editor<br/>UI Toolkit window] --> MLAdapter
-    MLEditor --> MLCore
-    MLEditor --> RVU[RoyalVault.Unity<br/>MachineDefinitionAsset]
-    RVC[RoyalVault.Core] --> SK
-    RVU --> SK
-    Tests[RoyalVault.Tests] --> MLAdapter
-    Tests --> MLCore
-    Tests --> SK
-```
-
-Migration plan, if approved (the owner's standing rule is that no new asmdefs are added, so this needs an explicit decision):
-
-1. Move `MathLab/` out of `Assets/SlotKit/Core` into `Assets/SlotMathLab/Core`, keeping `Adapters/` in `Assets/SlotMathLab/SlotKitAdapter`; move `Assets/RoyalVault/Editor/MathLab` to `Assets/SlotMathLab/Editor`. Move with `.meta` files so GUIDs survive.
-2. Add the three asmdefs: Core (`noEngineReferences`, Editor platform), adapter (references Core and `SlotKit.Core`, Editor platform), Editor (references both plus `RoyalVault.Unity`, Editor platform).
-3. Add the two Math Lab assemblies to `RoyalVault.Tests` references; move `DashboardTests` window-free tests unchanged.
-4. Update `NumericsTests.TheEngineDependsOnNothingButItself` to the new folders; the asmdef graph then enforces the rule at compile time.
-5. Run EditMode and PlayMode suites; build a player before and after to measure the real size change.
-
-Rollback is a revert of one commit. Alternative without asmdefs: wrap the Math Lab sources in `#if UNITY_EDITOR`, which removes them from player builds but leaves the folder layout as it is.
+Size, measured on 2026-12-18 by compiling the source with Unity's bundled compiler in a scratch folder (nothing added to the project): Math Lab is about 228 KB of the 252 KB `SlotKit.Core.dll`. It is never called at runtime. A player build was not measured.
 
 ## Layers
 
