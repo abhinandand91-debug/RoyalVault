@@ -82,10 +82,31 @@ namespace RoyalVault.Tests
         }
 
         [Test]
+        public void ForcedStops_ApplyToOneSpinOnly()
+        {
+            var (_, _, engine) = Create();
+            int[] stops = { 33, 48, 5, 22, 6 };
+            engine.ForceNextStops(stops);
+            stops[0] = 0; // the engine keeps its own copy
+            Assert.IsTrue(engine.HasForcedStops);
+            CollectionAssert.AreEqual(new[] { 33, 48, 5, 22, 6 }, engine.Spin(1).Stops);
+            Assert.IsFalse(engine.HasForcedStops);
+        }
+
+        [Test]
+        public void ForcedStops_RejectWrongReelCount()
+        {
+            var (_, _, engine) = Create();
+            Assert.Throws<System.ArgumentException>(() => engine.ForceNextStops(new[] { 1, 2, 3 }));
+            Assert.Throws<System.ArgumentNullException>(() => engine.ForceNextStops(null));
+            Assert.IsFalse(engine.HasForcedStops);
+        }
+
+        [Test]
         public void ScatterSpin_StartsAFreeSpinRound()
         {
             var (session, flow, engine) = Create();
-            engine.ForcedStops = new[] { 33, 48, 5, 22, 6 }; // three vault seals
+            engine.ForceNextStops(new[] { 33, 48, 5, 22, 6 }); // three vault seals
             SpinContext spin = Play(flow);
             Assert.AreEqual(8, spin.Outcome.FreeSpinsAwarded);
             Assert.AreEqual(8, session.FreeSpins.Remaining);
@@ -103,7 +124,7 @@ namespace RoyalVault.Tests
 
             long minor = session.Jackpots.Value(0);
             Assert.Greater(minor, 500);
-            engine.ForcedStops = new[] { 12, 27, 3, 7, 46 }; // three crowns
+            engine.ForceNextStops(new[] { 12, 27, 3, 7, 46 }); // three crowns
             SpinContext spin = Play(flow);
             Assert.AreEqual(0, spin.Outcome.JackpotTier);
             // the value includes the contribution of the spin itself
@@ -116,9 +137,9 @@ namespace RoyalVault.Tests
         public void BigWin_IsLabelledByItsSizeAgainstTheBet()
         {
             var (_, flow, engine) = Create();
-            engine.ForcedStops = new[] { 33, 13, 48, 1, 5 }; // 370 x the line bet = 18.5 x the total bet
+            engine.ForceNextStops(new[] { 33, 13, 48, 1, 5 }); // 370 x the line bet = 18.5 x the total bet
             Assert.AreEqual(WinTier.Big, Play(flow).Outcome.Tier);
-            engine.ForcedStops = new[] { 43, 9, 48, 5, 25 }; // 790 x the line bet = 39.5 x the total bet
+            engine.ForceNextStops(new[] { 43, 9, 48, 5, 25 }); // 790 x the line bet = 39.5 x the total bet
             Assert.AreEqual(WinTier.Mega, Play(flow).Outcome.Tier);
         }
 
@@ -131,7 +152,7 @@ namespace RoyalVault.Tests
             SpinContext first = Play(flow);
             Assert.AreEqual(4, auto.Remaining);
             Assert.IsTrue(first.ContinueAutomatically || first.Outcome.Tier >= WinTier.Big);
-            engine.ForcedStops = new[] { 33, 13, 48, 1, 5 };
+            engine.ForceNextStops(new[] { 33, 13, 48, 1, 5 });
             Play(flow);
             Assert.IsFalse(auto.Active);
         }
@@ -157,7 +178,7 @@ namespace RoyalVault.Tests
             var features = StandardFeatures.Create(new SeededRandom(3));
             features.Add(new TripleEveryWin());
             var flow = new SpinFlow(session, engine, features);
-            engine.ForcedStops = new[] { 33, 13, 48, 1, 5 };
+            engine.ForceNextStops(new[] { 33, 13, 48, 1, 5 });
             SpinContext spin = Play(flow);
             Assert.AreEqual(3, spin.Outcome.Multiplier);
         }

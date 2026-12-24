@@ -61,10 +61,28 @@ namespace RoyalVault.EditorTools
                          new Component[] { flameClash, guardianFire, winStrip });
 
             var presenter = root.AddComponent<WinPresenter>();
-            var bootstrap = root.AddComponent<GameBootstrap>();
-            bootstrap.Setup(machine, theme, machineView, console, jackpots, presenter, bigWin, paytable, toast, guardians,
-                            sealMeter, flameClash, chapterCard, coachMarks, guardianFire, relicReveal, gamble, treasury);
-            bootstrap.SetupEmerald(winStrip, bonusActivation);
+            var views = new GameViews
+            {
+                Machine = machineView,
+                Console = console,
+                Jackpots = jackpots,
+                Presenter = presenter,
+                BigWin = bigWin,
+                Paytable = paytable,
+                Toast = toast,
+                Characters = guardians,
+                SealMeter = sealMeter,
+                FlameClash = flameClash,
+                ChapterCard = chapterCard,
+                CoachMarks = coachMarks,
+                GuardianFire = guardianFire,
+                RelicReveal = relicReveal,
+                Gamble = gamble,
+                Treasury = treasury,
+                WinStrip = winStrip,
+                BonusActivation = bonusActivation,
+            };
+            root.AddComponent<GameBootstrap>().Setup(machine, theme, views);
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return prefab;
