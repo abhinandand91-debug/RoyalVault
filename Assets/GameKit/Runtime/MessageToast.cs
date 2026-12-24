@@ -1,26 +1,36 @@
 using System.Collections;
-using TMPro;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace GameKit
 {
     // A short message above the console (not enough credits, and so on) that shows for a while and fades away; a newer
-    // message replaces it
-    public sealed class MessageToast : DialogView
+    // message replaces it. It draws in its own UI Toolkit panel, above every dialog.
+    public sealed class MessageToast : ToolkitDialogView
     {
-        [SerializeField]
-        private TextMeshProUGUI label;
-
+        private ToolkitToast toast;
         private float seconds = 2f;
 
-        public void Setup(TextMeshProUGUI text)
+        // The message's element, for tests and tools
+        public ToolkitToast Toast
         {
-            label = text;
+            get
+            {
+                if (toast == null)
+                {
+                    toast = new ToolkitToast();
+                    toast.AddToClassList("gk-skin");
+                }
+
+                return toast;
+            }
         }
+
+        protected override VisualElement Element => Toast;
 
         public void Show(string message, float showSeconds = 2f)
         {
-            label.text = message;
+            Toast.Text = message;
             seconds = showSeconds;
             Present();
         }

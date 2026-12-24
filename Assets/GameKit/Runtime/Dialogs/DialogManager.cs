@@ -18,6 +18,12 @@ namespace GameKit
         private Button backdropButton;
         [SerializeField, Range(0.05f, 1f)]
         private float backdropSeconds = 0.25f;
+        [Tooltip("Optional: the backdrop's own canvas, when dialogs draw by sort order instead of sibling order")]
+        [SerializeField]
+        private Canvas backdropCanvas;
+        [Tooltip("The sort order the first open dialog takes; each later one goes two above the topmost")]
+        [SerializeField]
+        private int sortingBase;
 
         private readonly Dictionary<DialogLayer, List<DialogHandle>> waiting = new Dictionary<DialogLayer, List<DialogHandle>>(3);
         private readonly Dictionary<DialogLayer, Stack<DialogHandle>> beneath = new Dictionary<DialogLayer, Stack<DialogHandle>>(3);
@@ -53,6 +59,13 @@ namespace GameKit
             {
                 WireBackdrop();
             }
+        }
+
+        // Dialogs with a sorting canvas draw by sort order; the backdrop's canvas then takes the order just beneath the top one
+        public void SetupSorting(Canvas backdropSortingCanvas, int firstDialogOrder)
+        {
+            backdropCanvas = backdropSortingCanvas;
+            sortingBase = firstDialogOrder;
         }
 
         private void WireBackdrop()
@@ -117,6 +130,7 @@ namespace GameKit
             showing[definition.layer] = handle;
             open.Add(handle);
             view.transform.SetAsLastSibling();
+            RaiseToTop(view);
             FitBackdrop();
             Opened?.Invoke(definition);
             yield return view.Run();
@@ -200,7 +214,33 @@ namespace GameKit
                 backdrop.transform.SetSiblingIndex(above ? index - 1 : index);
             }
 
+            if (backdropCanvas != null && top.View.SortsByOrder)
+            {
+                backdropCanvas.sortingOrder = top.View.SortingOrder - 1;
+            }
+
             SetBackdrop(top.View.Definition.backdropAlpha, top.View.Definition.blocksInput);
+        }
+
+        // With sort orders, an opening dialog goes above every open dialog, as its move to the last sibling does without them
+        private void RaiseToTop(DialogView view)
+        {
+            if (!view.SortsByOrder)
+            {
+                return;
+            }
+
+            int order = sortingBase;
+            foreach (DialogHandle handle in open)
+            {
+                DialogView other = handle.View;
+                if (other != view && other.SortsByOrder && other.SortingOrder + 2 > order)
+                {
+                    order = other.SortingOrder + 2;
+                }
+            }
+
+            view.SortingOrder = order;
         }
 
         private DialogHandle TopWithBackdrop()

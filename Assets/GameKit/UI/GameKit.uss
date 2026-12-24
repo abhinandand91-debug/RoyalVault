@@ -1,0 +1,156 @@
+/* GameKit's base styles for UI Toolkit. A look's skin stylesheet overrides these variables on .gk-skin. */
+:root {
+    --gk-primary: rgb(200, 200, 200);
+    --gk-highlight: rgb(255, 255, 255);
+    --gk-text: rgb(235, 235, 235);
+    --gk-muted-text: rgb(150, 150, 150);
+    --gk-background: rgb(10, 10, 10);
+    --gk-surface: rgb(40, 40, 40);
+    --gk-accent: rgb(80, 160, 255);
+}
+
+/* Buttons press in and dim like UiFactory.PressButton: tint 0.78 pressed, 0.55 at 75% disabled, scale 0.93 */
+.gk-pressable {
+    transition-property: scale, -unity-background-image-tint-color;
+    transition-duration: 0.08s, 0.08s;
+}
+
+.gk-pressable:active {
+    scale: 0.93 0.93;
+    -unity-background-image-tint-color: rgb(199, 199, 199);
+}
+
+.gk-pressable:disabled {
+    -unity-background-image-tint-color: rgba(140, 140, 140, 0.75);
+}
+
+.gk-credit-readout {
+    flex-direction: column;
+}
+
+.gk-credit-readout__caption {
+    color: var(--gk-muted-text);
+    -unity-text-align: middle-left;
+    padding: 0;
+    margin: 0;
+}
+
+.gk-credit-readout__value {
+    color: var(--gk-text);
+    -unity-text-align: middle-left;
+    padding: 0;
+    margin: 0;
+}
+
+.gk-bet-stepper__button {
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+}
+
+.gk-bet-stepper__glyph {
+    position: absolute;
+    width: 16px;
+    height: 2.5px;
+    background-color: var(--gk-primary);
+}
+
+.gk-bet-stepper__glyph--vertical {
+    width: 2.5px;
+    height: 16px;
+}
+
+.gk-bet-stepper__caption {
+    position: absolute;
+    color: var(--gk-muted-text);
+    -unity-text-align: middle-center;
+    padding: 0;
+    margin: 0;
+}
+
+.gk-bet-stepper__value {
+    position: absolute;
+    color: var(--gk-text);
+    -unity-text-align: middle-center;
+    padding: 0;
+    margin: 0;
+}
+
+.gk-pill-button {
+    align-items: center;
+    justify-content: center;
+}
+
+.gk-pill-button__label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    color: var(--gk-primary);
+    -unity-text-align: middle-center;
+    padding: 0;
+    margin: 0;
+}
+
+.gk-pill-button__icon {
+    position: absolute;
+    display: none;
+}
+
+.gk-icon-button {
+    align-items: center;
+    justify-content: center;
+}
+
+.gk-icon-button__icon {
+    width: 30px;
+    height: 30px;
+}
+
+.gk-icon-button--dimmed > .gk-icon-button__icon {
+    opacity: 0.35;
+}
+
+.gk-toast {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.gk-toast__label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    color: var(--gk-text);
+    -unity-text-align: middle-center;
+    padding: 0;
+    margin: 0;
+}
+
+.gk-jackpot-plaque__edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.gk-jackpot-plaque__icon {
+    position: absolute;
+}
+
+.gk-jackpot-plaque__readout {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.gk-jackpot-plaque__readout > .gk-credit-readout__caption,
+.gk-jackpot-plaque__readout > .gk-credit-readout__value {
+    position: absolute;
+    -unity-text-align: middle-center;
+}

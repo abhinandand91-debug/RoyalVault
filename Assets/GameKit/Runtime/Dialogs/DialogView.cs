@@ -1,4 +1,5 @@
 using System.Collections;
+using PrimeTween;
 using UnityEngine;
 
 namespace GameKit
@@ -17,6 +18,9 @@ namespace GameKit
         private DialogManager manager;
         [SerializeField]
         private CanvasGroup group;
+        [Tooltip("Optional: the dialog's own canvas, when dialogs draw by sort order (UI Toolkit panels share the stack)")]
+        [SerializeField]
+        private Canvas sortingCanvas;
 
         private readonly TweenGroup tweens = new TweenGroup(4);
         private bool closeRequested;
@@ -25,6 +29,19 @@ namespace GameKit
         // The group that fades the whole dialog
         protected CanvasGroup Group => group;
         public DialogManager Manager => manager;
+        // Whether the manager orders this dialog among the open ones, and its place in that order
+        public virtual bool SortsByOrder => sortingCanvas != null;
+        public virtual int SortingOrder
+        {
+            get
+            {
+                return sortingCanvas.sortingOrder;
+            }
+            set
+            {
+                sortingCanvas.sortingOrder = value;
+            }
+        }
         public bool IsOpen { get; private set; }
         // Closing has been asked for
         protected bool CloseRequested => closeRequested;
@@ -55,6 +72,12 @@ namespace GameKit
             {
                 Hide();
             }
+        }
+
+        // Draws the dialog by canvas's sort order; the manager raises it above the open dialogs when it opens
+        public void SetupSorting(Canvas canvas)
+        {
+            sortingCanvas = canvas;
         }
 
         // Asks the manager to show this dialog, in its turn
@@ -119,15 +142,27 @@ namespace GameKit
                 yield break;
             }
 
+            yield return tweens.Add(Animate(preset)).ToYieldInstruction();
+        }
+
+        // Plays a motion on what the dialog draws; a dialog drawn with UI Toolkit overrides this and Conceal
+        protected virtual Sequence Animate(MotionPreset preset)
+        {
             RectTransform moving = panel != null ? panel : (RectTransform)transform;
-            yield return tweens.Add(UiMotion.Play(preset, new MotionTarget(moving, group))).ToYieldInstruction();
+            return UiMotion.Play(preset, new MotionTarget(moving, group));
+        }
+
+        // Makes what the dialog draws invisible at once
+        protected virtual void Conceal()
+        {
+            group.alpha = 0f;
         }
 
         private void Hide()
         {
             tweens.StopAll();
             IsOpen = false;
-            group.alpha = 0f;
+            Conceal();
             group.blocksRaycasts = false;
         }
     }
