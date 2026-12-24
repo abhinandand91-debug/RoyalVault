@@ -106,6 +106,8 @@ MonoBehaviour:
   niche: {fileID: 21300000, guid: 78094a83df1a441f7bc9f3e4760a2509, type: 3}
   reelHousing: {fileID: 0}
   housingBorderScale: 1
+  housingOverlap: 8
+  windowShadow: {fileID: 0}
   character: {fileID: 21300000, guid: 98663f0ca23be4091ab8354bcacca9a9, type: 3}
   characterEffectAnchor: {x: 0.89, y: 0.837}
   characterAnimation: {fileID: 11400000, guid: 148c3ddcc38204ef3a7dd9333d2621ae, type: 2}
@@ -125,6 +127,11 @@ MonoBehaviour:
   spinButton: {fileID: 21300000, guid: 13167cff996df45c3ad504f93d43272c, type: 3}
   spinRotor: {fileID: 0}
   spinWings: {fileID: 0}
+  vaultDoor: {fileID: 0}
+  guidePortrait: {fileID: 0}
+  guardianPose: {fileID: 0}
+  guardianPoses: []
+  guardianBust: {fileID: 0}
   jackpotPlaque: {fileID: 0}
   jackpotIcons: []
   jackpotTints: []
@@ -155,17 +162,7 @@ MonoBehaviour:
   iconInfo: {fileID: 21300000, guid: 3533302d69ede4794a85e42dbf640b95, type: 3}
   iconSound: {fileID: 21300000, guid: a0d09a31bd8134e62a767a6d6ebf1321, type: 3}
   iconClose: {fileID: 21300000, guid: bf218b786eb8b45acabc3ea4030880cd, type: 3}
-  displayFont: {fileID: 11400000, guid: d0cf596cdca7c4d7aa5b1430357f6720, type: 2}
-  headingFont: {fileID: 11400000, guid: fc8a1fc6e1d554122812a18e72f14b59, type: 2}
-  labelFont: {fileID: 11400000, guid: 19010ada75f2c42adba3b58784002a1b, type: 2}
-  bodyFont: {fileID: 11400000, guid: 86ab7a79ef1f14878b126aa8708d146b, type: 2}
-  gold: {r: 0.9098039, g: 0.78039217, b: 0.47843137, a: 1}
-  paleGold: {r: 1, g: 0.90588236, b: 0.6509804, a: 1}
-  ivory: {r: 0.9529412, g: 0.9137255, b: 0.8235294, a: 1}
-  dimGold: {r: 0.7019608, g: 0.6039216, b: 0.4, a: 1}
-  ink: {r: 0.039215688, g: 0.03529412, b: 0.050980393, a: 1}
-  surface: {r: 0.043137256, g: 0.14901961, b: 0.10980392, a: 1}
-  accent: {r: 0.20784314, g: 0.84705883, b: 0.9098039, a: 1}
+  skin: {fileID: 11400000, guid: 505038226ae8a43858f41446866b7865, type: 2}
   reelArea:
     serializedVersion: 2
     x: -555

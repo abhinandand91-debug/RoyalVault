@@ -85,7 +85,7 @@ MonoBehaviour:
     blur: {fileID: 21300000, guid: 8eda0191f9aa6491dad7b5f3bc39e769, type: 3}
     style: 3
     tint: {r: 0.85, g: 0.95, b: 1, a: 1}
-    winAnimation: {fileID: 11400000, guid: 8f50de2f7e8b04866aac668dece8168d, type: 2}
+    winAnimation: {fileID: 0}
   - id: vault_seal
     sprite: {fileID: 21300000, guid: 71e79c7453f17491696e497014fbe5fc, type: 3}
     blur: {fileID: 21300000, guid: 719dbe4a357d945b88510f79d5fe04a0, type: 3}
@@ -172,17 +172,7 @@ MonoBehaviour:
   iconInfo: {fileID: 21300000, guid: 3533302d69ede4794a85e42dbf640b95, type: 3}
   iconSound: {fileID: 21300000, guid: a0d09a31bd8134e62a767a6d6ebf1321, type: 3}
   iconClose: {fileID: 21300000, guid: bf218b786eb8b45acabc3ea4030880cd, type: 3}
-  displayFont: {fileID: 11400000, guid: d0cf596cdca7c4d7aa5b1430357f6720, type: 2}
-  headingFont: {fileID: 11400000, guid: fc8a1fc6e1d554122812a18e72f14b59, type: 2}
-  labelFont: {fileID: 11400000, guid: 19010ada75f2c42adba3b58784002a1b, type: 2}
-  bodyFont: {fileID: 11400000, guid: 86ab7a79ef1f14878b126aa8708d146b, type: 2}
-  gold: {r: 0.8509804, g: 0.6431373, b: 0.25490198, a: 1}
-  paleGold: {r: 1, g: 0.88235295, b: 0.627451, a: 1}
-  ivory: {r: 0.9529412, g: 0.9137255, b: 0.8235294, a: 1}
-  dimGold: {r: 0.7411765, g: 0.81960785, b: 0.7529412, a: 1}
-  ink: {r: 0.011764706, g: 0.07058824, b: 0.05490196, a: 1}
-  surface: {r: 0.043137256, g: 0.14901961, b: 0.10980392, a: 1}
-  accent: {r: 0.20784314, g: 0.84705883, b: 0.9098039, a: 1}
+  skin: {fileID: 11400000, guid: 97c5e32b9080c46a7916ebce417f355b, type: 2}
   reelArea:
     serializedVersion: 2
     x: -350
