@@ -1,0 +1,7 @@
+/* Royal Vault, Emerald look: the HUD panel's theme (PanelSettings made by Build Everything) */
+@import url("unity-theme://default");
+@import url("project://database/Assets/GameKit/UI/GameKit.uss");
+@import url("Emerald.uss");
+@import url("RoyalVaultHud.uss");
+@import url("RoyalVaultPaytable.uss");
+@import url("EmeraldHud.uss");

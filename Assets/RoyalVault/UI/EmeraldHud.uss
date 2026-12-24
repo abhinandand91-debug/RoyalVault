@@ -1,0 +1,280 @@
+/* Royal Vault HUD, Emerald look: where each console control sits, converted from the builder's ConsoleLayout. */
+
+.rv-balance {
+    left: -745px;
+}
+
+.rv-win {
+    left: -470px;
+}
+
+.rv-divider {
+    left: -505.5px;
+    top: 435px;
+    width: 1px;
+    height: 56px;
+}
+
+.rv-bet {
+    left: 205px;
+    top: 434px;
+    width: 300px;
+    height: 64px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_pill.png");
+    -unity-slice-scale: 0.5px;
+}
+
+.rv-bet .gk-bet-stepper__minus {
+    left: 8px;
+    top: 8px;
+    width: 48px;
+    height: 48px;
+}
+
+.rv-bet .gk-bet-stepper__plus {
+    left: 244px;
+    top: 8px;
+    width: 48px;
+    height: 48px;
+}
+
+.rv-bet .gk-bet-stepper__caption {
+    left: 50px;
+    top: 8px;
+    width: 200px;
+    height: 20px;
+}
+
+.rv-bet .gk-bet-stepper__value {
+    left: 50px;
+    top: 23px;
+    width: 200px;
+    height: 36px;
+}
+
+.rv-bet .gk-bet-stepper__button, .rv-menu, .rv-sound {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_ring.png");
+}
+
+.rv-auto {
+    left: 524px;
+    top: 436px;
+    width: 132px;
+    height: 60px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_pill.png");
+    -unity-slice-scale: 0.46875px;
+}
+
+.rv-auto > .gk-pill-button__label {
+    left: 16px;
+    right: -16px;
+}
+
+.rv-menu {
+    left: -912px;
+    top: 438px;
+    width: 56px;
+    height: 56px;
+}
+
+.rv-sound {
+    left: -840px;
+    top: 438px;
+    width: 56px;
+    height: 56px;
+}
+
+.rv-spin-slot {
+    left: 694px;
+    top: 352px;
+    width: 212px;
+    height: 212px;
+}
+
+.rv-gamble-slot {
+    left: 42px;
+    top: 441px;
+    width: 136px;
+    height: 50px;
+}
+
+.rv-seal-slot {
+    left: -120px;
+    top: 396px;
+    width: 120px;
+    height: 120px;
+}
+
+.rv-deck, .rv-deck-fill {
+    display: flex;
+}
+
+.rv-auto > .gk-pill-button__icon {
+    display: flex;
+    left: 13px;
+    top: 17px;
+    width: 26px;
+    height: 26px;
+}
+
+.rv-divider {
+    background-color: rgba(217, 164, 65, 0.5);
+}
+
+.rv-deck__inner-line {
+    background-color: rgba(217, 164, 65, 0.25);
+}
+
+/* the longer STOP count drops the icon and most of the spacing, as SetAuto did with the uGUI label */
+.rv-auto.rv-auto--active > .gk-pill-button__label {
+    left: 0;
+    right: 0;
+    letter-spacing: 3px;
+}
+
+.rv-auto.rv-auto--active > .gk-pill-button__icon {
+    display: none;
+}
+
+/* Jackpot plaques: major, grand and minor side by side, centred over the reels (x 225), each with its gem */
+.rv-jackpots .gk-jackpot-plaque {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_plaque.png");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 24;
+    -unity-slice-bottom: 24;
+}
+
+.gk-jackpot-plaque__edge {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_plaque_edge.png");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 24;
+    -unity-slice-bottom: 24;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.55);
+}
+
+.rv-jackpot-top > .gk-jackpot-plaque__edge {
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.rv-jackpot-top {
+    left: 5px;
+    top: -430px;
+    width: 440px;
+    height: 116px;
+    -unity-background-image-tint-color: rgb(10, 18, 15);
+}
+
+.rv-jackpot-top > .gk-jackpot-plaque__icon {
+    left: 22px;
+    top: 21px;
+    width: 74px;
+    height: 74px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Emerald/UI/gem_grand.png");
+}
+
+.rv-jackpot-top .gk-credit-readout__caption {
+    left: 94px;
+    top: 17px;
+    width: 326px;
+    height: 22px;
+    font-size: 15px;
+}
+
+.rv-jackpot-top .gk-credit-readout__value {
+    left: 94px;
+    top: 42px;
+    width: 326px;
+    height: 56px;
+    font-size: 44px;
+}
+
+.rv-jackpot-second {
+    left: -337px;
+    top: -420px;
+    width: 330px;
+    height: 96px;
+    -unity-background-image-tint-color: rgb(12, 58, 42);
+}
+
+.rv-jackpot-second > .gk-jackpot-plaque__icon {
+    left: 22px;
+    top: 18px;
+    width: 60px;
+    height: 60px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Emerald/UI/gem_major.png");
+}
+
+.rv-jackpot-second .gk-credit-readout__caption {
+    left: 80px;
+    top: 13px;
+    width: 230px;
+    height: 22px;
+    font-size: 13px;
+}
+
+.rv-jackpot-second .gk-credit-readout__value {
+    left: 80px;
+    top: 36px;
+    width: 230px;
+    height: 44px;
+    font-size: 32px;
+}
+
+.rv-jackpot-third {
+    left: 457px;
+    top: -420px;
+    width: 330px;
+    height: 96px;
+    -unity-background-image-tint-color: rgb(13, 33, 76);
+}
+
+.rv-jackpot-third > .gk-jackpot-plaque__icon {
+    left: 22px;
+    top: 18px;
+    width: 60px;
+    height: 60px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Emerald/UI/gem_minor.png");
+}
+
+.rv-jackpot-third .gk-credit-readout__caption {
+    left: 80px;
+    top: 13px;
+    width: 230px;
+    height: 22px;
+    font-size: 13px;
+}
+
+.rv-jackpot-third .gk-credit-readout__value {
+    left: 80px;
+    top: 36px;
+    width: 230px;
+    height: 44px;
+    font-size: 32px;
+}
+
+.gk-toast {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_pill.png");
+}
+
+/* Pay table art */
+.rv-paytable {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_panel.png");
+    -unity-slice-left: 48;
+    -unity-slice-right: 48;
+    -unity-slice-top: 48;
+    -unity-slice-bottom: 48;
+}
+
+.rv-card {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_card.png");
+}
+
+.rv-tab {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_pill.png");
+}
+
+.rv-paytable__close {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_ring.png");
+}

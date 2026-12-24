@@ -49,7 +49,7 @@ composition root, listens to the events the game already has and asks for the ri
 sound.
 
 To add a pack, drop its files anywhere under `Assets/RoyalVault/Art.Private/Audio/` (git-ignored, like the licensed
-art) and run **Royal Vault > Build All**: files are filled in by name.
+art) and run **Royal Vault > Build Everything**: files are filled in by name.
 
 | File name starts with | Goes to |
 |---|---|
@@ -145,8 +145,10 @@ animations are baked to frames like the guardians' (`CharacterAnimation`, set on
 - Unity **6000.3.10f1** (Unity 6.3). Open the project, open `Assets/RoyalVault/Scenes/Boot.unity` and press Play.
   Boot shows the loading screen and switches to the Game scene by itself.
 - `Game_Classic3x3.unity` is the same game prefab playing the 3 x 3 machine.
-- **Royal Vault > Build Everything** regenerates the fonts, generated textures, theme, prefab and scenes after you
-  change art or presets. Machine assets that already exist are kept, so balancing done in the Inspector survives.
+- The game has two looks, and the last one built is the one that plays. **Royal Vault > Build Everything** builds the
+  Emerald look; **Royal Vault > Build Everything (Art Deco look)** builds the original black and gold one.
+- Each build regenerates the generated textures, theme, skin, UI panels, prefab and scenes; run it after you change art
+  or presets. Machine assets that already exist are kept, so balancing done in the Inspector survives.
 
 ## How it is built
 
@@ -156,7 +158,9 @@ Assets/GameKit         reusable in any Unity game, knows nothing about slots
                          ButtonFeedback, Waits (UGUI, TextMeshPro and PrimeTween)
      Motion              MotionPreset (ScriptableObject), UiMotion, TweenGroup
      Dialogs             DialogDefinition (ScriptableObject), DialogView, DialogManager, DialogHandle;
-                         MessageToast and CoachMarkView are dialogs
+                         ToolkitDialogView: a dialog drawn with UI Toolkit; MessageToast and CoachMarkView are dialogs
+     Toolkit             UI Toolkit controls: CreditReadout, BetStepper, PillButton, IconButton, JackpotPlaque, ToolkitToast
+     Hybrid              UiLayers (one draw order), UiSkin (a look's colours and fonts), PanelSlotAnchor
    GameKit.UIParticle    UiVfx: plays ParticleSystem prefabs inside a UI canvas, pooled (needs com.coffee.ui-particle)
 
 Assets/SlotKit         reusable in any slot game
@@ -184,7 +188,10 @@ copied into another project as it is.
   symbol art by id, machine and UI sprites, fonts, colours and the reel area.
 - **A 3 x 3 game** is a different machine asset. `MachineView` sizes the cells to the theme's reel area for any
   reels × rows and the 9-slice frame wraps the result.
-- **A reskin** is a different theme asset.
+- **A reskin** is a theme asset, a `UiSkin` (colours and fonts) and stylesheets in `Assets/RoyalVault/UI`. The builder
+  makes the theme and skin; a few layouts and features also differ by look in its code.
+- **Two UI systems, one order.** The console, jackpots, toast and pay table are UI Toolkit; the reels, effects, spin
+  button and other dialogs are uGUI. `UiLayers` orders both. See [GameKit hybrid UI](docs/GameKitUi.md).
 - **New gameplay** is a new `ISlotFeature` (hooks: `OnSpinRequested`, `OnOutcome`, `OnPaid`) added to the
   pipeline in `GameBootstrap`; the engine and flow do not change. `FlowTests.NewFeature_PlugsInWithoutChangingTheFlow`
   shows a three-line example.
@@ -203,7 +210,8 @@ copied into another project as it is.
 
 ### Editor tools
 
-- **Royal Vault > Build Everything**: fonts, generated textures, presets, theme, prefab, Boot and Game scenes.
+- **Royal Vault > Build Everything** (one command per look): fonts, generated textures, presets, theme, skin, UI panels,
+  prefab, Boot and Game scenes.
 - **Machine asset inspector**: validates the machine and simulates 1,000,000 paid spins to report the RTP.
 - **ArtImporter**: sprite settings and 9-slice borders on first import.
 
@@ -236,8 +244,10 @@ a suit a quarter of the time and pays x4), so it does not change the RTP. It all
 
 - EditMode (`Assets/RoyalVault/Tests/EditMode`): engine and win rules, the spin flow and features, saving, a
   plug-in feature, and the RTP of both machines.
-- PlayMode screenshot run: `ROYALVAULT_SHOTS=/some/folder Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testFilter CaptureScreens`
-  boots the game and captures every screen (the images in `docs/screenshots`).
+- PlayMode (`Assets/RoyalVault/Tests/PlayMode`): the dialogs, motion, sound, story intro, win showcase, guardians, and the
+  UI Toolkit controls and screens.
+- PlayMode screenshot run (Emerald look; it stops at free spins in Art Deco): `ROYALVAULT_SHOTS=/some/folder Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testFilter CaptureScreens`
+  boots the game and captures every screen.
 
 ## Art and fonts
 

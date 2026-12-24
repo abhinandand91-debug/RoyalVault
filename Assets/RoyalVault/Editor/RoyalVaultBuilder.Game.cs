@@ -37,9 +37,11 @@ namespace RoyalVault.EditorTools
                 logo.preserveAspect = true;
             }
 
-            JackpotPanelView jackpots = emerald ? EmeraldJackpots(t, theme) : Jackpots(t, theme);
-            ConsoleView console = Console(t, theme);
+            UnityEngine.UIElements.UIDocument hud = HudDocument(t, theme);
+            JackpotPanelView jackpots = Jackpots(t, hud, root.GetComponent<Canvas>());
+            ConsoleView console = Console(t, theme, hud);
             SealMeterView sealMeter = SealMeter(console.transform, theme, LayoutFor(theme).Seal);
+            console.SetupSeal(PanelSlotAnchor.Attach((RectTransform)sealMeter.transform, console.GetComponent<Canvas>()));
             FlameClashView flameClash = FlameClash(t, theme, machineRect);
             GuardianFireView guardianFire = GuardianFire(t, theme);
             WinStripView winStrip = emerald ? WinStrip(t, theme) : null;
@@ -54,6 +56,9 @@ namespace RoyalVault.EditorTools
             PaytableView paytable = Paytable(t, theme, dialogs);
             ChapterCardView chapterCard = ChapterCard(t, theme, dialogs);
             CoachMarkView coachMarks = CoachMarks(t, theme, dialogs);
+
+            SortAboveHud(root, dialogs, new DialogView[] { bigWin, relicReveal, gamble, treasury, bonusActivation, chapterCard, coachMarks },
+                         new Component[] { flameClash, guardianFire, winStrip });
 
             var presenter = root.AddComponent<WinPresenter>();
             var bootstrap = root.AddComponent<GameBootstrap>();
@@ -143,6 +148,7 @@ namespace RoyalVault.EditorTools
                 fade.preserveAspect = true;
                 fade.gameObject.SetActive(false);
                 view.SetupPoses(fade);
+                GuardianRig(figure, theme, view);
             }
 
             return view;
@@ -481,102 +487,43 @@ namespace RoyalVault.EditorTools
             return view;
         }
 
-        private static JackpotPanelView Jackpots(Transform parent, ThemeDefinition theme)
-        {
-            RectTransform panel = UiFactory.Stretch("Jackpots", parent);
-            UiFactory.NestedCanvas(panel.gameObject, false);
-            var images = new Image[3];
-            var names = new TextMeshProUGUI[3];
-            var values = new CountingText[3];
-            Vector2[] positions = { new Vector2(0, 345), new Vector2(-720, 457), new Vector2(720, 457) };
-            Vector2[] sizes = { new Vector2(430, 110), new Vector2(340, 91), new Vector2(340, 91) };
-            for (int i = 0; i < 3; i++)
-            {
-                images[i] = UiFactory.Image(i == 0 ? "Top Tier" : i == 1 ? "Second Tier" : "Third Tier", panel, i == 0 ? theme.jackpotGrand : theme.jackpotMinor, positions[i], sizes[i]);
-                bool top = i == 0;
-                names[i] = UiFactory.Text("Name", images[i].transform, theme.labelFont, "GRAND", top ? 15 : 14, theme.dimGold,
-                                          new Vector2(0, top ? 23 : 20), new Vector2(sizes[i].x, 24), TextAlignmentOptions.Center, 30);
-                TextMeshProUGUI value = UiFactory.Text("Value", images[i].transform, theme.headingFont, "0", top ? 36 : 28, top ? theme.paleGold : theme.gold,
-                                                       new Vector2(0, top ? -12 : -9), new Vector2(sizes[i].x, 48));
-                values[i] = CountingText.Attach(value);
-            }
-            var view = panel.gameObject.AddComponent<JackpotPanelView>();
-            view.Setup(images, names, values);
-            return view;
-        }
-
-        // Where each console control sits in a look
+        // Where the console's uGUI parts sit in a look; the HUD stylesheets place everything else
         private struct ConsoleLayout
         {
-            public Vector2 Spin, Auto, AutoSize, Stepper, StepperSize, Menu, Sound, Gamble, Seal;
-            public float BalanceX, DividerX, WinX, LabelY, ValueY;
+            public Vector2 Spin;
+            public Vector2 Gamble;
+            public Vector2 Seal;
         }
 
-        // Art Deco: spin in the middle; Emerald: readouts on the left and spin in the right-hand corner, under the thumb
+        // Art Deco: spin in the middle; Emerald: spin in the right-hand corner, under the thumb
         private static ConsoleLayout LayoutFor(ThemeDefinition theme)
         {
             if (theme.look == ThemeLook.Emerald)
             {
-                return new ConsoleLayout
-                {
-                    Spin = new Vector2(800, -458), Auto = new Vector2(590, -466), AutoSize = new Vector2(132, 60),
-                    Stepper = new Vector2(355, -466), StepperSize = new Vector2(300, 64), Menu = new Vector2(-884, -466),
-                    Sound = new Vector2(-812, -466), Gamble = new Vector2(110, -466), Seal = new Vector2(-60, -456),
-                    BalanceX = -745, DividerX = -505, WinX = -470, LabelY = -444, ValueY = -482,
-                };
+                return new ConsoleLayout { Spin = new Vector2(800, -458), Gamble = new Vector2(110, -466), Seal = new Vector2(-60, -456) };
             }
 
-            return new ConsoleLayout
-            {
-                Spin = new Vector2(0, -460), Auto = new Vector2(362, -471), AutoSize = new Vector2(168, 64), Stepper = new Vector2(640, -471),
-                StepperSize = new Vector2(340, 64), Menu = new Vector2(-884, -471), Sound = new Vector2(884, -471), Gamble = new Vector2(-388, -462),
-                Seal = new Vector2(-250, -452), BalanceX = -810, DividerX = -596, WinX = -560, LabelY = -444, ValueY = -482,
-            };
+            return new ConsoleLayout { Spin = new Vector2(0, -460), Gamble = new Vector2(-388, -462), Seal = new Vector2(-250, -452) };
         }
 
-        private static ConsoleView Console(Transform parent, ThemeDefinition theme)
+        // The HUD panel draws the readouts and small buttons; this canvas, just above it, keeps spin, the gamble offer and the
+        // seal meter in uGUI (gradients, additive glows, the Gamble button the tests press), each placed over its HUD slot
+        private static ConsoleView Console(Transform parent, ThemeDefinition theme, UnityEngine.UIElements.UIDocument hud)
         {
             ConsoleLayout layout = LayoutFor(theme);
             bool emerald = theme.look == ThemeLook.Emerald;
             RectTransform console = UiFactory.Stretch("Console", parent);
-            UiFactory.NestedCanvas(console.gameObject, true);
-            if (emerald)
-            {
-                EmeraldDeck(console, theme);
-            }
-            else
-            {
-                ConsoleBar(console);
-            }
+            Canvas canvas = UiFactory.NestedCanvas(console.gameObject, true);
+            Sort(canvas, UiLayers.Hud + 1);
 
-            (CountingText balance, TextMeshProUGUI winLabel, CountingText win) = Readouts(console, theme, layout);
-            SpinButtonView spin = emerald ? EmeraldSpinButton(console, theme, layout.Spin) : SpinButton(console, theme, layout.Spin);
-
-            Image autoPill = Pill("Auto", console, theme, layout.Auto, layout.AutoSize);
-            Vector2 autoLabel = emerald ? new Vector2(16, 0) : Vector2.zero;
-            TextMeshProUGUI autoText = UiFactory.Text("Label", autoPill.transform, theme.headingFont, "AUTO", 17, theme.gold, autoLabel, layout.AutoSize,
-                                                      TextAlignmentOptions.Center, 22);
-            Image autoIcon = null;
-            if (emerald)
-            {
-                autoIcon = UiFactory.Image("Icon", autoPill.transform, Sprite("Generated/icon_auto"), new Vector2(-40, 0), new Vector2(26, 26));
-                autoIcon.color = theme.gold;
-            }
-
-            (Button minus, Button plus, TextMeshProUGUI totalBet) = BetStepper(console, theme, layout);
-            Button menu = IconButton("Menu", console, theme, theme.iconMenu, layout.Menu, out _);
-            Button sound = IconButton("Sound", console, theme, theme.iconSound, layout.Sound, out Image soundIcon);
-
+            Vector2 spinSize = Vector2.one * (emerald ? 212f : 236f);
+            RectTransform spinHolder = UiFactory.Rect("Spin Holder", console, layout.Spin, spinSize);
+            SpinButtonView spin = emerald ? EmeraldSpinButton(spinHolder, theme, Vector2.zero) : SpinButton(spinHolder, theme, Vector2.zero);
             (Button gambleButton, AttentionHighlight gambleHighlight) = GambleButton(console, theme, layout.Gamble);
 
             var view = console.gameObject.AddComponent<ConsoleView>();
-            view.Setup(balance, winLabel, win, totalBet, autoText, spin, minus, plus, UiFactory.PressButton(autoPill), menu, sound, soundIcon);
-            view.SetupGamble(gambleButton, gambleHighlight);
-            if (autoIcon != null)
-            {
-                view.SetupAutoIcon(autoIcon);
-            }
-
+            view.Setup(hud, spin, PanelSlotAnchor.Attach(spinHolder, canvas));
+            view.SetupGamble(gambleButton, gambleHighlight, PanelSlotAnchor.Attach((RectTransform)gambleHighlight.transform, canvas));
             return view;
         }
 
@@ -603,105 +550,12 @@ namespace RoyalVault.EditorTools
             return (UiFactory.Button(pill), highlight);
         }
 
-        // Full-width lacquer bar with a double gold rule and the spin socket
-        private static void ConsoleBar(RectTransform console)
-        {
-            RectTransform bar = BottomStrip("Bar", console, Sprite("Generated/bar"), 150, 0, 0).rectTransform;
-            BottomStrip("Rule", bar, Sprite("Generated/rule"), 3, 148, 0);
-            Image inner = BottomStrip("Inner Rule", bar, Sprite("Generated/rule"), 2, 140, 160);
-            inner.color = new Color(1f, 1f, 1f, 0.45f);
-            UiFactory.Image("Spin Socket", console, Sprite("Generated/socket"), new Vector2(0, -460), new Vector2(320, 320));
-        }
-
-        private static (CountingText, TextMeshProUGUI, CountingText) Readouts(RectTransform console, ThemeDefinition theme, ConsoleLayout layout)
-        {
-            Left("Balance Label", console, theme.labelFont, "BALANCE", 15, theme.dimGold, layout.BalanceX, layout.LabelY, 28);
-            TextMeshProUGUI balance = Left("Balance", console, theme.headingFont, "0", 34, theme.ivory, layout.BalanceX, layout.ValueY, 0);
-            Image divider = UiFactory.Image("Divider", console, theme.white, new Vector2(layout.DividerX, (layout.LabelY + layout.ValueY) * 0.5f),
-                                            new Vector2(1, 56));
-            divider.color = new Color(theme.gold.r, theme.gold.g, theme.gold.b, 0.5f);
-            TextMeshProUGUI winLabel = Left("Win Label", console, theme.labelFont, "WIN", 15, theme.dimGold, layout.WinX, layout.LabelY, 28);
-            TextMeshProUGUI win = Left("Win", console, theme.headingFont, "0", 34, theme.paleGold, layout.WinX, layout.ValueY, 0);
-            return (CountingText.Attach(balance), winLabel, CountingText.Attach(win));
-        }
-
-        private static (Button, Button, TextMeshProUGUI) BetStepper(RectTransform console, ThemeDefinition theme, ConsoleLayout layout)
-        {
-            Image stepper = Pill("Bet Stepper", console, theme, layout.Stepper, layout.StepperSize);
-            stepper.raycastTarget = false;
-            float end = layout.StepperSize.x * 0.5f - 32f;
-            Button minus = RoundButton("Bet Minus", stepper.transform, theme, new Vector2(-end, 0), 48, false);
-            Button plus = RoundButton("Bet Plus", stepper.transform, theme, new Vector2(end, 0), 48, true);
-            UiFactory.Text("Total Bet Label", stepper.transform, theme.labelFont, "TOTAL BET", 12, theme.dimGold, new Vector2(0, 14), new Vector2(200, 20), TextAlignmentOptions.Center, 26);
-            TextMeshProUGUI total = UiFactory.Text("Total Bet", stepper.transform, theme.headingFont, "0", 26, theme.ivory, new Vector2(0, -9), new Vector2(200, 36));
-            return (minus, plus, total);
-        }
-
-        // A full-width strip anchored to the bottom of its parent, inset pixels in from each side
-        private static Image BottomStrip(string name, Transform parent, Sprite sprite, float height, float y, float inset)
-        {
-            Image image = UiFactory.Image(name, parent, sprite, Vector2.zero, Vector2.zero);
-            image.color = Color.white;
-            RectTransform r = image.rectTransform;
-            r.anchorMin = new Vector2(0, 0);
-            r.anchorMax = new Vector2(1, 0);
-            r.pivot = new Vector2(0.5f, 0f);
-            r.sizeDelta = new Vector2(-2f * inset, height);
-            r.anchoredPosition = new Vector2(0, y);
-            return image;
-        }
-
-        private static TextMeshProUGUI Left(string name, Transform parent, TMP_FontAsset font, string text, float size, Color color, float x, float y, float spacing)
-        {
-            TextMeshProUGUI label = UiFactory.Text(name, parent, font, text, size, color, new Vector2(x, y), new Vector2(380, size * 1.5f), TextAlignmentOptions.Left, spacing);
-            label.rectTransform.pivot = new Vector2(0f, 0.5f);
-            label.rectTransform.anchoredPosition = new Vector2(x, y);
-            return label;
-        }
-
         private static Image Pill(string name, Transform parent, ThemeDefinition theme, Vector2 position, Vector2 size)
         {
             Image pill = UiFactory.Image(name, parent, theme.pillButton, position, size);
             pill.type = Image.Type.Sliced;
             pill.pixelsPerUnitMultiplier = 128f / size.y;
             return pill;
-        }
-
-        private static Button RoundButton(string name, Transform parent, ThemeDefinition theme, Vector2 position, float size, bool plus)
-        {
-            Image ring = UiFactory.Image(name, parent, theme.roundButton, position, Vector2.one * size);
-            Button button = UiFactory.PressButton(ring);
-            Image h = UiFactory.Image("Minus", ring.transform, theme.white, Vector2.zero, new Vector2(16, 2.5f));
-            h.color = theme.gold;
-            if (plus)
-            {
-                Image v = UiFactory.Image("Plus", ring.transform, theme.white, Vector2.zero, new Vector2(2.5f, 16));
-                v.color = theme.gold;
-            }
-            return button;
-        }
-
-        private static Button IconButton(string name, Transform parent, ThemeDefinition theme, Sprite icon, Vector2 position, out Image iconImage)
-        {
-            Image ring = UiFactory.Image(name, parent, theme.roundButton, position, Vector2.one * 56);
-            Button button = UiFactory.PressButton(ring);
-            iconImage = UiFactory.Image("Icon", ring.transform, icon, Vector2.zero, Vector2.one * 30);
-            iconImage.color = Color.white;
-            return button;
-        }
-
-        private static MessageToast Toast(Transform parent, ThemeDefinition theme, DialogManager dialogs)
-        {
-            Image pill = Pill("Message", parent, theme, new Vector2(0, -320), new Vector2(720, 64));
-            pill.raycastTarget = false;
-            TextMeshProUGUI text = UiFactory.Text("Text", pill.transform, theme.bodyFont, "", 28, theme.ivory, Vector2.zero, new Vector2(680, 60));
-            var group = pill.gameObject.AddComponent<CanvasGroup>();
-            UiFactory.NestedCanvas(pill.gameObject, false, group);
-            group.blocksRaycasts = false;
-            var toast = pill.gameObject.AddComponent<MessageToast>();
-            toast.Setup(text);
-            toast.SetupDialog(ToastDialog(), pill.rectTransform, dialogs, group);
-            return toast;
         }
 
         private static BigWinView BigWin(Transform parent, ThemeDefinition theme, DialogManager dialogs)
@@ -938,26 +792,6 @@ namespace RoyalVault.EditorTools
             var view = root.gameObject.AddComponent<CoachMarkView>();
             view.Setup(shades, ring.rectTransform, bubble.rectTransform, message, TapButton(tap));
             view.SetupDialog(OverlayDialog("Coach Mark", FadeIn("Hint In", 0.3f), FadeOut("Hint Out", 0.25f, Ease.Linear)), root, dialogs, group);
-            return view;
-        }
-
-        // The pay table window; the dialog manager's shared backdrop darkens the game behind it and closes it on a tap
-        private static PaytableView Paytable(Transform parent, ThemeDefinition theme, DialogManager dialogs)
-        {
-            RectTransform window = UiFactory.Stretch("Pay Table", parent);
-            var group = window.gameObject.AddComponent<CanvasGroup>();
-            UiFactory.NestedCanvas(window.gameObject, true, group);
-
-            Image panel = UiFactory.Image("Panel", window, theme.popupPanel, new Vector2(0, 10), new Vector2(1440, 900), true);
-            panel.type = Image.Type.Sliced;
-            // everything sits inside the panel's dark centre, clear of the gold ornaments
-            UiFactory.Text("Title", panel.transform, theme.headingFont, "PAY TABLE", 40, theme.gold, new Vector2(0, 248), new Vector2(800, 60), TextAlignmentOptions.Center, 22);
-            RectTransform content = UiFactory.Rect("Content", panel.transform, Vector2.zero, new Vector2(1200, 580));
-            Button close = IconButton("Close", panel.transform, theme, theme.iconClose, new Vector2(560, 248), out _);
-
-            var view = window.gameObject.AddComponent<PaytableView>();
-            view.Setup(content, close);
-            view.SetupDialog(PaytableDialog(), panel.rectTransform, dialogs, group);
             return view;
         }
     }

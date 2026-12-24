@@ -225,6 +225,7 @@ namespace RoyalVault.Unity
             Story = gameObject.AddComponent<StoryDirector>();
             Story.Bind(theme.story, chapterCard, coachMarks, FirstVisitHints());
             presenter.Bind(machineView, console, bigWin, jackpots, characters, flameClash, Story);
+            FirstOpeningView opening = BuildFirstOpening();
             if (winStrip != null)
             {
                 winStrip.Bind(Machine);
@@ -242,8 +243,13 @@ namespace RoyalVault.Unity
             player.Setup(theme.sounds);
             Sound = gameObject.AddComponent<SoundDirector>();
             var round = gameObject.AddComponent<RoundController>();
-            round.Bind(Session, Flow, machineView, console, presenter, bigWin, paytable, toast, Story);
             Sound.Bind(player, Machine, Session, Flow, machineView, console, bigWin, sealMeter, flameClash);
+            if (opening != null)
+            {
+                Sound.ListenTo(opening);
+            }
+
+            round.Bind(Session, Flow, machineView, console, presenter, bigWin, paytable, toast, Story);
             if (guardianFire != null)
             {
                 round.AddLandingStep(guardianFire);
@@ -267,6 +273,39 @@ namespace RoyalVault.Unity
 
             AddPresentationSteps(round);
             Showcase = new WinShowcase(Engine, Session, Flow, toast, () => showcaseWins, () => showcaseOrder);
+        }
+
+        // The sealed vault over the reels, only until this player has seen it once
+        private FirstOpeningView BuildFirstOpening()
+        {
+            if (theme.vaultDoor == null || !FirstOpeningView.Wanted || Session.FreeSpins.Remaining > 0)
+            {
+                return null;
+            }
+
+            RectTransform cover = machineView.AddCover("First Opening");
+            var opening = cover.gameObject.AddComponent<FirstOpeningView>();
+            opening.Build(theme, machineView, OpeningStops.Pick(Machine, OpeningWorth));
+            Story.SetOpening(opening);
+            return opening;
+        }
+
+        // How much a symbol adds to the first screen; the ones that trigger features stay off it
+        private int OpeningWorth(int symbol)
+        {
+            SymbolDefinition definition = Machine.Symbols[symbol];
+            bool key = Machine.Treasury.Enabled && definition.Id == Machine.Treasury.KeySymbol;
+            if (key || definition.Kind == SymbolKind.Scatter || definition.Kind == SymbolKind.Jackpot)
+            {
+                return -1;
+            }
+
+            if (definition.Kind == SymbolKind.Wild)
+            {
+                return 4;
+            }
+
+            return definition.Id.StartsWith("card_") ? 0 : 3;
         }
 
         // One guardian on screen: it steps off the stage while a celebration or the gamble table shows it

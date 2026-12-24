@@ -1,20 +1,14 @@
 using System.Collections.Generic;
 using GameKit;
 using SlotKit;
-using TMPro;
-using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace RoyalVault.Unity
 {
     // Every paying symbol on a card with its pays in credits: wild and premiums on top, gems next, card royals below
     public static class PaytableSymbolsPage
     {
-        private const float PremiumHeight = 140f;
-        private const float GemHeight = 118f;
-        private const float RoyalHeight = 96f;
-
-        public static List<PayValues> Build(RectTransform page, MachineDefinition machine, ThemeDefinition theme)
+        public static List<PayValues> Build(VisualElement page, MachineDefinition machine, ThemeDefinition theme)
         {
             var values = new List<PayValues>();
             List<SymbolDefinition> paying = PayingSymbols(machine);
@@ -22,9 +16,9 @@ namespace RoyalVault.Unity
             List<SymbolDefinition> gems = paying.FindAll(symbol => Tier(symbol, theme) == 1);
             List<SymbolDefinition> royals = paying.FindAll(symbol => Tier(symbol, theme) == 2);
 
-            Row(page, premiums, theme, 70f, 270f, PremiumHeight, values);
-            Row(page, gems, theme, -66f, 270f, GemHeight, values);
-            Row(page, royals, theme, -189f, 214f, RoyalHeight, values);
+            Row(page, premiums, theme, "premium", values);
+            Row(page, gems, theme, "gem", values);
+            Row(page, royals, theme, "royal", values);
             return values;
         }
 
@@ -71,67 +65,25 @@ namespace RoyalVault.Unity
             return false;
         }
 
-        private static void Row(RectTransform page, List<SymbolDefinition> symbols, ThemeDefinition theme, float yPosition, float width, float height,
-                                List<PayValues> values)
+        // One centred row of cards; the stylesheet places and sizes it by its kind (premium, gem or royal)
+        private static void Row(VisualElement page, List<SymbolDefinition> symbols, ThemeDefinition theme, string kind, List<PayValues> values)
         {
-            const float gap = 18f;
-            float start = -(symbols.Count - 1) * (width + gap) * 0.5f;
-            for (int symbolIndex = 0; symbolIndex < symbols.Count; symbolIndex++)
+            VisualElement row = RoyalVaultPaytable.Box(page, "rv-pay-row", "rv-pay-row--" + kind);
+            foreach (SymbolDefinition symbol in symbols)
             {
-                var centre = new Vector2(start + symbolIndex * (width + gap), yPosition);
-                values.Add(Card(page, symbols[symbolIndex], theme, centre, new Vector2(width, height)));
+                values.Add(Card(row, symbol, theme, kind));
             }
         }
 
-        private static PayValues Card(RectTransform page, SymbolDefinition symbol, ThemeDefinition theme, Vector2 centre, Vector2 size)
+        private static PayValues Card(VisualElement row, SymbolDefinition symbol, ThemeDefinition theme, string kind)
         {
-            bool wild = symbol.Kind == SymbolKind.Wild;
-            Image card = UiFactory.Image(symbol.Id, page, theme.card, centre, size);
-            card.type = Image.Type.Sliced;
-            card.color = wild ? new Color(1f, 0.86f, 0.55f, 1f) : Color.white;
-            RectTransform rect = card.rectTransform;
-
-            float iconSize = size.y - 22f;
-            float iconX = -size.x * 0.5f + 14f + iconSize * 0.5f;
-            Image icon = UiFactory.Image("Icon", rect, theme.Symbol(symbol.Id)?.sprite, new Vector2(iconX, 0f), Vector2.one * iconSize);
-            icon.preserveAspect = true;
-            Glow(rect, theme, iconX, iconSize, wild);
-
-            bool named = size.y >= GemHeight;
-            float textTop = named ? 10f : 0f;
-            if (named)
-            {
-                UiFactory.Text("Name", rect, theme.labelFont, DisplayName(symbol), 13f, wild ? theme.paleGold : theme.dimGold,
-                               new Vector2(iconX + iconSize * 0.5f + 70f, size.y * 0.5f - 20f), new Vector2(150f, 22f), TextAlignmentOptions.Center, 30f);
-            }
-
-            return Pays(rect, symbol, theme, size, iconX + iconSize * 0.5f, textTop);
-        }
-
-        // A soft light behind the art; brighter behind the wild
-        private static void Glow(RectTransform card, ThemeDefinition theme, float xPosition, float size, bool wild)
-        {
-            Image glow = UiFactory.Image("Glow", card, theme.glow, new Vector2(xPosition, 0f), Vector2.one * size * 1.3f);
-            glow.material = theme.additive;
-            glow.color = new Color(1f, 0.8f, 0.45f, wild ? 0.35f : 0.12f);
-            glow.transform.SetSiblingIndex(0);
-        }
-
-        private static PayValues Pays(RectTransform card, SymbolDefinition symbol, ThemeDefinition theme, Vector2 size, float left, float top)
-        {
-            float right = size.x * 0.5f - 16f;
-            float height = size.y - 34f;
-            float fontSize = size.y >= GemHeight ? 21f : 18f;
-            var area = new Vector2(left + 8f, -top * 0.5f - 6f);
-            // both columns share font, size and spacing so their lines stay level
-            TextMeshProUGUI counts = UiFactory.Text("Counts", card, theme.headingFont, "", fontSize, theme.dimGold,
-                                                    area + new Vector2(20f, 0f), new Vector2(40f, height), TextAlignmentOptions.Left);
-            TextMeshProUGUI values = UiFactory.Text("Values", card, theme.headingFont, "", fontSize, theme.ivory,
-                                                    new Vector2((area.x + 40f + right) * 0.5f, area.y), new Vector2(right - area.x - 40f, height),
-                                                    TextAlignmentOptions.Right);
-            counts.lineSpacing = -4f;
-            values.lineSpacing = -4f;
-            return new PayValues(symbol, counts, values);
+            VisualElement card = RoyalVaultPaytable.Box(row, "rv-card", "rv-pay-card", "rv-pay-card--" + kind);
+            card.EnableInClassList("rv-pay-card--wild", symbol.Kind == SymbolKind.Wild);
+            RoyalVaultPaytable.Box(card, "rv-glow", "rv-pay-card__glow");
+            VisualElement icon = RoyalVaultPaytable.Box(card, "rv-symbol-icon", "rv-pay-card__icon");
+            icon.style.backgroundImage = new StyleBackground(theme.Symbol(symbol.Id)?.sprite);
+            RoyalVaultPaytable.Text(card, DisplayName(symbol), "gk-font-label", "rv-pay-card__name");
+            return new PayValues(symbol, card);
         }
 
         // "vault_key" reads as "VAULT KEY"; card royals show only their letter

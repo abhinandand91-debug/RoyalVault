@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using GameKit;
 using RoyalVault.Core;
 using RoyalVault.Unity;
 using SlotKit;
@@ -18,6 +19,7 @@ namespace RoyalVault.EditorTools
         private const string Generated = ArtPath + "Generated/";
         private const string FontPath = Root + "Fonts/";
         private const string DataPath = Root + "Data/";
+        private const string UiPath = Root + "UI/";
         private const string TmpEssentials = "Packages/com.unity.ugui/Package Resources/TMP Essential Resources.unitypackage";
 
         // The look the next build makes
@@ -153,6 +155,7 @@ namespace RoyalVault.EditorTools
             }
 
             theme.look = look;
+            theme.skin = CreateSkin();
             theme.symbols = SymbolArts(look == ThemeLook.Emerald ? "Emerald/Symbols/" : "Symbols/");
             SetInterfaceArt(theme);
             if (look == ThemeLook.Emerald)
@@ -179,6 +182,22 @@ namespace RoyalVault.EditorTools
             return theme;
         }
 
+        // The look's shared palette, fonts and UI Toolkit stylesheet; the theme's colour and font setters below fill it
+        private static UiSkin CreateSkin()
+        {
+            string path = DataPath + (look == ThemeLook.Emerald ? "RoyalVault_Emerald_Skin.asset" : "RoyalVault_Skin.asset");
+            var skin = AssetDatabase.LoadAssetAtPath<UiSkin>(path);
+            if (skin == null)
+            {
+                skin = ScriptableObject.CreateInstance<UiSkin>();
+                AssetDatabase.CreateAsset(skin, path);
+            }
+
+            skin.styleSheet = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.StyleSheet>(UiPath + look + ".uss");
+            EditorUtility.SetDirty(skin);
+            return skin;
+        }
+
         private static ThemeDefinition.SymbolArt[] SymbolArts(string folder)
         {
             string[] ids = { "card_10", "card_J", "card_Q", "card_K", "card_A", "emerald", "sapphire", "ruby", "ankh", "gold_bars", "vault_key", "wild", "vault_seal", "crown" };
@@ -192,7 +211,8 @@ namespace RoyalVault.EditorTools
                     blur = Sprite(folder + "Blur/" + id),
                     style = style,
                     tint = tint,
-                    winAnimation = SymbolWinAnimation(id),
+                    // the baked win frames are Art Deco art; Emerald symbols keep the built-in celebration
+                    winAnimation = look == ThemeLook.ArtDeco ? SymbolWinAnimation(id) : null,
                 };
             }).ToArray();
         }

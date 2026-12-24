@@ -7,13 +7,16 @@ using UnityEngine.U2D;
 
 namespace RoyalVault.EditorTools
 {
-    // Packs the reel symbols into atlases so the reels batch: one for still symbols, one for their motion blur
+    // Packs sprites that are drawn one after another into shared atlases, so each group is one draw: the reel symbols (still
+    // and blurred), the Emerald frame, spin wheel and win strip, and the Emerald guardian's body parts
     public static class SpriteAtlases
     {
         private const string PublicAtlases = "Assets/RoyalVault/Art/Atlases";
         private const string PrivateArt = "Assets/RoyalVault/Art.Private";
         private const string SymbolArt = "Assets/RoyalVault/Art/Symbols";
         private const string EmeraldSymbolArt = "Assets/RoyalVault/Art/Emerald/Symbols";
+        private const string GeneratedArt = "Assets/RoyalVault/Art/Generated/";
+        private const string RigArt = PrivateArt + "/Characters/Emerald/Rig";
         private const int Padding = 8;
         private const int PageSize = 2048;
 
@@ -29,12 +32,40 @@ namespace RoyalVault.EditorTools
                 SetMeshType(EmeraldSymbolArt, SpriteMeshType.FullRect);
                 Create(PublicAtlases, "EmeraldSymbols", Sprites(EmeraldSymbolArt));
                 Create(PublicAtlases, "EmeraldSymbolsBlur", Sprites(EmeraldSymbolArt + "/Blur"));
+                Create(PublicAtlases, "EmeraldInterface", EmeraldInterface());
             }
+
+            // the licensed parts and their atlas both stay out of the repository
+            if (AssetDatabase.IsValidFolder(RigArt))
+            {
+                Create(PrivateArt + "/Atlases", "EmeraldGuardian", Sprites(RigArt));
+            }
+
             // baked animation frames stay plain rectangles: tight outlines would rebuild thousands of vertices each frame
             foreach (string folder in AnimationFolders())
             {
                 SetMeshType(folder, SpriteMeshType.FullRect);
             }
+        }
+
+        // The frame, the spin wheel and the win strip. The spin button's disc stays out: its shine is placed by the
+        // texture's own coordinates.
+        private static Object[] EmeraldInterface()
+        {
+            return Textures("Assets/RoyalVault/Art/Emerald/Environment/reel_housing.png", GeneratedArt + "window_shadow.png",
+                            GeneratedArt + "spin_shadow.png", GeneratedArt + "spin_rotor.png", GeneratedArt + "spin_light.png",
+                            GeneratedArt + "emerald_plaque.png", GeneratedArt + "emerald_plaque_edge.png");
+        }
+
+        private static Object[] Textures(params string[] paths)
+        {
+            var textures = new Object[paths.Length];
+            for (int index = 0; index < paths.Length; index++)
+            {
+                textures[index] = AssetDatabase.LoadAssetAtPath<Texture2D>(paths[index]);
+            }
+
+            return textures;
         }
 
         // Every folder of baked frames: the characters and the animated symbols

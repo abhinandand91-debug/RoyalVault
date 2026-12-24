@@ -1,0 +1,32 @@
+/* Royal Vault, Art Deco look: the GameKit palette and typefaces for UI Toolkit. Must match RoyalVault_Skin.asset (PlayMode HybridUiTests). */
+.gk-skin {
+    --gk-primary: rgb(232, 199, 122);
+    --gk-highlight: rgb(255, 231, 166);
+    --gk-text: rgb(243, 233, 210);
+    --gk-muted-text: rgb(179, 154, 102);
+    --gk-background: rgb(10, 9, 13);
+    --gk-surface: rgb(11, 38, 28);
+    --gk-accent: rgb(53, 216, 232);
+}
+
+.gk-font-display {
+    -unity-font-definition: url("project://database/Assets/RoyalVault/Fonts/Cinzel-Black.ttf");
+}
+
+.gk-font-heading,
+.gk-credit-readout__value,
+.gk-bet-stepper__value,
+.gk-pill-button__label {
+    -unity-font-definition: url("project://database/Assets/RoyalVault/Fonts/Cinzel-Bold.ttf");
+}
+
+.gk-font-label,
+.gk-credit-readout__caption,
+.gk-bet-stepper__caption {
+    -unity-font-definition: url("project://database/Assets/RoyalVault/Fonts/Cinzel-Regular.ttf");
+}
+
+.gk-font-body,
+.gk-toast__label {
+    -unity-font-definition: url("project://database/Assets/RoyalVault/Fonts/CormorantGaramond-SemiBold.ttf");
+}

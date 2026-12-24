@@ -1,4 +1,5 @@
 using System;
+using GameKit;
 using TMPro;
 using UnityEngine;
 
@@ -154,22 +155,143 @@ namespace RoyalVault.Unity
         public Sprite iconSound;
         public Sprite iconClose;
 
-        [Header("Fonts")]
-        public TMP_FontAsset displayFont;
-        public TMP_FontAsset headingFont;
-        public TMP_FontAsset labelFont;
-        public TMP_FontAsset bodyFont;
+        [Header("Shared styling")]
+        [Tooltip("Palette and fonts shared by both UI systems; Build Everything makes one per look")]
+        public UiSkin skin;
 
-        [Header("Colours")]
-        public Color gold = new Color32(232, 199, 122, 255);
-        public Color paleGold = new Color32(255, 231, 166, 255);
-        public Color ivory = new Color32(243, 233, 210, 255);
-        public Color dimGold = new Color32(179, 154, 102, 255);
-        public Color ink = new Color32(10, 9, 13, 255);
-        [Tooltip("Panels and the control deck")]
-        public Color surface = new Color32(11, 38, 28, 255);
-        [Tooltip("Magic and active states")]
-        public Color accent = new Color32(53, 216, 232, 255);
+        // The fonts and colours below live in the skin. These names forward to it so existing code keeps
+        // compiling; new code reads theme.skin.
+        public TMP_FontAsset displayFont
+        {
+            get
+            {
+                return Skin.displayFont;
+            }
+            set
+            {
+                Skin.displayFont = value;
+            }
+        }
+
+        public TMP_FontAsset headingFont
+        {
+            get
+            {
+                return Skin.headingFont;
+            }
+            set
+            {
+                Skin.headingFont = value;
+            }
+        }
+
+        public TMP_FontAsset labelFont
+        {
+            get
+            {
+                return Skin.labelFont;
+            }
+            set
+            {
+                Skin.labelFont = value;
+            }
+        }
+
+        public TMP_FontAsset bodyFont
+        {
+            get
+            {
+                return Skin.bodyFont;
+            }
+            set
+            {
+                Skin.bodyFont = value;
+            }
+        }
+
+        public Color gold
+        {
+            get
+            {
+                return Skin.primary;
+            }
+            set
+            {
+                Skin.primary = value;
+            }
+        }
+
+        public Color paleGold
+        {
+            get
+            {
+                return Skin.highlight;
+            }
+            set
+            {
+                Skin.highlight = value;
+            }
+        }
+
+        public Color ivory
+        {
+            get
+            {
+                return Skin.text;
+            }
+            set
+            {
+                Skin.text = value;
+            }
+        }
+
+        public Color dimGold
+        {
+            get
+            {
+                return Skin.mutedText;
+            }
+            set
+            {
+                Skin.mutedText = value;
+            }
+        }
+
+        public Color ink
+        {
+            get
+            {
+                return Skin.background;
+            }
+            set
+            {
+                Skin.background = value;
+            }
+        }
+
+        public Color surface
+        {
+            get
+            {
+                return Skin.surface;
+            }
+            set
+            {
+                Skin.surface = value;
+            }
+        }
+
+        public Color accent
+        {
+            get
+            {
+                return Skin.accent;
+            }
+            set
+            {
+                Skin.accent = value;
+            }
+        }
 
         [Header("Reel window (canvas units, 1920 x 1080 design)")]
         [Tooltip("The largest area the reels may use; the machine is centred in it")]
@@ -184,6 +306,19 @@ namespace RoyalVault.Unity
 
         [Header("Loading screen")]
         public string[] loadingTips = { "Polishing the gems", "Counting the gold", "Waking the guardians", "Opening the vault" };
+
+        private UiSkin Skin
+        {
+            get
+            {
+                if (skin == null)
+                {
+                    throw new InvalidOperationException(name + " has no UiSkin: run Royal Vault > Build Everything for this look.");
+                }
+
+                return skin;
+            }
+        }
 
         public SymbolArt Symbol(string id)
         {

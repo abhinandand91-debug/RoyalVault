@@ -1,0 +1,222 @@
+/* Royal Vault HUD, ArtDeco look: where each console control sits, converted from the builder's ConsoleLayout. */
+
+.rv-balance {
+    left: -810px;
+}
+
+.rv-win {
+    left: -560px;
+}
+
+.rv-divider {
+    left: -596.5px;
+    top: 435px;
+    width: 1px;
+    height: 56px;
+}
+
+.rv-bet {
+    left: 470px;
+    top: 439px;
+    width: 340px;
+    height: 64px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/pill.png");
+    -unity-slice-scale: 0.5px;
+}
+
+.rv-bet .gk-bet-stepper__minus {
+    left: 8px;
+    top: 8px;
+    width: 48px;
+    height: 48px;
+}
+
+.rv-bet .gk-bet-stepper__plus {
+    left: 284px;
+    top: 8px;
+    width: 48px;
+    height: 48px;
+}
+
+.rv-bet .gk-bet-stepper__caption {
+    left: 70px;
+    top: 8px;
+    width: 200px;
+    height: 20px;
+}
+
+.rv-bet .gk-bet-stepper__value {
+    left: 70px;
+    top: 23px;
+    width: 200px;
+    height: 36px;
+}
+
+.rv-bet .gk-bet-stepper__button, .rv-menu, .rv-sound {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/ring.png");
+}
+
+.rv-auto {
+    left: 278px;
+    top: 439px;
+    width: 168px;
+    height: 64px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/pill.png");
+    -unity-slice-scale: 0.5px;
+}
+
+.rv-auto > .gk-pill-button__label {
+    left: 0px;
+    right: 0px;
+}
+
+.rv-menu {
+    left: -912px;
+    top: 443px;
+    width: 56px;
+    height: 56px;
+}
+
+.rv-sound {
+    left: 856px;
+    top: 443px;
+    width: 56px;
+    height: 56px;
+}
+
+.rv-spin-slot {
+    left: -118px;
+    top: 342px;
+    width: 236px;
+    height: 236px;
+}
+
+.rv-gamble-slot {
+    left: -456px;
+    top: 437px;
+    width: 136px;
+    height: 50px;
+}
+
+.rv-seal-slot {
+    left: -310px;
+    top: 392px;
+    width: 120px;
+    height: 120px;
+}
+
+.rv-spin-socket {
+    left: -160px;
+    top: 300px;
+    width: 320px;
+    height: 320px;
+    display: flex;
+}
+
+.rv-bar {
+    display: flex;
+}
+
+.rv-divider {
+    background-color: rgba(232, 199, 122, 0.5);
+}
+
+/* Jackpot plaques: grand under the logo, major and minor in the corners */
+.rv-jackpot-top {
+    left: -215px;
+    top: -400px;
+    width: 430px;
+    height: 110px;
+    background-image: url("project://database/Assets/RoyalVault/Art/UI/jackpot_grand.png");
+}
+
+.rv-jackpot-top .gk-credit-readout__caption {
+    left: 0px;
+    top: 20px;
+    width: 430px;
+    height: 24px;
+    font-size: 15px;
+}
+
+.rv-jackpot-top .gk-credit-readout__value {
+    left: 0px;
+    top: 43px;
+    width: 430px;
+    height: 48px;
+    font-size: 36px;
+}
+
+.rv-jackpot-second {
+    left: -890px;
+    top: -502.5px;
+    width: 340px;
+    height: 91px;
+    background-image: url("project://database/Assets/RoyalVault/Art/UI/jackpot_minor.png");
+}
+
+.rv-jackpot-second .gk-credit-readout__caption {
+    left: 0px;
+    top: 13.5px;
+    width: 340px;
+    height: 24px;
+    font-size: 14px;
+}
+
+.rv-jackpot-second .gk-credit-readout__value {
+    left: 0px;
+    top: 30.5px;
+    width: 340px;
+    height: 48px;
+    font-size: 28px;
+    color: var(--gk-primary);
+}
+
+.rv-jackpot-third {
+    left: 550px;
+    top: -502.5px;
+    width: 340px;
+    height: 91px;
+    background-image: url("project://database/Assets/RoyalVault/Art/UI/jackpot_minor.png");
+}
+
+.rv-jackpot-third .gk-credit-readout__caption {
+    left: 0px;
+    top: 13.5px;
+    width: 340px;
+    height: 24px;
+    font-size: 14px;
+}
+
+.rv-jackpot-third .gk-credit-readout__value {
+    left: 0px;
+    top: 30.5px;
+    width: 340px;
+    height: 48px;
+    font-size: 28px;
+    color: var(--gk-primary);
+}
+
+.gk-toast {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/pill.png");
+}
+
+/* Pay table art */
+.rv-paytable {
+    background-image: url("project://database/Assets/RoyalVault/Art/UI/popup_panel.png");
+    -unity-slice-left: 171;
+    -unity-slice-right: 171;
+    -unity-slice-top: 170;
+    -unity-slice-bottom: 170;
+}
+
+.rv-card {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/card.png");
+}
+
+.rv-tab {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/pill.png");
+}
+
+.rv-paytable__close {
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/ring.png");
+}

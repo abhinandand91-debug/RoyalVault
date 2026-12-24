@@ -29,6 +29,8 @@ namespace RoyalVault.EditorTools
             Write("emerald_plaque_edge", 128, 128, (x, y) => RoundedRect(x, y, 128, 128, 18f, Color.clear, new Color32(214, 170, 92, 255), 3f));
             Write("emerald_disc", 256, 256, EmeraldDiscPixel);
             Write("spin_wings", 512, 192, SpinWingsPixel);
+            Write("spin_shadow", 256, 256, SpinShadowPixel);
+            Write("spin_light", 256, 256, SpinLightPixel);
             Write("window_shadow", 64, 64, WindowShadowPixel);
             Write("emerald_panel", 256, 256, EmeraldPanelPixel);
             Write("emerald_card", 128, 128, (x, y) => RoundedRect(x, y, 128, 128, 18f, new Color32(9, 32, 24, 240), new Color32(150, 118, 58, 255), 2f));
@@ -103,6 +105,28 @@ namespace RoyalVault.EditorTools
             float edge = Mathf.Clamp01((1f - d) * 128f);
             face.a = edge;
             return face;
+        }
+
+        // The soft shadow the spin wheel casts, which stays put while the wheel turns
+        private static Color SpinShadowPixel(int x, int y)
+        {
+            float u = (x + 0.5f) / 128f - 1f;
+            float v = (y + 0.5f) / 128f - 1f;
+            float d = Mathf.Sqrt(u * u + v * v);
+            return new Color(0f, 0f, 0f, 0.6f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 1f, d))));
+        }
+
+        // Fixed light over the spin wheel's body: bright from above, shaded below
+        private static Color SpinLightPixel(int x, int y)
+        {
+            float u = (x + 0.5f) / 128f - 1f;
+            float v = (y + 0.5f) / 128f - 1f;
+            float d = Mathf.Sqrt(u * u + v * v);
+            float body = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.72f, 0.77f, d));
+            float strength = v > 0f ? 0.2f : 0.38f;
+            Color tone = v > 0f ? new Color(1f, 0.93f, 0.74f) : Color.black;
+            tone.a = body * strength * Mathf.Abs(v) / 0.77f;
+            return tone;
         }
 
         // Two rounded gold wings with an emerald inlay, one either side of the rotor
@@ -189,6 +213,124 @@ namespace RoyalVault.EditorTools
             theme.characterEffectAnchor = new Vector2(0.618f, 0.784f);
             theme.heroLeft = null;
             theme.heroRight = null;
+        }
+
+        // Cuts of the idle pose, back to front: name, its box in the 1024 art, its joint, its parent bone and its width
+        // The far arm is turned from the camera in the art, so it is widened to match the near one
+        private static readonly (string name, GuardianBone bone, int x, int y, int w, int h, int jointX, int jointY, int parent, float widen)[] RigParts =
+        {
+            ("upper_l", GuardianBone.UpperLeft, 345, 284, 99, 190, 392, 332, (int)GuardianBone.Torso, 1f),
+            ("upper_r", GuardianBone.UpperRight, 573, 296, 70, 185, 604, 334, (int)GuardianBone.Torso, 1.4f),
+            ("torso", GuardianBone.Torso, 346, 243, 290, 264, 520, 488, (int)GuardianBone.Hips, 1f),
+            ("hips", GuardianBone.Hips, 347, 441, 340, 562, 520, 500, -1, 1f),
+            ("flap", GuardianBone.Flap, 475, 523, 120, 261, 535, 530, (int)GuardianBone.Hips, 1f),
+            ("forearm_l", GuardianBone.ForeLeft, 341, 427, 93, 206, 378, 438, (int)GuardianBone.UpperLeft, 1f),
+            ("forearm_r", GuardianBone.ForeRight, 590, 427, 83, 196, 616, 448, (int)GuardianBone.UpperRight, 1.15f),
+            ("head", GuardianBone.Head, 428, 37, 156, 268, 508, 268, (int)GuardianBone.Torso, 1f),
+        };
+
+        // Builds the boned guardian over its figure; a checkout without the private parts keeps the still
+        private static void GuardianRig(Image figure, ThemeDefinition theme, CharacterView view)
+        {
+            const string folder = "Characters/Emerald/Rig/";
+            const float artSize = 1024f;
+            Vector2 size = figure.rectTransform.sizeDelta;
+            float unit = size.x / artSize;
+            var sprites = new Sprite[RigParts.Length];
+            for (int i = 0; i < RigParts.Length; i++)
+            {
+                sprites[i] = PrivateSprite(folder + RigParts[i].name + ".png");
+                if (sprites[i] == null)
+                {
+                    return;
+                }
+            }
+
+            RectTransform root = UiFactory.Stretch("Rig", figure.rectTransform);
+            var joints = new GuardianRigView.Joint[(int)GuardianBone.Eye + 1];
+            for (int i = 0; i < RigParts.Length; i++)
+            {
+                var cut = RigParts[i];
+                Image part = UiFactory.Image(cut.name, root, sprites[i], Vector2.zero, new Vector2(cut.w * cut.widen, cut.h) * unit);
+                part.raycastTarget = false;
+                part.rectTransform.anchorMin = part.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+                part.rectTransform.pivot = new Vector2((cut.jointX - cut.x) / (float)cut.w, 1f - (cut.jointY - cut.y) / (float)cut.h);
+                joints[(int)cut.bone] = new GuardianRigView.Joint { part = part, parent = cut.parent, rest = RigPoint(cut.jointX, cut.jointY, unit) };
+            }
+
+            Image eye = UiFactory.Image("Eye Glow", root, theme.glow, Vector2.zero, Vector2.one * 34f);
+            eye.material = theme.additive;
+            eye.raycastTarget = false;
+            eye.color = new Color(theme.accent.r, theme.accent.g, theme.accent.b, 0.4f);
+            eye.rectTransform.anchorMin = eye.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            joints[(int)GuardianBone.Eye] = new GuardianRigView.Joint { part = eye, parent = (int)GuardianBone.Head, rest = RigPoint(495, 172, unit) };
+
+            var rig = root.gameObject.AddComponent<GuardianRigView>();
+            rig.Setup(joints, RigPoint(648, 592, unit), size);
+            ArmArt(rig, folder, unit, joints);
+            view.SetupRig(rig);
+        }
+
+        // Each pose's own forearm, so a raised hand is the hand the art drew raised
+        private static void ArmArt(GuardianRigView rig, string folder, float unit, GuardianRigView.Joint[] joints)
+        {
+            GuardianRigView.ArmArt hangLeft = HangingArm(joints[(int)GuardianBone.ForeLeft], new Vector2(400, 600), new Vector2(378, 438), unit);
+            GuardianRigView.ArmArt hangRight = HangingArm(joints[(int)GuardianBone.ForeRight], new Vector2(648, 592), new Vector2(616, 448), unit);
+            GuardianRigView.ArmArt stanceRight = PoseArm(folder + "arm_stance_r.png", new RectInt(588, 140, 112, 280), new Vector2(620, 402), new Vector2(642, 240), 120f, unit);
+            GuardianRigView.ArmArt winLeft = PoseArm(folder + "arm_win_l.png", new RectInt(298, 165, 114, 203), new Vector2(335, 335), new Vector2(375, 195), -168f, unit);
+            GuardianRigView.ArmArt winRight = PoseArm(folder + "arm_win_r.png", new RectInt(605, 285, 205, 163), new Vector2(632, 425), new Vector2(760, 345), 92f, unit);
+            GuardianRigView.ArmArt jackpotLeft = PoseArm(folder + "arm_jackpot_l.png", new RectInt(88, 100, 217, 218), new Vector2(290, 290), new Vector2(165, 140), -140f, unit);
+            GuardianRigView.ArmArt jackpotRight = PoseArm(folder + "arm_jackpot_r.png", new RectInt(705, 135, 210, 180), new Vector2(715, 290), new Vector2(855, 165), 140f, unit);
+            if (stanceRight.sprite == null || winLeft.sprite == null || winRight.sprite == null || jackpotLeft.sprite == null || jackpotRight.sprite == null)
+            {
+                return;
+            }
+
+            Image leftFade = ArmFade("Fore Left Fade", joints[(int)GuardianBone.ForeLeft].part);
+            Image rightFade = ArmFade("Fore Right Fade", joints[(int)GuardianBone.ForeRight].part);
+            rig.SetupArms(new[] { hangLeft, hangLeft, winLeft, jackpotLeft }, new[] { stanceRight, hangRight, winRight, jackpotRight }, leftFade, rightFade);
+        }
+
+        // Drawn just above its forearm, hidden until the forearm changes art
+        private static Image ArmFade(string name, Image forearm)
+        {
+            Transform root = forearm.transform.parent;
+            Image fade = UiFactory.Image(name, root, null, Vector2.zero, Vector2.one);
+            fade.raycastTarget = false;
+            fade.rectTransform.anchorMin = fade.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            fade.transform.SetSiblingIndex(forearm.transform.GetSiblingIndex() + 1);
+            fade.enabled = false;
+            return fade;
+        }
+
+        private static GuardianRigView.ArmArt HangingArm(GuardianRigView.Joint joint, Vector2 palm, Vector2 elbow, float unit)
+        {
+            RectTransform rect = joint.part.rectTransform;
+            return new GuardianRigView.ArmArt
+            {
+                sprite = joint.part.sprite,
+                size = rect.sizeDelta,
+                pivot = rect.pivot,
+                hand = new Vector2(palm.x - elbow.x, elbow.y - palm.y) * unit,
+                authored = 0f,
+            };
+        }
+
+        private static GuardianRigView.ArmArt PoseArm(string path, RectInt box, Vector2 elbow, Vector2 palm, float authored, float unit)
+        {
+            return new GuardianRigView.ArmArt
+            {
+                sprite = PrivateSprite(path),
+                size = new Vector2(box.width, box.height) * unit,
+                pivot = new Vector2((elbow.x - box.x) / box.width, 1f - (elbow.y - box.y) / box.height),
+                hand = new Vector2(palm.x - elbow.x, elbow.y - palm.y) * unit,
+                authored = authored,
+            };
+        }
+
+        private static Vector2 RigPoint(int x, int y, float unit)
+        {
+            return new Vector2((x - 512f) * unit, (1024f - y) * unit);
         }
 
         // The strip on the housing's sill: lines, what won, what it pays
@@ -297,73 +439,24 @@ namespace RoyalVault.EditorTools
                            TextAlignmentOptions.Center, 24);
         }
 
-        // Three plaques: the top tier in the middle, each with its gem, its name and its growing value
-        private static JackpotPanelView EmeraldJackpots(Transform parent, ThemeDefinition theme)
-        {
-            RectTransform panel = UiFactory.Stretch("Jackpots", parent);
-            UiFactory.NestedCanvas(panel.gameObject, false);
-            var plaques = new Image[3];
-            var names = new TextMeshProUGUI[3];
-            var values = new CountingText[3];
-            // Major, Grand and Minor side by side, centred over the reels
-            Vector2[] positions = { new Vector2(ReelsX, 372), new Vector2(ReelsX - 397, 372), new Vector2(ReelsX + 397, 372) };
-            Vector2[] sizes = { new Vector2(440, 116), new Vector2(330, 96), new Vector2(330, 96) };
-            for (int i = 0; i < 3; i++)
-            {
-                bool top = i == 0;
-                plaques[i] = JackpotPlaque(panel, theme, i, positions[i], sizes[i]);
-                float iconSize = top ? 74f : 60f;
-                Image icon = UiFactory.Image("Gem", plaques[i].transform, IconFor(theme, i), new Vector2(-sizes[i].x * 0.5f + iconSize * 0.5f + 22f, 0),
-                                             Vector2.one * iconSize);
-                icon.preserveAspect = true;
-                float textX = iconSize * 0.5f;
-                float textWidth = sizes[i].x - iconSize - 40f;
-                names[i] = UiFactory.Text("Name", plaques[i].transform, theme.labelFont, "GRAND", top ? 15 : 13, theme.dimGold,
-                                          new Vector2(textX, top ? 30 : 24), new Vector2(textWidth, 22), TextAlignmentOptions.Center, 30);
-                TextMeshProUGUI value = UiFactory.Text("Value", plaques[i].transform, theme.headingFont, "0", top ? 44 : 32, top ? theme.paleGold : theme.ivory,
-                                                       new Vector2(textX, top ? -12 : -10), new Vector2(textWidth, top ? 56 : 44));
-                values[i] = CountingText.Attach(value);
-            }
-
-            var view = panel.gameObject.AddComponent<JackpotPanelView>();
-            view.Setup(plaques, names, values);
-            return view;
-        }
-
         private static Sprite IconFor(ThemeDefinition theme, int tier)
         {
             return tier < theme.jackpotIcons.Length ? theme.jackpotIcons[tier] : null;
         }
 
-        private static Image JackpotPlaque(RectTransform panel, ThemeDefinition theme, int tier, Vector2 position, Vector2 size)
-        {
-            Image plaque = UiFactory.Image(tier == 0 ? "Top Tier" : tier == 1 ? "Second Tier" : "Third Tier", panel, theme.jackpotPlaque, position, size);
-            plaque.type = Image.Type.Sliced;
-            plaque.color = tier < theme.jackpotTints.Length ? theme.jackpotTints[tier] : theme.surface;
-            Image edge = UiFactory.Image("Edge", plaque.transform, Sprite("Generated/emerald_plaque_edge"), Vector2.zero, size);
-            edge.type = Image.Type.Sliced;
-            edge.color = tier == 0 ? Color.white : new Color(1f, 1f, 1f, 0.55f);
-            return plaque;
-        }
-
-        // The control deck: deep emerald, a gold edge along the top and a fainter line inside it
-        private static void EmeraldDeck(RectTransform console, ThemeDefinition theme)
-        {
-            RectTransform bar = BottomStrip("Deck", console, theme.consoleBar, 150, 0, 0).rectTransform;
-            Image edge = BottomStrip("Gold Edge", bar, Sprite("Generated/rule"), 2, 148, 0);
-            edge.color = theme.gold;
-            Image inner = BottomStrip("Inner Line", bar, theme.white, 1, 140, 0);
-            inner.color = new Color(theme.gold.r, theme.gold.g, theme.gold.b, 0.25f);
-        }
-
-        // A cyan glow, the bronze rotor that turns (faster while the reels run) and the emerald face
+        // A cyan glow, a still shadow, the evenly lit rotor that turns, still light over it and the emerald face
         private static SpinButtonView EmeraldSpinButton(Transform parent, ThemeDefinition theme, Vector2 position)
         {
             Image glow = UiFactory.Image("Spin Glow", parent, theme.glow, position, new Vector2(330, 330));
             glow.material = theme.additive;
             glow.color = new Color(theme.accent.r, theme.accent.g, theme.accent.b, 0.35f);
-            Image rotor = UiFactory.Image("Spin Rotor", parent, theme.spinRotor, position, new Vector2(212, 212));
+            Image shadow = UiFactory.Image("Spin Shadow", parent, Sprite("Generated/spin_shadow"), position + new Vector2(0, -9), new Vector2(226, 226));
+            shadow.raycastTarget = false;
+            Image rotor = UiFactory.Image("Spin Rotor", parent, Sprite("Generated/spin_rotor"), position, new Vector2(212, 212));
             rotor.preserveAspect = true;
+            rotor.raycastTarget = false;
+            Image light = UiFactory.Image("Spin Light", parent, Sprite("Generated/spin_light"), position, new Vector2(212, 212));
+            light.raycastTarget = false;
 
             Image face = UiFactory.Image("Spin", parent, theme.spinButton, position, new Vector2(150, 150));
             face.material = theme.symbolMaterial;

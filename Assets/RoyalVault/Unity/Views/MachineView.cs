@@ -290,6 +290,37 @@ namespace RoyalVault.Unity
             }
         }
 
+        // A spin for show only, with no outcome behind it
+        public void Present(int[] stops, Action onAllStopped)
+        {
+            ClearWins();
+            int stopped = 0;
+            for (int r = 0; r < reels.Length; r++)
+            {
+                int reel = r;
+                float delay = r * startGap;
+                reels[r].Spin(stops[r], delay, RunSeconds + r * stopGap, () =>
+                {
+                    LandSpecials(reel);
+                    ReelStopped?.Invoke(reel);
+                    stopped++;
+                    if (stopped == reels.Length)
+                    {
+                        AllReelsStopped?.Invoke();
+                        onAllStopped?.Invoke();
+                    }
+                });
+            }
+        }
+
+        // A layer the size of the reel window, over the symbols but under the frame and housing
+        public RectTransform AddCover(string coverName)
+        {
+            RectTransform cover = UiFactory.Rect(coverName, transform, windowCentre, Window.size);
+            cover.SetSiblingIndex(paylineLayer.GetSiblingIndex() + 1);
+            return cover;
+        }
+
         // Lands all reels quickly
         public void Hurry()
         {

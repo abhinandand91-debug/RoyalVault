@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using GameKit;
 using NUnit.Framework;
@@ -35,6 +36,71 @@ namespace RoyalVault.Tests
                 canvas.planeDistance = 5f;
             }
             Canvas.ForceUpdateCanvases();
+            RoutePanels(width, height);
+        }
+
+        // The camera only draws canvases, so each UI Toolkit panel (HUD, message toast) renders into a texture of the same
+        // size, shown by a canvas at the panel's own sort order: the camera then draws it in its place, as on screen
+        private static void RoutePanels(int width, int height)
+        {
+            foreach (GameObject capture in captures)
+            {
+                Object.Destroy(capture);
+            }
+
+            captures.Clear();
+            foreach (UnityEngine.UIElements.UIDocument document in Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None))
+            {
+                RoutePanel(document, width, height);
+            }
+        }
+
+        private static void RoutePanel(UnityEngine.UIElements.UIDocument document, int width, int height)
+        {
+            UnityEngine.UIElements.PanelSettings settings = document.panelSettings;
+            var panelTarget = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            settings.targetTexture = panelTarget;
+            settings.clearColor = true;
+            settings.colorClearValue = Color.clear;
+            routedPanels.Add(settings);
+
+            var holder = new GameObject("Panel Capture", typeof(RectTransform), typeof(Canvas), typeof(RawImage));
+            captures.Add(holder);
+            holder.transform.SetParent(document.transform.parent, false);
+            var rect = (RectTransform)holder.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            var canvas = holder.GetComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = (int)settings.sortingOrder;
+            var image = holder.GetComponent<RawImage>();
+            image.texture = panelTarget;
+            image.raycastTarget = false;
+        }
+
+        private static readonly List<GameObject> captures = new List<GameObject>();
+        private static readonly List<UnityEngine.UIElements.PanelSettings> routedPanels = new List<UnityEngine.UIElements.PanelSettings>();
+
+        // The panel settings are assets: put them back for the next run
+        [TearDown]
+        public void RestorePanels()
+        {
+            foreach (UnityEngine.UIElements.PanelSettings settings in routedPanels)
+            {
+                // a dialog's own copy goes with its scene
+                if (settings == null)
+                {
+                    continue;
+                }
+
+                settings.targetTexture = null;
+                settings.clearColor = false;
+            }
+
+            routedPanels.Clear();
+            captures.Clear();
         }
 
         private static IEnumerator Shot(string name)
@@ -132,6 +198,10 @@ namespace RoyalVault.Tests
         // Chapter III over the game, then the hints
         private static IEnumerator FirstVisit()
         {
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("24_vault_sealed");
+            yield return new WaitForSeconds(1.9f);
+            yield return Shot("24b_vault_parting");
             var chapter = Object.FindFirstObjectByType<ChapterCardView>();
             yield return WaitFor(() => chapter.IsShowing);
             yield return new WaitForSeconds(2.6f);
@@ -391,6 +461,9 @@ namespace RoyalVault.Tests
             UseTarget(2560, 1080);
             yield return new WaitForSeconds(0.3f);
             yield return Shot("12_ultrawide");
+            UseTarget(2000, 1293);
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("12b_tall");
             yield return SceneManager.LoadSceneAsync("Game_Classic3x3");
             yield return null;
             UseTarget(1920, 1080);

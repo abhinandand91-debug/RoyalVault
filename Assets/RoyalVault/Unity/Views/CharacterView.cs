@@ -31,10 +31,11 @@ namespace RoyalVault.Unity
         [Tooltip("Shows the last pose fading out over the new one")]
         [SerializeField]
         private Image poseFade;
+        [Tooltip("The boned guardian; without one the still art is shown")]
+        [SerializeField]
+        private GuardianRigView rig;
 
         private const float CalmDelay = 14f;
-        private const float FloatHeight = 5f;
-        private const float FloatSpeed = Mathf.PI * 2f / 2.4f;
 
         private Sprite[] poses = new Sprite[0];
         private GuardianPose pose;
@@ -83,11 +84,21 @@ namespace RoyalVault.Unity
             poseFade = fadeImage;
         }
 
+        public void SetupRig(GuardianRigView boned)
+        {
+            rig = boned;
+        }
+
         // Gives the guardian its stills, in GuardianPose order
         public void BindPoses(Sprite[] stills)
         {
             poses = stills ?? new Sprite[0];
             calmAt = Time.time + CalmDelay;
+            if (rig != null)
+            {
+                image.enabled = false;
+                rig.Snap(pose);
+            }
         }
 
         // Crossfades to a pose; a pose the theme lacks is ignored
@@ -100,6 +111,12 @@ namespace RoyalVault.Unity
             }
 
             pose = next;
+            if (rig != null)
+            {
+                rig.ShowPose(next);
+                return;
+            }
+
             poseFade.sprite = image.sprite;
             poseFade.gameObject.SetActive(true);
             image.sprite = poses[index];
@@ -111,7 +128,12 @@ namespace RoyalVault.Unity
         // Hides the figure while a full-screen moment shows the guardian in its own pose
         public void SetShown(bool shown)
         {
-            image.enabled = shown;
+            image.enabled = shown && rig == null;
+            if (rig != null)
+            {
+                rig.gameObject.SetActive(shown);
+            }
+
             aura.enabled = shown;
             hand.gameObject.SetActive(shown);
             if (!shown)
@@ -349,7 +371,7 @@ namespace RoyalVault.Unity
             }
             if (poses.Length > 0)
             {
-                Float(time, sign, lean);
+                Stand(time, sign, lean);
                 return;
             }
 
@@ -357,20 +379,22 @@ namespace RoyalVault.Unity
             r.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(time * 0.6f) * 0.35f + lean);
         }
 
-        // A posed guardian hovers a few pixels and settles into its calm stance when nothing has happened for a while
-        private void Float(float time, float sign, float lean)
+        // A posed guardian stands with its feet planted and settles into its calm stance after a quiet while
+        private void Stand(float time, float sign, float lean)
         {
             RectTransform r = image.rectTransform;
-            Vector2 drift = new Vector2(0f, Mathf.Sin(time * FloatSpeed) * FloatHeight);
-            r.anchoredPosition += drift;
+            if (rig != null && rig.gameObject.activeSelf)
+            {
+                rig.Tick(time, Time.deltaTime, Mathf.Clamp01(Mathf.Max(lift, lunge, surge * 0.5f)));
+                if (hand != null)
+                {
+                    PlaceHand(rig.HandShare);
+                }
+            }
+
             float grow = 1f + lift * 0.04f + lunge * 0.03f;
             r.localScale = new Vector3(sign * grow, grow, 1f);
             r.localRotation = Quaternion.Euler(0f, 0f, lean);
-            if (hand != null)
-            {
-                hand.anchoredPosition = handHome + drift;
-            }
-
             if (pose == GuardianPose.Stance && celebrate == null && throwing == null && Time.time >= calmAt)
             {
                 ShowPose(GuardianPose.Calm);
@@ -395,7 +419,7 @@ namespace RoyalVault.Unity
         private void Burn(float time, float breath)
         {
             bool posed = poses.Length > 0;
-            float baseFlame = posed ? 0.3f : motion != null ? 0.45f : 1f;
+            float baseFlame = rig != null ? 0.35f : posed ? 0.3f : motion != null ? 0.45f : 1f;
             flame.Intensity = flameWeight * (baseFlame + surge * 2f + lift * 3f);
             embers.Intensity = flameWeight;
             float flicker = (0.55f + 0.2f * Mathf.PerlinNoise(time * 7f, phase) + surge * 0.35f + lift * 0.4f) * flameWeight;
@@ -461,6 +485,10 @@ namespace RoyalVault.Unity
         {
             lift = amount;
             image.color = Color.Lerp(Color.white, new Color(1.4f, 1.25f, 0.9f), amount);
+            if (rig != null)
+            {
+                rig.SetTint(image.color);
+            }
         }
     }
 }

@@ -1,29 +1,66 @@
+using System.Collections.Generic;
 using GameKit;
-using PrimeTween;
 using SlotKit;
-using TMPro;
-using UnityEngine.UI;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace RoyalVault.Unity
 {
-    // The jackpot plaques: the top tier in the centre, the next ones left and right, values counting live
+    // The jackpot plaques: the top tier in the centre, the next ones left and right, values counting live.
+    // They are UI Toolkit (RoyalVaultJackpots), in the same panel as the console HUD.
     public sealed class JackpotPanelView : MonoBehaviour
     {
-        [SerializeField, Tooltip("Centre, left, right")]
-        private Image[] plaques = new Image[0];
-
-        public RectTransform TopPlaque => plaques.Length > 0 ? plaques[0].rectTransform : null;
+        [Tooltip("The panel the plaques draw in")]
         [SerializeField]
-        private TextMeshProUGUI[] names = new TextMeshProUGUI[0];
+        private UIDocument document;
+        [Tooltip("An empty uGUI rect kept over the top plaque, for the coach mark that points at it")]
         [SerializeField]
-        private CountingText[] values = new CountingText[0];
+        private PanelSlotAnchor topAnchor;
 
+        private RoyalVaultJackpots layer;
         private JackpotPool pool;
         // plaque slot for each tier, -1 when the tier has no plaque
         private int[] slotOfTier = new int[0];
 
+        public RectTransform TopPlaque => topAnchor != null ? (RectTransform)topAnchor.transform : null;
+        // The plaques' elements, for tests and tools
+        public RoyalVaultJackpots Layer
+        {
+            get
+            {
+                if (layer == null)
+                {
+                    layer = new RoyalVaultJackpots();
+                }
+
+                return layer;
+            }
+        }
+
         //--------- Unity Methods ------
+        private void Awake()
+        {
+            if (topAnchor != null)
+            {
+                topAnchor.Follow(Layer.Plaques[0]);
+            }
+        }
+
+        private void OnEnable()
+        {
+            ToolkitPanel.Attach(document, Layer);
+        }
+
+        private void Start()
+        {
+            ToolkitPanel.Attach(document, Layer);
+        }
+
+        private void OnDisable()
+        {
+            FinishPlaques();
+        }
+
         private void OnDestroy()
         {
             if (pool != null)
@@ -33,49 +70,41 @@ namespace RoyalVault.Unity
         }
 
         //--------- Unity Methods ------
-        public void Setup(Image[] plaqueImages, TextMeshProUGUI[] nameLabels, CountingText[] valueLabels)
+        public void Setup(UIDocument hudDocument, PanelSlotAnchor topPlaqueAnchor)
         {
-            plaques = plaqueImages;
-            names = nameLabels;
-            values = valueLabels;
+            document = hudDocument;
+            topAnchor = topPlaqueAnchor;
         }
 
         public void Bind(JackpotPool jackpots)
         {
             pool = jackpots;
+            IReadOnlyList<JackpotPlaque> plaques = Layer.Plaques;
             slotOfTier = new int[pool.Count];
-            for (int slot = 0; slot < plaques.Length; slot++)
+            for (int slot = 0; slot < plaques.Count; slot++)
             {
                 int tier = pool.Count - 1 - slot; // the largest tier goes in the centre
                 bool used = tier >= 0;
-                plaques[slot].gameObject.SetActive(used);
+                plaques[slot].style.display = used ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!used)
                 {
                     continue;
                 }
 
                 slotOfTier[tier] = slot;
-                names[slot].text = pool.Tier(tier).Name;
-                values[slot].Set(pool.Value(tier));
+                plaques[slot].Title = pool.Tier(tier).Name;
+                plaques[slot].Value.Set(pool.Value(tier));
             }
+
             for (int tier = 0; tier < pool.Count; tier++)
             {
-                if (pool.Count - 1 - tier >= plaques.Length)
+                if (pool.Count - 1 - tier >= plaques.Count)
                 {
                     slotOfTier[tier] = -1;
                 }
             }
 
             pool.Changed += OnChanged;
-        }
-
-        private void OnChanged(int tier)
-        {
-            int slot = slotOfTier[tier];
-            if (slot >= 0)
-            {
-                values[slot].Set(pool.Value(tier), 0.6f);
-            }
         }
 
         // Flashes the plaque of a tier that was just won
@@ -86,9 +115,24 @@ namespace RoyalVault.Unity
                 return;
             }
 
-            Transform plaque = plaques[slotOfTier[tier]].transform;
-            Tween.StopAll(plaque);
-            Tween.Scale(plaque, 1f, 1.08f, 0.18f, Ease.OutCubic, cycles: 8, cycleMode: CycleMode.Yoyo);
+            Layer.Plaques[slotOfTier[tier]].Pulse();
+        }
+
+        private void OnChanged(int tier)
+        {
+            int slot = slotOfTier[tier];
+            if (slot >= 0)
+            {
+                Layer.Plaques[slot].Value.Set(pool.Value(tier), 0.6f);
+            }
+        }
+
+        private void FinishPlaques()
+        {
+            foreach (JackpotPlaque plaque in Layer.Plaques)
+            {
+                plaque.Finish();
+            }
         }
     }
 }

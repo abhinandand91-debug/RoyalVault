@@ -130,6 +130,11 @@ namespace RoyalVault.Unity
 
         private void OnAutoPressed()
         {
+            if (story != null && story.IsTelling)
+            {
+                return;
+            }
+
             if (autoPlay.Active)
             {
                 autoPlay.Stop();

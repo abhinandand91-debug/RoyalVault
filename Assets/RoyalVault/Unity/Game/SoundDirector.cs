@@ -196,6 +196,12 @@ namespace RoyalVault.Unity
             machine.RelicExpanded += reel => sound.Play(SoundCue.ScatterLand, 0.8f, 1f + 0.05f * reel);
         }
 
+        // The first launch: the vault's seal giving way
+        public void ListenTo(FirstOpeningView opening)
+        {
+            opening.Unsealing += () => sound.Play(SoundCue.SealBreak, 0.8f);
+        }
+
         // Ruby's Last Hand: each card turned, and each call won or lost
         public void ListenTo(GambleView gamble)
         {

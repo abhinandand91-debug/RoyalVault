@@ -1,0 +1,217 @@
+/* letter-spacing takes TextMeshPro's characterSpacing numbers as they are: in Unity 6.3 UI Toolkit spaces by value x font size / 100,
+   like TMP, not by pixels (measured against the TMP screenshots).
+   Royal Vault HUD, shared by both looks: the frame the look stylesheets (ArtDecoHud.uss, EmeraldHud.uss) position things in.
+   Sizes and colours copy the old uGUI console in RoyalVaultBuilder.Game.cs (Console, Readouts, BetStepper, IconButton). */
+.rv-hud, .rv-jackpots {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.rv-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 0;
+}
+
+.rv-origin {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+
+.rv-origin > * {
+    position: absolute;
+}
+
+/* Art Deco bar: 150 high on the bottom edge, a 3 px rule on top and a 2 px inner rule inset 160 */
+.rv-bar {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 150px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/bar.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.rv-bar__rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 148px;
+    height: 3px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/rule.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.rv-bar__inner-rule {
+    position: absolute;
+    left: 160px;
+    right: 160px;
+    bottom: 140px;
+    height: 2px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/rule.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.45);
+}
+
+.rv-spin-socket {
+    display: none;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/socket.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* Emerald deck: its bottom edge 540 below the middle, and a fill below it for screens taller than 16:9 */
+.rv-deck-fill {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 540px;
+    height: 2000px;
+    background-color: rgb(4, 16, 12);
+}
+
+.rv-deck {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 390px;
+    height: 150px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/emerald_bar.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.rv-deck__edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 148px;
+    height: 2px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/rule.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--gk-primary);
+}
+
+.rv-deck__inner-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 140px;
+    height: 1px;
+}
+
+/* Readouts: caption 15 px at y -444, value 34 px at y -482; a 380-wide box left-aligned at x */
+.rv-balance, .rv-win {
+    top: 0;
+    width: 380px;
+    height: 0;
+}
+
+.rv-hud .gk-credit-readout__caption {
+    position: absolute;
+    left: 0;
+    top: 432.75px;
+    width: 380px;
+    height: 22.5px;
+    font-size: 15px;
+    letter-spacing: 28px;
+}
+
+.rv-hud .gk-credit-readout__value {
+    position: absolute;
+    left: 0;
+    top: 456.5px;
+    width: 380px;
+    height: 51px;
+    font-size: 34px;
+}
+
+.rv-win > .gk-credit-readout__value {
+    color: var(--gk-highlight);
+}
+
+/* Bet stepper: a pill, 48 px rings, TOTAL BET 12 px and the bet 26 px */
+.rv-bet, .rv-auto {
+    -unity-slice-left: 62;
+    -unity-slice-right: 62;
+    -unity-slice-top: 62;
+    -unity-slice-bottom: 62;
+}
+
+.rv-hud .gk-bet-stepper__caption {
+    font-size: 12px;
+    letter-spacing: 26px;
+}
+
+.rv-hud .gk-bet-stepper__value {
+    font-size: 26px;
+}
+
+/* AUTO: 17 px */
+.rv-auto > .gk-pill-button__label {
+    top: 0;
+    bottom: 0;
+    font-size: 17px;
+    letter-spacing: 22px;
+}
+
+.rv-auto > .gk-pill-button__icon {
+    -unity-background-image-tint-color: var(--gk-primary);
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/icon_auto.png");
+}
+
+.rv-menu > .gk-icon-button__icon {
+    background-image: url("project://database/Assets/RoyalVault/Art/UI/Icons/icon_menu.png");
+}
+
+.rv-sound > .gk-icon-button__icon {
+    background-image: url("project://database/Assets/RoyalVault/Art/UI/Icons/icon_sound.png");
+}
+
+.rv-spin-slot, .rv-gamble-slot, .rv-seal-slot {
+    visibility: hidden;
+}
+
+/* Jackpot plaques: the look stylesheets place them, size their text and give them their art */
+.rv-jackpots .gk-credit-readout__caption {
+    letter-spacing: 30px;
+}
+
+.rv-jackpots .gk-jackpot-plaque {
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.rv-jackpot-top .gk-credit-readout__value {
+    color: var(--gk-highlight);
+}
+
+/* Message toast: a 720 x 64 pill centred 320 below the middle, its text 28 px with 20 px free at each end */
+.gk-toast {
+    left: 50%;
+    top: 50%;
+    width: 720px;
+    height: 64px;
+    margin-left: -360px;
+    margin-top: 288px;
+    -unity-slice-left: 62;
+    -unity-slice-right: 62;
+    -unity-slice-top: 62;
+    -unity-slice-bottom: 62;
+    -unity-slice-scale: 0.5px;
+}
+
+.gk-toast__label {
+    left: 20px;
+    right: 20px;
+    font-size: 28px;
+}

@@ -1,0 +1,396 @@
+/* Royal Vault pay table, shared by both looks. Positions are the old uGUI window's, measured from its top left: the
+   1440 x 900 window sits 10 above the middle of the screen, and its own middle is at 720, 450. */
+.rv-paytable {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1440px;
+    height: 900px;
+    margin-left: -720px;
+    margin-top: -460px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.rv-paytable Label {
+    padding: 0;
+    margin: 0;
+    -unity-text-align: middle-center;
+}
+
+.rv-paytable__title {
+    position: absolute;
+    left: 320px;
+    top: 172px;
+    width: 800px;
+    height: 60px;
+    font-size: 40px;
+    letter-spacing: 22px;
+    color: var(--gk-primary);
+}
+
+.rv-paytable__close {
+    position: absolute;
+    left: 1252px;
+    top: 174px;
+    width: 56px;
+    height: 56px;
+}
+
+.rv-paytable__close > .gk-icon-button__icon {
+    background-image: url("project://database/Assets/RoyalVault/Art/UI/Icons/icon_close.png");
+}
+
+.rv-paytable__tabs {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 239px;
+    height: 50px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.rv-tab {
+    width: 230px;
+    height: 50px;
+    margin: 0 7px;
+    -unity-slice-left: 62;
+    -unity-slice-right: 62;
+    -unity-slice-top: 62;
+    -unity-slice-bottom: 62;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.55);
+}
+
+.rv-tab--active {
+    -unity-background-image-tint-color: rgb(255, 219, 133);
+}
+
+.rv-tab > .gk-pill-button__label {
+    font-size: 18px;
+    letter-spacing: 16px;
+    color: var(--gk-muted-text);
+}
+
+.rv-tab--active > .gk-pill-button__label {
+    color: var(--gk-highlight);
+}
+
+.rv-paytable__page {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.rv-card {
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 24;
+    -unity-slice-bottom: 24;
+}
+
+/* The old glow added its light to the card; blended normally over a dark card it looks the same */
+.rv-glow {
+    position: absolute;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/glow.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.rv-symbol-icon {
+    position: absolute;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.rv-note {
+    height: 26px;
+    font-size: 17px;
+    color: var(--gk-muted-text);
+}
+
+.rv-note--bet, .rv-note--lines {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 699px;
+}
+
+.rv-note--lines {
+    top: 701px;
+}
+
+/* Symbols: premiums, gems and royals in three centred rows, 18 px between cards */
+.rv-pay-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.rv-pay-row--premium {
+    top: 310px;
+}
+
+.rv-pay-row--gem {
+    top: 457px;
+}
+
+.rv-pay-row--royal {
+    top: 591px;
+}
+
+.rv-pay-card {
+    margin: 0 9px;
+}
+
+.rv-pay-card--premium {
+    width: 270px;
+    height: 140px;
+}
+
+.rv-pay-card--gem {
+    width: 270px;
+    height: 118px;
+}
+
+.rv-pay-card--royal {
+    width: 214px;
+    height: 96px;
+}
+
+.rv-pay-card--wild {
+    -unity-background-image-tint-color: rgb(255, 219, 140);
+}
+
+.rv-pay-card__glow {
+    -unity-background-image-tint-color: rgba(255, 204, 115, 0.12);
+}
+
+.rv-pay-card--wild > .rv-pay-card__glow {
+    -unity-background-image-tint-color: rgba(255, 204, 115, 0.35);
+}
+
+.rv-pay-card--premium > .rv-pay-card__glow {
+    left: -3.7px;
+    top: -6.7px;
+    width: 153.4px;
+    height: 153.4px;
+}
+
+.rv-pay-card--gem > .rv-pay-card__glow {
+    left: -0.4px;
+    top: -3.4px;
+    width: 124.8px;
+    height: 124.8px;
+}
+
+.rv-pay-card--royal > .rv-pay-card__glow {
+    left: 2.9px;
+    top: -0.1px;
+    width: 96.2px;
+    height: 96.2px;
+}
+
+.rv-pay-card__icon {
+    left: 14px;
+    top: 11px;
+}
+
+.rv-pay-card--premium > .rv-pay-card__icon {
+    width: 118px;
+    height: 118px;
+}
+
+.rv-pay-card--gem > .rv-pay-card__icon {
+    width: 96px;
+    height: 96px;
+}
+
+.rv-pay-card--royal > .rv-pay-card__icon {
+    width: 74px;
+    height: 74px;
+}
+
+.rv-pay-card__name {
+    position: absolute;
+    left: 127px;
+    top: 9px;
+    width: 150px;
+    height: 22px;
+    font-size: 13px;
+    letter-spacing: 30px;
+    color: var(--gk-muted-text);
+}
+
+.rv-pay-card--gem > .rv-pay-card__name {
+    left: 105px;
+}
+
+.rv-pay-card--royal > .rv-pay-card__name {
+    display: none;
+}
+
+.rv-pay-card--wild > .rv-pay-card__name {
+    color: var(--gk-highlight);
+}
+
+/* The pays: 11 below the middle under a name, 6 below it on the royals */
+.rv-pay-card__rows {
+    position: absolute;
+    left: 140px;
+    right: 16px;
+    top: 22px;
+    bottom: 0;
+    justify-content: center;
+}
+
+.rv-pay-card--gem > .rv-pay-card__rows {
+    left: 118px;
+}
+
+.rv-pay-card--royal > .rv-pay-card__rows {
+    left: 96px;
+    top: 12px;
+}
+
+.rv-pay-card__row {
+    flex-direction: row;
+    justify-content: space-between;
+    height: 27.5px;
+    font-size: 21px;
+}
+
+.rv-pay-card--royal .rv-pay-card__row {
+    height: 23.5px;
+    font-size: 18px;
+}
+
+.rv-pay-card__count {
+    color: var(--gk-muted-text);
+}
+
+.rv-pay-card__value {
+    color: var(--gk-text);
+}
+
+/* Features: three 360 px cards, 25 px apart, and up to two notes beneath */
+.rv-features {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 318px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.rv-feature {
+    width: 360px;
+    height: 360px;
+    margin: 0 12.5px;
+}
+
+.rv-feature__glow {
+    left: 90px;
+    top: -18px;
+    width: 180px;
+    height: 180px;
+    -unity-background-image-tint-color: rgba(255, 204, 115, 0.25);
+}
+
+.rv-feature__icon {
+    left: 120px;
+    top: 12px;
+    width: 120px;
+    height: 120px;
+}
+
+.rv-feature__heading {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 135px;
+    height: 34px;
+    font-size: 24px;
+    letter-spacing: 12px;
+    color: var(--gk-primary);
+}
+
+.rv-feature__rule {
+    position: absolute;
+    left: 70px;
+    top: 170px;
+    width: 220px;
+    height: 6px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Generated/line.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgba(255, 217, 128, 0.6);
+}
+
+.rv-paytable .rv-feature__body {
+    position: absolute;
+    left: 22px;
+    top: 193px;
+    width: 316px;
+    height: 150px;
+    font-size: 19px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    color: var(--gk-text);
+}
+
+.rv-notes {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 683px;
+}
+
+/* Paylines: five to a row, the rows centred 52 below the window's middle */
+.rv-lines {
+    position: absolute;
+    left: 155px;
+    top: 102px;
+    width: 1130px;
+    height: 800px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: center;
+}
+
+.rv-line {
+    width: 206px;
+    height: 90px;
+    margin: 5px 10px;
+}
+
+.rv-line__number {
+    position: absolute;
+    left: 6px;
+    top: 30px;
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+    color: var(--gk-primary);
+}
+
+.rv-line__grid {
+    position: absolute;
+    left: 51px;
+    top: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.rv-line__cell {
+    width: 24px;
+    height: 18px;
+    margin: 2px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.rv-line__cell--lit {
+    background-color: rgb(255, 209, 107);
+}

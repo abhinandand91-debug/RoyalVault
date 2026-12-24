@@ -24,6 +24,7 @@ namespace RoyalVault.Unity
         private CoachMarkView coach;
         private Hint[] hints = new Hint[0];
         private bool muted;
+        private FirstOpeningView opening;
 
         public bool IsTelling { get; private set; }
 
@@ -35,10 +36,21 @@ namespace RoyalVault.Unity
             hints = firstVisitHints ?? new Hint[0];
         }
 
+        // Played once, before anything else on the first visit
+        public void SetOpening(FirstOpeningView firstOpening)
+        {
+            opening = firstOpening;
+        }
+
         // Turns the story off for this session and closes anything being told
         public void Mute()
         {
             muted = true;
+            if (opening != null)
+            {
+                opening.CloseNow();
+            }
+
             if (card != null)
             {
                 card.CloseNow();
@@ -53,6 +65,13 @@ namespace RoyalVault.Unity
         // The first visit: the base game's chapter, then the controls
         public IEnumerator Welcome()
         {
+            if (opening != null && !muted)
+            {
+                IsTelling = true;
+                yield return opening.Play();
+                IsTelling = false;
+            }
+
             yield return TellOnce(StoryMoment.BaseGame);
             if (Seen("hints") || muted || coach == null)
             {
