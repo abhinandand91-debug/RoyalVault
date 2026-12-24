@@ -2,6 +2,9 @@
   "dependencies": {
     "com.coffee.ui-particle": "https://github.com/mob-sakai/ParticleEffectForUGUI.git?path=Packages/src#v4.14.2",
     "com.kyrylokuzyk.primetween": "1.5.2",
+    "com.unity.ide.rider": "3.0.40",
+    "com.unity.test-framework": "1.6.0",
+    "com.unity.ugui": "2.0.0",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",
     "com.unity.modules.ai": "1.0.0",
@@ -35,11 +38,8 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0",
-    "com.unity.test-framework": "1.6.0",
-    "com.unity.ugui": "2.0.0"
+    "com.unity.modules.xr": "1.0.0"
   },
-  "testables": [],
   "scopedRegistries": [
     {
       "name": "npm",
@@ -48,5 +48,6 @@
         "com.kyrylokuzyk"
       ]
     }
-  ]
+  ],
+  "testables": []
 }
