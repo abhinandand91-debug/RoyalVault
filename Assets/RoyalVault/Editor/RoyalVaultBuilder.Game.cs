@@ -650,6 +650,7 @@ namespace RoyalVault.EditorTools
             guardian.rectTransform.pivot = new Vector2(0.5f, 0f);
             guardian.rectTransform.anchoredPosition = new Vector2(-715, -545);
             guardian.preserveAspect = true;
+            OptionalPicture.Attach(guardian);
             RectTransform words = UiFactory.Rect("Guardian Reaction", overlay, new Vector2(0, -225), new Vector2(900, 80));
             var group = words.gameObject.AddComponent<CanvasGroup>();
             UiFactory.Text("Approves", words, theme.headingFont, "THE GUARDIAN APPROVES", 30, theme.paleGold, new Vector2(0, 18), new Vector2(900, 40),
@@ -799,6 +800,7 @@ namespace RoyalVault.EditorTools
             {
                 Image portrait = UiFactory.Image("Guide", bubble.transform, theme.guidePortrait, new Vector2(-330, 8), new Vector2(230, 230));
                 portrait.preserveAspect = true;
+                OptionalPicture.Attach(portrait);
                 textX = 95f;
             }
 

@@ -70,6 +70,7 @@ namespace RoyalVault.EditorTools
             guardian.rectTransform.pivot = new Vector2(0.5f, 0f);
             guardian.rectTransform.anchoredPosition = new Vector2(-835, -540);
             guardian.preserveAspect = true;
+            OptionalPicture.Attach(guardian);
         }
 
         // The vault door over the board, cut down the middle, with two rings over it and light behind its seam
