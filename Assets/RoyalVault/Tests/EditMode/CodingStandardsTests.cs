@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace RoyalVault.Tests
 {
-    // The C# rules in CLAUDE.md, checked on every source file we own
+    // The C# rules in docs/CodingStandards.md, checked on every source file we own
     public sealed class CodingStandardsTests
     {
         private static readonly string[] Roots = { "GameKit", "SlotKit", "RoyalVault" };
@@ -305,7 +305,7 @@ namespace RoyalVault.Tests
         private static void AssertNone(List<string> violations, string what)
         {
             string list = string.Join("\n", violations.Take(30));
-            Assert.IsEmpty(violations, violations.Count + " " + what + " (see CLAUDE.md):\n" + list);
+            Assert.IsEmpty(violations, violations.Count + " " + what + " (see docs/CodingStandards.md):\n" + list);
         }
 
         // Blanks out strings, chars and comments, keeping line breaks so line numbers stay right

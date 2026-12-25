@@ -45,5 +45,6 @@ sysinfo.txt
 *.aab
 *.app
 
-# Claude Code personal settings
-.claude/settings.local.json
+# Local assistant settings and notes
+/.claude/
+/CLAUDE.md
