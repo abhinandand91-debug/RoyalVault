@@ -4,6 +4,8 @@ A 5-reel, 20-payline slot game for Unity 6, with free spins, a pick bonus, a gam
 The rules are plain C#, separate from the presentation, so you can reskin it or change the maths without touching the
 game flow.
 
+**[Play it in the browser](https://xstonecold.itch.io/royal-vault)**
+
 ![Royal Vault, Emerald look](docs/screenshots/emerald_idle.jpg)
 
 | Big win | Treasury bonus | Pay table |
