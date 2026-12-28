@@ -1,0 +1,223 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a549340f95cc54ce9836eac52bf2a03c, type: 3}
+  m_Name: RoyalVault_Noir_Theme
+  m_EditorClassIdentifier: RoyalVault.Unity::RoyalVault.Unity.ThemeDefinition
+  look: 2
+  words:
+    treasuryTitle: THE SAFE ROOM
+    treasuryEntry: THREE KEYS OPEN THE DOOR
+    treasuryPick: PICK A SAFE
+    treasuryEnd: THE HOUSE DETECTIVE
+    treasuryShielded: THE HORSESHOE SAVES YOU
+    treasuryShieldFound: A HORSESHOE WILL SAVE YOU FROM ONE DETECTIVE
+    treasuryGrows: THE HAUL GROWS
+    treasuryMultiplied: HAUL
+    treasuryTotal: SAFE ROOM WIN
+    relicAwaits: A LUCKY<space=0.4em>SYMBOL AWAITS
+    relicTitle: LUCKY<space=0.4em>SYMBOL
+    gambleTitle: THE LAST HAND
+    wildRule: Stands in for every symbol except the Roulette Wheel and the Tiara,
+      completing the best win on each line.
+    scatterHeading: ROULETTE WHEEL
+    scatterPlural: wheels
+    scatterRule: Wheels pay anywhere.
+    relicName: Lucky Symbol
+    jackpotHeading: TIARA JACKPOTS
+    jackpotPlural: tiaras
+    jackpotRule: Tiaras count anywhere on the reels.
+    treasuryRule: 'A Suite Key on reels 1, 3 and 5 opens the Safe Room: pick safes
+      for credits, a multiplier or a horseshoe''s luck, until the house detective
+      is found.'
+    gambleName: the Last Hand
+  symbols:
+  - id: card_10
+    displayName: CLUB
+    sprite: {fileID: 21300000, guid: da9dca5f228aa4d6d8e97400cb2355d1, type: 3}
+    blur: {fileID: 21300000, guid: 0f6a548017eb449edb1addbcf998de50, type: 3}
+    style: 0
+    tint: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+    winAnimation: {fileID: 0}
+  - id: card_J
+    displayName: DIAMOND
+    sprite: {fileID: 21300000, guid: 398bda962828f450c8a81a6a73dfca77, type: 3}
+    blur: {fileID: 21300000, guid: 56cfaef461fa341859f32fcc4af6dfdf, type: 3}
+    style: 0
+    tint: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+    winAnimation: {fileID: 0}
+  - id: card_Q
+    displayName: HEART
+    sprite: {fileID: 21300000, guid: 991fe9cb96f2a406c8f10ff0e8b40c88, type: 3}
+    blur: {fileID: 21300000, guid: fdb3d350f28ab4e3bba2ab69c16ea374, type: 3}
+    style: 0
+    tint: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+    winAnimation: {fileID: 0}
+  - id: card_K
+    displayName: SPADE
+    sprite: {fileID: 21300000, guid: 80c572cbb67874a1c9b43900308b173a, type: 3}
+    blur: {fileID: 21300000, guid: 648809a41344c4bd18f5b28c0621e316, type: 3}
+    style: 0
+    tint: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+    winAnimation: {fileID: 0}
+  - id: card_A
+    displayName: PAIR OF ACES
+    sprite: {fileID: 21300000, guid: fd0b95db278bd4fec890e21e9fb09133, type: 3}
+    blur: {fileID: 21300000, guid: b79b3a63018c64157800963d01ad7aa5, type: 3}
+    style: 0
+    tint: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+    winAnimation: {fileID: 0}
+  - id: emerald
+    displayName: CASINO CHIP
+    sprite: {fileID: 21300000, guid: 008c46de99295405cb1131717bee7bea, type: 3}
+    blur: {fileID: 21300000, guid: 17c88d671dfac430382339cf308971d5, type: 3}
+    style: 1
+    tint: {r: 1, g: 0.42, b: 0.45, a: 1}
+    winAnimation: {fileID: 0}
+  - id: sapphire
+    displayName: CHAMPAGNE
+    sprite: {fileID: 21300000, guid: c24d96633041c4ff2b0d25d45979cd15, type: 3}
+    blur: {fileID: 21300000, guid: efdd1ad4a80ee4b279cc63a88ef31a71, type: 3}
+    style: 1
+    tint: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+    winAnimation: {fileID: 0}
+  - id: ruby
+    displayName: DIAMOND RING
+    sprite: {fileID: 21300000, guid: a12b20d22498b4c9b91444201d766ce9, type: 3}
+    blur: {fileID: 21300000, guid: 658af7a8b25814a8a966e5e22cd12b26, type: 3}
+    style: 1
+    tint: {r: 0.78, g: 0.88, b: 1, a: 1}
+    winAnimation: {fileID: 0}
+  - id: ankh
+    displayName: HORSESHOE
+    sprite: {fileID: 21300000, guid: f875bc890b9cc4b99ba70776222b71bf, type: 3}
+    blur: {fileID: 21300000, guid: b69d0be8cf23946cbad95e61eef434ee, type: 3}
+    style: 2
+    tint: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+    winAnimation: {fileID: 0}
+  - id: gold_bars
+    displayName: LUCKY 7
+    sprite: {fileID: 21300000, guid: f584601bdb8bd4d68bc0c1d6e7408c09, type: 3}
+    blur: {fileID: 21300000, guid: dba969ca5e74044b49543776e360698c, type: 3}
+    style: 2
+    tint: {r: 1, g: 0.42, b: 0.45, a: 1}
+    winAnimation: {fileID: 0}
+  - id: vault_key
+    displayName: SUITE KEY
+    sprite: {fileID: 21300000, guid: 60d20981e312a419988af3d006b1f2bd, type: 3}
+    blur: {fileID: 21300000, guid: fa9e1d3c2cdb24bb5a784ad2a43d454e, type: 3}
+    style: 2
+    tint: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+    winAnimation: {fileID: 0}
+  - id: wild
+    displayName: 
+    sprite: {fileID: 21300000, guid: 3b5402c7eb6dc4e7fb69b3cb14e094b3, type: 3}
+    blur: {fileID: 21300000, guid: 395edf5c7170445799a99947e4745ec2, type: 3}
+    style: 3
+    tint: {r: 0.78, g: 0.88, b: 1, a: 1}
+    winAnimation: {fileID: 0}
+  - id: vault_seal
+    displayName: ROULETTE WHEEL
+    sprite: {fileID: 21300000, guid: e962910226a68470b92f81dc099183fa, type: 3}
+    blur: {fileID: 21300000, guid: 4b090e978e8e442ce9b02fdc110aaaef, type: 3}
+    style: 4
+    tint: {r: 1, g: 0.42, b: 0.45, a: 1}
+    winAnimation: {fileID: 0}
+  - id: crown
+    displayName: TIARA
+    sprite: {fileID: 21300000, guid: c37a78125b3414556920a1263c25225f, type: 3}
+    blur: {fileID: 21300000, guid: ca106782e950f40a5a19de85d0a17921, type: 3}
+    style: 5
+    tint: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+    winAnimation: {fileID: 0}
+  background: {fileID: 21300000, guid: 5cd6cc807788a4e799ccaab4ec8f5609, type: 3}
+  vignette: {fileID: 21300000, guid: f872f30ee3e2d46e38ee50f334d8bed5, type: 3}
+  reelFrame: {fileID: 0}
+  reelCell: {fileID: 21300000, guid: e73a6db18f7ce4dd89e4732f726e72d5, type: 3}
+  logo: {fileID: 21300000, guid: 9de18b45ca1e040d3b46bec1466b6298, type: 3}
+  niche: {fileID: 0}
+  reelHousing: {fileID: 21300000, guid: 652d69b9ac82f43ff9efa8633b23e8e4, type: 3}
+  housingBorderScale: 0.62
+  housingOverlap: 5
+  windowShadow: {fileID: 21300000, guid: c807d9821452349e39bb829f64c66166, type: 3}
+  character: {fileID: 0}
+  characterEffectAnchor: {x: 0.89, y: 0.837}
+  characterAnimation: {fileID: 0}
+  characterMagic: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+  additive: {fileID: 2100000, guid: 87cfb5d4bd56c432b83a1803eae1b483, type: 2}
+  symbolMaterial: {fileID: 2100000, guid: 7284114aa04e14d309421c3aa0c1a3d5, type: 2}
+  rays: {fileID: 21300000, guid: 5d0cc192600e942708d3d6aabaf48c8b, type: 3}
+  clashImpactVfx: {fileID: 2965222256817593503, guid: a164e676dbbd6e54587237e619372c98, type: 3}
+  clashSparksVfx: {fileID: 952961124639765284, guid: 1095a5c9f65bfbe4383f63d5d1886c65, type: 3}
+  sealBreakVfx: {fileID: 2944396702758532163, guid: e190bf97c041e58448af6b043116cba0, type: 3}
+  vfxScale: 170
+  story: {fileID: 11400000, guid: f29dc24936e0b4e75ad68d227aafd2cc, type: 2}
+  sounds: {fileID: 11400000, guid: 89b77e2e548124804a9d37d2e28379ea, type: 2}
+  heroLeft: {fileID: 0}
+  heroRight: {fileID: 0}
+  consoleBar: {fileID: 21300000, guid: 51ab14f97dd0441a9b3cc870d497b294, type: 3}
+  spinButton: {fileID: 21300000, guid: b0ace91bc811044a18c8ea09d4216a38, type: 3}
+  spinRotor: {fileID: 21300000, guid: 5ba9fba669d394af1a6c29bbc23e4ec2, type: 3}
+  spinWings: {fileID: 0}
+  vaultDoor: {fileID: 21300000, guid: 946d64520d8df4ff8bf4fcf5cac26fdc, type: 3}
+  guidePortrait: {fileID: 0}
+  guardianPose: {fileID: 0}
+  guardianPoses: []
+  guardianBust: {fileID: 0}
+  jackpotPlaque: {fileID: 21300000, guid: a3dc50d0b9b464707b0497ad61b443d4, type: 3}
+  jackpotIcons:
+  - {fileID: 21300000, guid: c37a78125b3414556920a1263c25225f, type: 3}
+  - {fileID: 21300000, guid: f73a8504c4e0f40d6828fb840c6a571b, type: 3}
+  - {fileID: 21300000, guid: f73a8504c4e0f40d6828fb840c6a571b, type: 3}
+  jackpotTints: []
+  pillButton: {fileID: 21300000, guid: b5127ad46e68440448edcd64029e285f, type: 3}
+  roundButton: {fileID: 21300000, guid: 6d3061d80574248e886f3b46a5212d04, type: 3}
+  jackpotGrand: {fileID: 21300000, guid: eba32eec514c043d38001b20e3be44d6, type: 3}
+  jackpotMinor: {fileID: 21300000, guid: c9eb84cfa1cc54294b039356d90e4814, type: 3}
+  popupPanel: {fileID: 21300000, guid: f8c353fa3e70b4113a93f28aafe07904, type: 3}
+  card: {fileID: 21300000, guid: 711c5a79483624ea19096721baaa90ae, type: 3}
+  cardFace: {fileID: 21300000, guid: e2f818a7f67864475b4d21ca01e7bc1e, type: 3}
+  cardBack: {fileID: 21300000, guid: bcdb4c94e58c540b284f409bab7c1309, type: 3}
+  suits:
+  - {fileID: 21300000, guid: a82c0eb8845dc43e3a5f55c8ddde0026, type: 3}
+  - {fileID: 21300000, guid: e6134dafb93854fa196645527c3a3013, type: 3}
+  - {fileID: 21300000, guid: 6c3da6ccd110e49d8b746f29bba813e0, type: 3}
+  - {fileID: 21300000, guid: e52b4e3c1482045a88d1bcd4737f88c5, type: 3}
+  urn: {fileID: 21300000, guid: f5d33b2435d6644cb9e391609fcf1b94, type: 3}
+  eye: {fileID: 21300000, guid: e867ae05fd0c54e92a36c77e5557d0f1, type: 3}
+  bigWinBanner: {fileID: 0}
+  coin: {fileID: 21300000, guid: f73a8504c4e0f40d6828fb840c6a571b, type: 3}
+  sparkle: {fileID: 21300000, guid: dd2dc367e58834f309ccd2443873b815, type: 3}
+  glow: {fileID: 21300000, guid: fcc645abd5840410ab3a2ed0dfd1f715, type: 3}
+  line: {fileID: 21300000, guid: a2e41093d405d48ed98115c33ffabaeb, type: 3}
+  white: {fileID: 21300000, guid: 854f3f6636bd1406faab9a112006d240, type: 3}
+  levelBar: {fileID: 21300000, guid: b5127ad46e68440448edcd64029e285f, type: 3}
+  levelFill: {fileID: 21300000, guid: 49846212f6c3d42b2ac5e38e07413ab6, type: 3}
+  iconMenu: {fileID: 21300000, guid: b4af16eda8ac54857adb022f66f1a552, type: 3}
+  iconInfo: {fileID: 21300000, guid: 3533302d69ede4794a85e42dbf640b95, type: 3}
+  iconSound: {fileID: 21300000, guid: a0d09a31bd8134e62a767a6d6ebf1321, type: 3}
+  iconClose: {fileID: 21300000, guid: bf218b786eb8b45acabc3ea4030880cd, type: 3}
+  skin: {fileID: 11400000, guid: 97e12e3a02a7f4da28ef066dfcf47b90, type: 2}
+  reelArea:
+    serializedVersion: 2
+    x: -509
+    y: -302
+    width: 1018
+    height: 562
+  cellAspect: 1.087
+  cellGap: 0
+  symbolScale: 0.88
+  frameBorderScale: 0.937
+  loadingTips:
+  - Chilling the champagne
+  - Shuffling the cards
+  - Polishing the chips
+  - Opening the safe room

@@ -21,7 +21,7 @@ namespace RoyalVault.EditorTools
             dim.raycastTarget = true;
 
             Image ruby = GambleRuby(overlay, theme);
-            string gambleTitle = theme.guardianBust != null ? "THE GUARDIAN'S WAGER" : "RUBY'S LAST HAND";
+            string gambleTitle = theme.guardianBust != null ? "THE GUARDIAN'S WAGER" : theme.words.gambleTitle;
             UiFactory.Text("Title", overlay, theme.headingFont, gambleTitle, 52, theme.gold, new Vector2(0, 400), new Vector2(1100, 70),
                            TextAlignmentOptions.Center, 18);
             TextMeshProUGUI result = UiFactory.Text("Result", overlay, theme.headingFont, "", 30, theme.paleGold, new Vector2(0, 330), new Vector2(900, 44),

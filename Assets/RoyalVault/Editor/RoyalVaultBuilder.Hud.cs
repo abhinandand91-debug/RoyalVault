@@ -62,7 +62,7 @@ namespace RoyalVault.EditorTools
         // One look's panel asset (Data/RoyalVault_HudPanel and so on), drawn at the given sort order
         private static PanelSettings LookPanelSettings(ThemeLook themeLook, string panelName, int order)
         {
-            string path = DataPath + (themeLook == ThemeLook.Emerald ? "RoyalVault_Emerald_" : "RoyalVault_") + panelName + ".asset";
+            string path = LookAsset(themeLook, panelName);
             var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
             if (settings == null)
             {

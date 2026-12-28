@@ -1,0 +1,269 @@
+/* Royal Vault HUD, Noir Riviera look: where each console control sits. The spin, gamble and seal slots match LayoutFor in the builder. */
+
+.rv-balance {
+    left: -810px;
+}
+
+/* The last win has its own panel to the right of the booth, across from the jackpots */
+.rv-win {
+    left: 664px;
+    top: -218px;
+    width: 272px;
+    height: 124px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/card.png");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 24;
+    -unity-slice-bottom: 24;
+}
+
+.rv-hud .rv-win > .gk-credit-readout__caption {
+    left: 0px;
+    top: 22px;
+    width: 272px;
+    height: 22px;
+    -unity-text-align: middle-center;
+    color: var(--gk-muted-text);
+}
+
+.rv-hud .rv-win > .gk-credit-readout__value {
+    left: 0px;
+    top: 48px;
+    width: 272px;
+    height: 52px;
+    font-size: 38px;
+    -unity-text-align: middle-center;
+}
+
+.rv-divider {
+    display: none;
+}
+
+.rv-bet {
+    left: 470px;
+    top: 439px;
+    width: 340px;
+    height: 64px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/pill.png");
+    -unity-slice-scale: 0.5px;
+}
+
+.rv-bet .gk-bet-stepper__minus {
+    left: 8px;
+    top: 8px;
+    width: 48px;
+    height: 48px;
+}
+
+.rv-bet .gk-bet-stepper__plus {
+    left: 284px;
+    top: 8px;
+    width: 48px;
+    height: 48px;
+}
+
+.rv-bet .gk-bet-stepper__caption {
+    left: 70px;
+    top: 8px;
+    width: 200px;
+    height: 20px;
+}
+
+.rv-bet .gk-bet-stepper__value {
+    left: 70px;
+    top: 23px;
+    width: 200px;
+    height: 36px;
+}
+
+.rv-bet .gk-bet-stepper__button, .rv-menu, .rv-sound {
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/ring.png");
+}
+
+.rv-auto {
+    left: 278px;
+    top: 439px;
+    width: 168px;
+    height: 64px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/pill_wine.png");
+    -unity-slice-scale: 0.5px;
+}
+
+.rv-auto > .gk-pill-button__label {
+    left: 0px;
+    right: 0px;
+}
+
+.rv-menu {
+    left: -912px;
+    top: 443px;
+    width: 56px;
+    height: 56px;
+}
+
+.rv-sound {
+    left: 856px;
+    top: 443px;
+    width: 56px;
+    height: 56px;
+}
+
+.rv-spin-slot {
+    left: -84px;
+    top: 371px;
+    width: 168px;
+    height: 168px;
+}
+
+.rv-gamble-slot {
+    left: -408px;
+    top: 437px;
+    width: 136px;
+    height: 50px;
+}
+
+.rv-seal-slot {
+    left: -250px;
+    top: 392px;
+    width: 120px;
+    height: 120px;
+}
+
+/* The deck keeps its place under the controls on tall screens, with a fill below it */
+.rv-deck, .rv-deck-fill {
+    display: flex;
+    background-image: none;
+    background-color: rgb(4, 6, 15);
+}
+
+.rv-deck__inner-line {
+    background-color: rgba(233, 201, 166, 0.2);
+}
+
+/* Jackpots: stacked to the left of the booth, the grand on top */
+.rv-jackpots .gk-jackpot-plaque {
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/card.png");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 24;
+    -unity-slice-bottom: 24;
+}
+
+.rv-jackpot-top {
+    left: -936px;
+    top: -218px;
+    width: 272px;
+    height: 124px;
+}
+
+.rv-jackpots .rv-jackpot-top {
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/panel.png");
+    -unity-slice-left: 48;
+    -unity-slice-right: 48;
+    -unity-slice-top: 48;
+    -unity-slice-bottom: 48;
+    -unity-slice-scale: 0.6px;
+}
+
+.rv-jackpot-top .gk-credit-readout__caption {
+    left: 0px;
+    top: 22px;
+    width: 272px;
+    height: 22px;
+    font-size: 15px;
+}
+
+.rv-jackpot-top .gk-credit-readout__value {
+    left: 0px;
+    top: 48px;
+    width: 272px;
+    height: 52px;
+    font-size: 38px;
+}
+
+.rv-jackpot-second {
+    left: -936px;
+    top: -80px;
+    width: 272px;
+    height: 102px;
+}
+
+.rv-jackpot-second .gk-credit-readout__caption {
+    left: 0px;
+    top: 16px;
+    width: 272px;
+    height: 20px;
+    font-size: 13px;
+}
+
+.rv-jackpot-second .gk-credit-readout__value {
+    left: 0px;
+    top: 40px;
+    width: 272px;
+    height: 44px;
+    font-size: 30px;
+    color: var(--gk-primary);
+}
+
+.rv-jackpot-third {
+    left: -936px;
+    top: 36px;
+    width: 272px;
+    height: 102px;
+}
+
+.rv-jackpot-third .gk-credit-readout__caption {
+    left: 0px;
+    top: 16px;
+    width: 272px;
+    height: 20px;
+    font-size: 13px;
+}
+
+.rv-jackpot-third .gk-credit-readout__value {
+    left: 0px;
+    top: 40px;
+    width: 272px;
+    height: 44px;
+    font-size: 30px;
+    color: var(--gk-primary);
+}
+
+/* clear of the win strip */
+.gk-toast {
+    margin-top: 258px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/pill.png");
+}
+
+/* Pay table: the plain panel needs no room for a frame's ornaments, so it is cut to the content and the content moves up */
+.rv-paytable {
+    height: 700px;
+    margin-top: -350px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/panel.png");
+    -unity-slice-left: 48;
+    -unity-slice-right: 48;
+    -unity-slice-top: 48;
+    -unity-slice-bottom: 48;
+}
+
+.rv-paytable__title, .rv-paytable__close, .rv-paytable__tabs, .rv-paytable__page {
+    translate: 0 -112px;
+}
+
+.rv-card {
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/card.png");
+}
+
+.rv-tab {
+    -unity-slice-scale: 0.4px;
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/pill.png");
+}
+
+.rv-tab--active {
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/pill_wine.png");
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.rv-paytable__close {
+    background-image: url("project://database/Assets/RoyalVault/Art/Noir/UI/ring.png");
+}

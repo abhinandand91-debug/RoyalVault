@@ -13,11 +13,11 @@ namespace RoyalVault.Tests
     public sealed class BatchingTests
     {
         [UnityTest]
-        public IEnumerator NeighboursInTheEmeraldLookShareATexture()
+        public IEnumerator NeighboursInTheRotorLooksShareATexture()
         {
             yield return SceneManager.LoadSceneAsync("Game");
             yield return null;
-            Assume.That(Object.FindFirstObjectByType<WinStripView>(FindObjectsInactive.Include), Is.Not.Null, "only the Emerald look has these parts");
+            Assume.That(Object.FindFirstObjectByType<WinStripView>(FindObjectsInactive.Include), Is.Not.Null, "only the Emerald and Noir looks have these parts");
 
             AssertShared("Machine", "Window Shadow", "Housing");
             AssertShared("Spin Holder", "Spin Shadow", "Spin Rotor", "Spin Light");

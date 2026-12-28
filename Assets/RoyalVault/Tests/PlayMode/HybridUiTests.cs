@@ -126,11 +126,11 @@ namespace RoyalVault.Tests
         }
 
 #if UNITY_EDITOR
-        // The baked win frames are drawn in the Art Deco style; in the Emerald look they would swap the symbol's art
+        // The baked win frames are drawn in the Art Deco style; in the other looks they would swap the symbol's art
         [Test]
-        public void EmeraldSymbolsWinWithTheirOwnArt()
+        public void EachNewerLooksSymbolsWinWithTheirOwnArt([Values("Emerald", "Noir")] string look)
         {
-            var theme = UnityEditor.AssetDatabase.LoadAssetAtPath<ThemeDefinition>("Assets/RoyalVault/Data/RoyalVault_Emerald_Theme.asset");
+            var theme = UnityEditor.AssetDatabase.LoadAssetAtPath<ThemeDefinition>("Assets/RoyalVault/Data/RoyalVault_" + look + "_Theme.asset");
             Assert.That(theme, Is.Not.Null, "made by Build Everything");
             foreach (ThemeDefinition.SymbolArt art in theme.symbols)
             {
@@ -138,8 +138,26 @@ namespace RoyalVault.Tests
             }
         }
 
+        // The Noir look renames every symbol but the wild; the other looks keep the names their ids give
+        [Test]
+        public void NoirNamesItsSymbolsAndTheOtherLooksKeepTheirs()
+        {
+            var noir = UnityEditor.AssetDatabase.LoadAssetAtPath<ThemeDefinition>("Assets/RoyalVault/Data/RoyalVault_Noir_Theme.asset");
+            Assert.That(noir, Is.Not.Null, "made by Build Everything");
+            foreach (ThemeDefinition.SymbolArt art in noir.symbols)
+            {
+                Assert.That(art.sprite, Is.Not.Null, art.id + " has art");
+                Assert.That(art.blur, Is.Not.Null, art.id + " has a blurred copy");
+                Assert.That(noir.SymbolName(art.id, "ID"), art.id == "wild" ? Is.EqualTo("ID") : Is.Not.EqualTo("ID"), art.id);
+            }
+
+            var emerald = UnityEditor.AssetDatabase.LoadAssetAtPath<ThemeDefinition>("Assets/RoyalVault/Data/RoyalVault_Emerald_Theme.asset");
+            Assert.That(emerald.SymbolName("ankh", "ANKH"), Is.EqualTo("ANKH"));
+            Assert.That(emerald.words.treasuryTitle, Is.EqualTo("THE TREASURY"));
+        }
+
         [UnityTest]
-        public IEnumerator EachLookStylesheetMatchesItsSkin([Values("RoyalVault_Skin", "RoyalVault_Emerald_Skin")] string skinName)
+        public IEnumerator EachLookStylesheetMatchesItsSkin([Values("RoyalVault_Skin", "RoyalVault_Emerald_Skin", "RoyalVault_Noir_Skin")] string skinName)
         {
             var skin = UnityEditor.AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/RoyalVault/Data/" + skinName + ".asset");
             if (skin == null)

@@ -12,11 +12,13 @@ namespace RoyalVault.Unity
         private readonly RelicRevealView relicReveal;
         private readonly FreeSpinTally tally;
         private readonly BonusActivationView activation;
+        private readonly ThemeWords words;
 
         public FreeSpinsAwardedStep(GameSession gameSession, StoryDirector storyDirector, BigWinView titleView, RelicRevealView relicView,
-                                    FreeSpinTally roundTally, BonusActivationView bonusActivation = null)
+                                    FreeSpinTally roundTally, ThemeWords themeWords, BonusActivationView bonusActivation = null)
         {
             activation = bonusActivation;
+            words = themeWords;
             session = gameSession;
             story = storyDirector;
             titles = titleView;
@@ -57,8 +59,7 @@ namespace RoyalVault.Unity
                 return "EVERY WIN x" + session.Machine.FreeSpinMultiplier;
             }
 
-            // a fixed gap: the heading font's kerning swallows a space after the D
-            return session.FreeSpins.Relic >= 0 ? "A SEALED<space=0.4em>RELIC AWAITS" : null;
+            return session.FreeSpins.Relic >= 0 ? words.relicAwaits : null;
         }
     }
 }

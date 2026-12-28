@@ -6,15 +6,18 @@ How to turn Royal Vault into a different slot game. Each step leaves you with a 
 
 Keep the file names, then run **Royal Vault > Build Everything**.
 
-| What | Emerald look | Art Deco look |
-|---|---|---|
-| Symbols | `Art/Emerald/Symbols` | `Art/Symbols` |
-| Motion-blurred symbols | `Art/Emerald/Symbols/Blur` | `Art/Symbols/Blur` |
-| Background and frame | `Art/Emerald/Environment` | `Art/Machine` |
-| Coins, gems and panels | `Art/Emerald/UI` | `Art/UI` |
+| What | Noir Riviera look | Emerald look | Art Deco look |
+|---|---|---|---|
+| Symbols | `Art/Noir/Symbols` | `Art/Emerald/Symbols` | `Art/Symbols` |
+| Motion-blurred symbols | `Art/Noir/Symbols/Blur` | `Art/Emerald/Symbols/Blur` | `Art/Symbols/Blur` |
+| Background and frame | `Art/Noir/Environment` | `Art/Emerald/Environment` | `Art/Machine` |
+| Coins, gems and panels | `Art/Noir/UI` | `Art/Emerald/UI` | `Art/UI` |
 
 All folders are under `Assets/RoyalVault`. The builder draws the files in `Art/Generated`, so change its code rather than
 those pictures. Texture sizes must be multiples of 4 to compress.
+
+The Noir Riviera pictures are drawn by code: change `Tools/NoirArt/*.mjs`, then run `node Tools/NoirArt/build.mjs`. It
+needs Google Chrome.
 
 ## 2. Change the colours and fonts
 

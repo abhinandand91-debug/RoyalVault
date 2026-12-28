@@ -1,0 +1,32 @@
+/* Royal Vault, Noir Riviera look: the GameKit palette and typefaces for UI Toolkit. Must match RoyalVault_Noir_Skin.asset (PlayMode HybridUiTests). */
+.gk-skin {
+    --gk-primary: rgb(233, 201, 166);
+    --gk-highlight: rgb(246, 224, 198);
+    --gk-text: rgb(242, 230, 216);
+    --gk-muted-text: rgb(201, 163, 131);
+    --gk-background: rgb(4, 6, 15);
+    --gk-surface: rgb(12, 16, 36);
+    --gk-accent: rgb(255, 200, 136);
+}
+
+.gk-font-display {
+    -unity-font-definition: url("project://database/Assets/RoyalVault/Fonts/RivieraDisplay-ExtraBoldItalic.ttf");
+}
+
+.gk-font-heading,
+.gk-credit-readout__value,
+.gk-bet-stepper__value,
+.gk-pill-button__label {
+    -unity-font-definition: url("project://database/Assets/RoyalVault/Fonts/RivieraDisplay-Bold.ttf");
+}
+
+.gk-font-label,
+.gk-credit-readout__caption,
+.gk-bet-stepper__caption {
+    -unity-font-definition: url("project://database/Assets/RoyalVault/Fonts/Cinzel-Regular.ttf");
+}
+
+.gk-font-body,
+.gk-toast__label {
+    -unity-font-definition: url("project://database/Assets/RoyalVault/Fonts/CormorantGaramond-SemiBold.ttf");
+}

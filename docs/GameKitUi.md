@@ -28,7 +28,7 @@ GameKit knows nothing about slots or Royal Vault. Sections marked "(Royal Vault)
 | `ToolkitPanel` | `GameKit/Runtime/Toolkit` | `Attach(document, element)` adds a view's element to a `UIDocument`. Call it from `OnEnable` and `Start`: the document may have no root at the first call. |
 | `ToolkitPress` | `GameKit/Runtime/Toolkit` | Makes an element clickable and gives it the `gk-pressable` class: pressed scale 0.93 and darker tint, dimmed when disabled, as `UiFactory.PressButton`. |
 | `GameKitTheme.tss` | `GameKit/UI` | The theme for GameKit panel settings: Unity's default theme plus `GameKit.uss`. |
-| `ArtDeco.uss`, `Emerald.uss` | `RoyalVault/UI` | Each look's `--gk-*` colours (on `.gk-skin`) and its typefaces (`.gk-font-display`, `-heading`, `-label`, `-body`). |
+| `ArtDeco.uss`, `Emerald.uss`, `Noir.uss` | `RoyalVault/UI` | Each look's `--gk-*` colours (on `.gk-skin`) and its typefaces (`.gk-font-display`, `-heading`, `-label`, `-body`). |
 
 ### `PanelSlotAnchor` usage
 
@@ -61,6 +61,7 @@ The palette uses role names, so another game can use them.
 - **Build Everything** makes one skin per look and points the theme at it:
   - `Data/RoyalVault_Skin.asset` for Art Deco
   - `Data/RoyalVault_Emerald_Skin.asset` for Emerald
+  - `Data/RoyalVault_Noir_Skin.asset` for Noir Riviera
 - The skin owns the colours and fonts. `ThemeDefinition`'s old names (`gold`, `paleGold`, `ivory`, `dimGold`, `ink`, `surface`, `accent`, `displayFont`, `headingFont`, `labelFont`, `bodyFont`) still exist, but only forward to `theme.skin`, so existing code is unchanged. New code reads `theme.skin`.
 - A theme without a skin throws an error that says to run Build Everything for that look.
 - `HybridUiTests.EachLookStylesheetMatchesItsSkin` (PlayMode) checks that each look's stylesheet resolves to the skin's colours, and to the same TTF as each TextMeshPro font. When you change a colour in the builder, change the look's `.uss` too.
@@ -92,9 +93,9 @@ The palette uses role names, so another game can use them.
 |---|---|---|
 | `RoyalVaultHud` | `RoyalVault/Unity/Views` | The HUD element: Art Deco bar and spin socket, Emerald deck, balance and win readouts, divider, bet stepper, auto, menu, sound, and three empty slots (`spin-slot`, `gamble-slot`, `seal-slot`). |
 | `RoyalVaultHud.uss` | `RoyalVault/UI` | Shared frame: a full-width band through the middle of the screen with an origin at its centre, so every control is placed by the same centre-relative numbers as the old uGUI console. |
-| `ArtDecoHud.uss`, `EmeraldHud.uss` | `RoyalVault/UI` | Each look's positions (converted 1:1 from the builder's `ConsoleLayout`) and art: pill and ring textures, 9-sliced with `-unity-slice-*`. |
-| `ArtDecoTheme.tss`, `EmeraldTheme.tss` | `RoyalVault/UI` | The HUD panel's theme: Unity's default theme, `GameKit.uss`, the look's skin stylesheet, `RoyalVaultHud.uss` and the look's HUD stylesheet. |
-| `RoyalVault_HudPanel.asset`, `RoyalVault_Emerald_HudPanel.asset` | `RoyalVault/Data` | Made by Build Everything: scale with screen size, 1920 x 1080, Expand (like the game's `CanvasScaler`), sort order `UiLayers.Hud`, the look's theme. |
+| `ArtDecoHud.uss`, `EmeraldHud.uss`, `NoirHud.uss` | `RoyalVault/UI` | Each look's positions (converted 1:1 from the builder's `ConsoleLayout`) and art: pill and ring textures, 9-sliced with `-unity-slice-*`. |
+| `ArtDecoTheme.tss`, `EmeraldTheme.tss`, `NoirTheme.tss` | `RoyalVault/UI` | The HUD panel's theme: Unity's default theme, `GameKit.uss`, the look's skin stylesheet, `RoyalVaultHud.uss` and the look's HUD stylesheet. |
+| `RoyalVault_HudPanel.asset`, `RoyalVault_Emerald_HudPanel.asset`, `RoyalVault_Noir_HudPanel.asset` | `RoyalVault/Data` | Made by Build Everything: scale with screen size, 1920 x 1080, Expand (like the game's `CanvasScaler`), sort order `UiLayers.Hud`, the look's theme. |
 
 - `ConsoleView` keeps its public API (events, `SetBalance`, `ShowWin`, `ClearWin`, `SetWin`, `OfferGamble`, `SetBet`, `SetFreeSpins`, `SetAuto`, `SetControls`, `SetSoundOn`, `SpinButtonRect`), so `RoundController`, `SoundDirector`, `WinPresenter`, `TreasuryStep` and `GameBootstrap` are unchanged. Only its builder-only `Setup*` methods changed.
 - `ConsoleView` creates the `RoyalVaultHud` and adds it to the `Hud` object's `UIDocument` once that document has a root.
@@ -142,7 +143,7 @@ The palette uses role names, so another game can use them.
 1. Derive the view from `ToolkitDialogView` and return its element from `Element`. An `OnOpening` override must call `base.OnOpening()`, which shows the element.
 2. Give the window the default picking mode, and its layout-only children `PickingMode.Ignore`. Clicks outside the window then reach the shared backdrop.
 3. In the builder, add a `UIDocument` with `LookPanelSettings(look, name, UiLayers.Modal)`, then call `SetupDocument(document, true)` and `SetupDialog(...)`. Take the view out of the `SortAboveHud` list, which is for canvases.
-4. If it has its own stylesheet, import it in both looks' `.tss` files.
+4. If it has its own stylesheet, import it in every look's `.tss` file.
 
 ## Tests
 
@@ -154,7 +155,7 @@ The palette uses role names, so another game can use them.
 | `ToolkitPaytableTests` | Pays at the current bet, tabs and close button, backdrop tap, order among dialogs |
 | `ScreenshotTests` | Opt-in: captures every screen when `ROYALVAULT_SHOTS` names a folder |
 
-`ScreenshotTests` completes only in the Emerald look. In Art Deco it stops at the free spins step, which expects the Emerald-only `BonusActivationView`; the pay table comes after that step, so it is not captured.
+`ScreenshotTests` completes in the Emerald and Noir Riviera looks. In Art Deco it stops at the free spins step, which expects the `BonusActivationView` that Art Deco does not have; the pay table comes after that step, so it is not captured.
 
 ## UI Toolkit rules
 

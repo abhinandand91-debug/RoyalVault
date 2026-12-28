@@ -8,13 +8,14 @@ using UnityEngine.U2D;
 namespace RoyalVault.EditorTools
 {
     // Packs sprites that are drawn one after another into shared atlases, so each group is one draw: the reel symbols (still
-    // and blurred), the Emerald frame, spin wheel and win strip, and the Emerald guardian's body parts
+    // and blurred), the Emerald and Noir frame, spin wheel and win strip, and the Emerald guardian's body parts
     public static class SpriteAtlases
     {
         private const string PublicAtlases = "Assets/RoyalVault/Art/Atlases";
         private const string PrivateArt = "Assets/RoyalVault/Art.Private";
         private const string SymbolArt = "Assets/RoyalVault/Art/Symbols";
         private const string EmeraldSymbolArt = "Assets/RoyalVault/Art/Emerald/Symbols";
+        private const string NoirArt = "Assets/RoyalVault/Art/Noir/";
         private const string GeneratedArt = "Assets/RoyalVault/Art/Generated/";
         private const string RigArt = PrivateArt + "/Characters/Emerald/Rig";
         private const int Padding = 8;
@@ -33,6 +34,13 @@ namespace RoyalVault.EditorTools
                 Create(PublicAtlases, "EmeraldSymbols", Sprites(EmeraldSymbolArt));
                 Create(PublicAtlases, "EmeraldSymbolsBlur", Sprites(EmeraldSymbolArt + "/Blur"));
                 Create(PublicAtlases, "EmeraldInterface", EmeraldInterface());
+            }
+
+            if (AssetDatabase.IsValidFolder(NoirArt + "Symbols"))
+            {
+                Create(PublicAtlases, "NoirSymbols", Sprites(NoirArt + "Symbols"));
+                Create(PublicAtlases, "NoirSymbolsBlur", Sprites(NoirArt + "Symbols/Blur"));
+                Create(PublicAtlases, "NoirInterface", NoirInterface());
             }
 
             // the licensed parts and their atlas both stay out of the repository
@@ -55,6 +63,13 @@ namespace RoyalVault.EditorTools
             return Textures("Assets/RoyalVault/Art/Emerald/Environment/reel_housing.png", GeneratedArt + "window_shadow.png",
                             GeneratedArt + "spin_shadow.png", GeneratedArt + "spin_rotor.png", GeneratedArt + "spin_light.png",
                             GeneratedArt + "emerald_plaque.png", GeneratedArt + "emerald_plaque_edge.png");
+        }
+
+        private static Object[] NoirInterface()
+        {
+            const string ui = NoirArt + "UI/";
+            return Textures(NoirArt + "Environment/reel_housing.png", ui + "window_shadow.png", ui + "spin_shadow.png", ui + "spin_rotor.png",
+                            ui + "spin_light.png", ui + "plaque.png", ui + "plaque_edge.png");
         }
 
         private static Object[] Textures(params string[] paths)

@@ -24,13 +24,14 @@ namespace RoyalVault.Unity
             pays = paysText;
         }
 
-        public void Bind(MachineDefinition machine)
+        public void Bind(MachineDefinition machine, ThemeDefinition theme)
         {
             lines.text = machine.Paylines.Length + " LINES";
             names = new string[machine.Symbols.Length];
             for (int nameIndex = 0; nameIndex < names.Length; nameIndex++)
             {
-                names[nameIndex] = machine.Symbols[nameIndex].Id.Replace('_', ' ').ToUpperInvariant();
+                string id = machine.Symbols[nameIndex].Id;
+                names[nameIndex] = theme.SymbolName(id, id.Replace('_', ' ').ToUpperInvariant());
             }
 
             Clear();

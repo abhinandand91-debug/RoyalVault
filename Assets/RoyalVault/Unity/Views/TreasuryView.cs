@@ -101,6 +101,7 @@ namespace RoyalVault.Unity
         public event Action DoorOpened;
 
         private TreasuryRound round;
+        private ThemeWords words = new ThemeWords();
         private bool automatic;
 
         public void Setup(RectTransform boardRect, TextMeshProUGUI promptText, CountingText collectedText, TextMeshProUGUI multiplierText,
@@ -125,6 +126,7 @@ namespace RoyalVault.Unity
 
         public void Bind(ThemeDefinition theme)
         {
+            words = theme.words;
             eye = theme.eye;
             ankh = theme.Symbol("ankh")?.sprite;
             shield.sprite = ankh;
@@ -190,7 +192,7 @@ namespace RoyalVault.Unity
         {
             totalBet = round.TotalBet;
             tapArea.gameObject.SetActive(false);
-            prompt.text = "PICK AN URN";
+            prompt.text = words.treasuryPick;
             prompt.color = Color.white;
             collected.Set(0);
             multiplier.text = "x1";
@@ -341,7 +343,7 @@ namespace RoyalVault.Unity
 
         private IEnumerator EyeFound(bool ends)
         {
-            prompt.text = ends ? "THE GUARDIAN'S EYE" : "THE ANKH SHIELDS YOU";
+            prompt.text = ends ? words.treasuryEnd : words.treasuryShielded;
             prompt.color = ends ? EyeRed : Color.white;
             if (ends)
             {
@@ -356,14 +358,14 @@ namespace RoyalVault.Unity
             }
         }
 
-        private static string Caption(Urn prize)
+        private string Caption(Urn prize)
         {
             switch (prize.Prize)
             {
                 case UrnPrize.Multiplier:
-                    return "THE TREASURE GROWS";
+                    return words.treasuryGrows;
                 case UrnPrize.Shield:
-                    return "AN ANKH WILL SHIELD YOU FROM ONE EYE";
+                    return words.treasuryShieldFound;
                 default:
                     return "PICK AGAIN";
             }
@@ -429,11 +431,11 @@ namespace RoyalVault.Unity
             int column = round.MultiplierAfter(round.Picks);
             if (column > 1)
             {
-                prompt.text = "TREASURE x" + column;
+                prompt.text = words.treasuryMultiplied + " x" + column;
                 yield return Waits.Seconds(0.6f);
             }
 
-            prompt.text = "TREASURY WIN";
+            prompt.text = words.treasuryTotal;
             collected.Set(round.Amount, 1.2f);
             Tween.Scale(collected.transform, 1f, 1.25f, 0.3f, Ease.OutCubic, cycles: 2, cycleMode: CycleMode.Yoyo);
             Totalled?.Invoke(round.Amount);
