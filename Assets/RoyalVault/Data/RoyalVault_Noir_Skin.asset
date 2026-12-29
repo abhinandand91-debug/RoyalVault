@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a08fb20cfb36c442994637b5993d0400, type: 3}
+  m_Name: RoyalVault_Noir_Skin
+  m_EditorClassIdentifier: GameKit::GameKit.UiSkin
+  primary: {r: 0.9137255, g: 0.7882353, b: 0.6509804, a: 1}
+  highlight: {r: 0.9647059, g: 0.8784314, b: 0.7764706, a: 1}
+  text: {r: 0.9490196, g: 0.9019608, b: 0.84705883, a: 1}
+  mutedText: {r: 0.7882353, g: 0.6392157, b: 0.5137255, a: 1}
+  background: {r: 0.015686275, g: 0.023529412, b: 0.05882353, a: 1}
+  surface: {r: 0.047058824, g: 0.0627451, b: 0.14117648, a: 1}
+  accent: {r: 1, g: 0.78431374, b: 0.53333336, a: 1}
+  displayFont: {fileID: 11400000, guid: a2d8540c41471443da5a94f42fd54645, type: 2}
+  headingFont: {fileID: 11400000, guid: ad47af90e9a5346fa8db511d783297bd, type: 2}
+  labelFont: {fileID: 11400000, guid: 19010ada75f2c42adba3b58784002a1b, type: 2}
+  bodyFont: {fileID: 11400000, guid: 86ab7a79ef1f14878b126aa8708d146b, type: 2}
+  styleSheet: {fileID: 7433441132597879392, guid: 0f41543a01f8a4f8fb42a120406f785f, type: 3}

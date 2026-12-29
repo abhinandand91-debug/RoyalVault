@@ -3,9 +3,12 @@
 - The Royal Vault art (symbols, frame, logo, buttons, plaques, backgrounds) was generated for this project with
   Figma AI and finished by hand; the vignette, glow, payline, light rays and console buttons are drawn in code by
   the builder.
+- The Noir Riviera art is drawn in code for this project (`Tools/NoirArt`).
 - Fonts: [Cinzel](https://fonts.google.com/specimen/Cinzel) and
   [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond), SIL Open Font License
   (`Assets/RoyalVault/Fonts/OFL-*.txt`).
+- Riviera Display is [Playfair Display](https://github.com/clauseggers/Playfair-Display) cut to two fixed weights with
+  lining digits, and renamed as its SIL Open Font License asks.
 - The Anubis guardians are licensed art (Retro Style Games, Crowns of Kemet) and are **not** in this repository
   (`Assets/RoyalVault/Art.Private` is git-ignored, including their baked animation frames). Without them the game
   runs with empty niches.

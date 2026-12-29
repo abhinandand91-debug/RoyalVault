@@ -29,6 +29,8 @@ namespace RoyalVault.Unity
         ArtDeco,
         // The Emerald Sanctum: emerald, obsidian and antique gold
         Emerald,
+        // Noir Riviera: a Monte Carlo casino at night in midnight blue, burgundy velvet and rose gold
+        Noir,
     }
 
     // Art, fonts and colours for a machine
@@ -40,6 +42,8 @@ namespace RoyalVault.Unity
         {
             [Tooltip("Matches the symbol id in the machine definition")]
             public string id;
+            [Tooltip("What the player reads; empty uses the id")]
+            public string displayName;
             public Sprite sprite;
             [Tooltip("Shown while the reel spins fast")]
             public Sprite blur;
@@ -53,6 +57,9 @@ namespace RoyalVault.Unity
 
         [Tooltip("Which layout and styling the builder uses with this theme")]
         public ThemeLook look;
+
+        [Tooltip("The setting's own words: titles, prompts and rules")]
+        public ThemeWords words = new ThemeWords();
 
         [Header("Symbols")]
         public SymbolArt[] symbols = new SymbolArt[0];
@@ -318,6 +325,13 @@ namespace RoyalVault.Unity
 
                 return skin;
             }
+        }
+
+        // The look's name for a symbol, or the given one when the look keeps it
+        public string SymbolName(string id, string fallback)
+        {
+            SymbolArt art = Symbol(id);
+            return art == null || string.IsNullOrEmpty(art.displayName) ? fallback : art.displayName;
         }
 
         public SymbolArt Symbol(string id)

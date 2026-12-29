@@ -82,7 +82,7 @@ namespace RoyalVault.Unity
             RoyalVaultPaytable.Box(card, "rv-glow", "rv-pay-card__glow");
             VisualElement icon = RoyalVaultPaytable.Box(card, "rv-symbol-icon", "rv-pay-card__icon");
             icon.style.backgroundImage = new StyleBackground(theme.Symbol(symbol.Id)?.sprite);
-            RoyalVaultPaytable.Text(card, DisplayName(symbol), "gk-font-label", "rv-pay-card__name");
+            RoyalVaultPaytable.Text(card, theme.SymbolName(symbol.Id, DisplayName(symbol)), "gk-font-label", "rv-pay-card__name");
             return new PayValues(symbol, card);
         }
 

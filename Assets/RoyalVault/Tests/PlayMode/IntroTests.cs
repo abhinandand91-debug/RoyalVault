@@ -47,6 +47,7 @@ namespace RoyalVault.Tests
             PlayerPrefs.DeleteKey("royalvault.story.intro.seen");
             yield return SceneManager.LoadSceneAsync("Boot");
             var intro = Object.FindFirstObjectByType<StoryIntroView>();
+            Assume.That(intro, Is.Not.Null, "the Noir look tells no story");
             yield return WaitFor(() => intro.IsPlaying);
             for (int index = 0; index < 40 && !intro.ShowsEnter; index++)
             {

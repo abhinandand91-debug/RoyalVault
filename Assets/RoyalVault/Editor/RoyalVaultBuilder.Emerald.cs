@@ -337,12 +337,14 @@ namespace RoyalVault.EditorTools
         private static WinStripView WinStrip(Transform parent, ThemeDefinition theme)
         {
             const float width = 1040f;
-            RectTransform strip = UiFactory.Rect("Win Strip", parent, new Vector2(ReelsX, -338), new Vector2(width, 40));
+            bool noir = theme.look == ThemeLook.Noir;
+            Vector2 position = noir ? new Vector2(0, -356) : new Vector2(ReelsX, -338);
+            RectTransform strip = UiFactory.Rect("Win Strip", parent, position, new Vector2(width, 40));
             UiFactory.NestedCanvas(strip.gameObject, false);
             Image bed = UiFactory.Image("Bed", strip, theme.jackpotPlaque, Vector2.zero, new Vector2(width, 40));
             bed.type = Image.Type.Sliced;
-            bed.color = new Color(0.02f, 0.09f, 0.07f, 0.92f);
-            Image edge = UiFactory.Image("Edge", strip, Sprite("Generated/emerald_plaque_edge"), Vector2.zero, new Vector2(width, 40));
+            bed.color = noir ? new Color(0.02f, 0.03f, 0.08f, 0.94f) : new Color(0.02f, 0.09f, 0.07f, 0.92f);
+            Image edge = UiFactory.Image("Edge", strip, Sprite(noir ? NoirUi + "plaque_edge" : "Generated/emerald_plaque_edge"), Vector2.zero, new Vector2(width, 40));
             edge.type = Image.Type.Sliced;
             edge.color = new Color(1f, 1f, 1f, 0.5f);
             TextMeshProUGUI lines = UiFactory.Text("Lines", strip, theme.labelFont, "20 LINES", 16, theme.dimGold, new Vector2(-400, 0), new Vector2(200, 30),
@@ -359,11 +361,13 @@ namespace RoyalVault.EditorTools
         // The crest, its energy links and the banner when a free spins round begins
         private static BonusActivationView BonusActivation(Transform parent, ThemeDefinition theme, DialogManager dialogs)
         {
+            bool noir = theme.look == ThemeLook.Noir;
+            Color energy = noir ? theme.accent : (Color)new Color32(70, 240, 170, 255);
             RectTransform overlay = UiFactory.Stretch("Bonus Activation", parent);
             var group = overlay.gameObject.AddComponent<CanvasGroup>();
             UiFactory.NestedCanvas(overlay.gameObject, true, group);
             Image dim = Stretch("Dim", overlay, theme.white);
-            dim.color = new Color(0.01f, 0.05f, 0.04f, 0.5f);
+            dim.color = noir ? new Color(0.01f, 0.01f, 0.04f, 0.6f) : new Color(0.01f, 0.05f, 0.04f, 0.5f);
             dim.raycastTarget = true;
             var links = new Image[15];
             for (int i = 0; i < links.Length; i++)
@@ -371,14 +375,14 @@ namespace RoyalVault.EditorTools
                 links[i] = UiFactory.Image("Link " + (i + 1), overlay, theme.glow, Vector2.zero, new Vector2(100, 26));
                 links[i].rectTransform.pivot = new Vector2(0f, 0.5f);
                 links[i].material = theme.additive;
-                links[i].color = new Color32(70, 240, 170, 255);
+                links[i].color = energy;
             }
 
             Vector2 centre = theme.reelArea.center;
             RectTransform crest = UiFactory.Rect("Crest", overlay, centre, new Vector2(300, 300));
             Image light = UiFactory.Image("Light", crest, theme.glow, Vector2.zero, new Vector2(560, 560));
             light.material = theme.additive;
-            light.color = new Color(0.27f, 0.94f, 0.67f, 0.6f);
+            light.color = new Color(energy.r, energy.g, energy.b, 0.6f);
             Image ring = UiFactory.Image("Ring", crest, theme.spinRotor, Vector2.zero, new Vector2(300, 300));
             ring.preserveAspect = true;
             Image gem = UiFactory.Image("Gem", crest, IconFor(theme, 1), Vector2.zero, new Vector2(130, 130));
@@ -387,7 +391,7 @@ namespace RoyalVault.EditorTools
             var banner = bannerRect.gameObject.AddComponent<CanvasGroup>();
             TextMeshProUGUI text = UiFactory.Text("Label", bannerRect, theme.displayFont, "BONUS ACTIVATED", 62, theme.paleGold, Vector2.zero, new Vector2(900, 90));
             text.outlineWidth = 0.12f;
-            text.outlineColor = new Color32(3, 30, 22, 255);
+            text.outlineColor = noir ? new Color32(42, 6, 17, 255) : new Color32(3, 30, 22, 255);
             var view = overlay.gameObject.AddComponent<BonusActivationView>();
             view.Setup(crest, ring.rectTransform, banner, links);
             view.SetupDialog(OverlayDialog("Bonus Activated", FadeIn("Bonus In", 0.2f), FadeOut("Bonus Out", 0.3f)), overlay, dialogs, group);
@@ -444,27 +448,34 @@ namespace RoyalVault.EditorTools
             return tier < theme.jackpotIcons.Length ? theme.jackpotIcons[tier] : null;
         }
 
-        // A cyan glow, a still shadow, the evenly lit rotor that turns, still light over it and the emerald face
-        private static SpinButtonView EmeraldSpinButton(Transform parent, ThemeDefinition theme, Vector2 position)
+        // A glow, a still shadow, the evenly lit rotor that turns, still light over it and the look's face
+        private static SpinButtonView RotorSpinButton(Transform parent, ThemeDefinition theme, Vector2 position)
         {
-            Image glow = UiFactory.Image("Spin Glow", parent, theme.glow, position, new Vector2(330, 330));
+            bool noir = theme.look == ThemeLook.Noir;
+            string art = noir ? NoirUi : "Generated/";
+            // sizes are drawn for the 212 pixel wheel and follow the look's own
+            float scale = SpinSize(theme.look) / 212f;
+            Image glow = UiFactory.Image("Spin Glow", parent, theme.glow, position, Vector2.one * 330f * scale);
             glow.material = theme.additive;
             glow.color = new Color(theme.accent.r, theme.accent.g, theme.accent.b, 0.35f);
-            Image shadow = UiFactory.Image("Spin Shadow", parent, Sprite("Generated/spin_shadow"), position + new Vector2(0, -9), new Vector2(226, 226));
+            Image shadow = UiFactory.Image("Spin Shadow", parent, Sprite(art + "spin_shadow"), position + new Vector2(0, -9) * scale, Vector2.one * 226f * scale);
             shadow.raycastTarget = false;
-            Image rotor = UiFactory.Image("Spin Rotor", parent, Sprite("Generated/spin_rotor"), position, new Vector2(212, 212));
+            Image rotor = UiFactory.Image("Spin Rotor", parent, Sprite(art + "spin_rotor"), position, Vector2.one * 212f * scale);
             rotor.preserveAspect = true;
             rotor.raycastTarget = false;
-            Image light = UiFactory.Image("Spin Light", parent, Sprite("Generated/spin_light"), position, new Vector2(212, 212));
+            Image light = UiFactory.Image("Spin Light", parent, Sprite(art + "spin_light"), position, Vector2.one * 212f * scale);
             light.raycastTarget = false;
 
-            Image face = UiFactory.Image("Spin", parent, theme.spinButton, position, new Vector2(150, 150));
+            Image face = UiFactory.Image("Spin", parent, theme.spinButton, position, Vector2.one * 150f * scale);
             face.material = theme.symbolMaterial;
             Button button = UiFactory.Button(face);
             button.transition = Selectable.Transition.None;
-            TextMeshProUGUI label = UiFactory.Text("Label", face.transform, theme.headingFont, "SPIN", 30, Color.white, new Vector2(0, -2), new Vector2(130, 48));
+            TextMeshProUGUI label = UiFactory.Text("Label", face.transform, theme.headingFont, "SPIN", 30f * scale, Color.white, new Vector2(0, -2), new Vector2(130, 48));
             label.enableVertexGradient = true;
-            label.colorGradient = new VertexGradient(theme.paleGold, theme.paleGold, theme.gold, theme.gold);
+            // the Noir face is polished rose gold, so its word is engraved in dark wine
+            Color upper = noir ? new Color32(92, 20, 38, 255) : theme.paleGold;
+            Color lower = noir ? new Color32(42, 6, 17, 255) : theme.gold;
+            label.colorGradient = new VertexGradient(upper, upper, lower, lower);
             label.characterSpacing = 6f;
 
             var view = face.gameObject.AddComponent<SpinButtonView>();

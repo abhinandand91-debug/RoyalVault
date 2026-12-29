@@ -21,11 +21,12 @@ game flow.
 2. Open `Assets/RoyalVault/Scenes/Boot.unity` and press Play.
 
 `Game_Classic3x3.unity` plays a 3 x 3 machine with the same code. **Royal Vault > Build Everything** rebuilds the game in
-the Emerald look, and **Build Everything (Art Deco look)** in the original black and gold.
+the Noir Riviera look. **Build Everything (Emerald look)** and **Build Everything (Art Deco look)** rebuild it in the
+other two.
 
 ## What's in it
 
-- **Two machines and two looks** from the same code.
+- **Two machines and three looks** from the same code.
 - **Features:** expanding-symbol free spins, random wilds, a Treasury pick bonus, a gamble and three jackpots.
 - **About 95.5% RTP** on the 5 x 3 machine, checked by simulation in the tests.
 - **Slot Math Lab:** an editor window for hit rate, volatility and RTP by feature.

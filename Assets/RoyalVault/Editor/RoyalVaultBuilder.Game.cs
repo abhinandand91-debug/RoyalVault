@@ -21,8 +21,19 @@ namespace RoyalVault.EditorTools
             DialogManager dialogs = Dialogs(root);
             bool emerald = theme.look == ThemeLook.Emerald;
             Backdrop(t, theme, Color.white);
-            // the Art Deco guardians stand in niches behind the frame; the Emerald guardians stand in front of the housing
-            CharacterView[] guardians = emerald ? null : Guardians(t, theme);
+            bool noir = theme.look == ThemeLook.Noir;
+            // the Art Deco guardians stand in niches behind the frame; the Emerald guardians stand in front of the housing;
+            // the Noir casino has none
+            CharacterView[] guardians = new CharacterView[0];
+            if (noir)
+            {
+                NoirBooth(t);
+            }
+            else if (!emerald)
+            {
+                guardians = Guardians(t, theme);
+            }
+
             RectTransform machineRect = UiFactory.Stretch("Machine", t);
             UiFactory.NestedCanvas(machineRect.gameObject, false);
             var machineView = machineRect.gameObject.AddComponent<MachineView>();
@@ -30,6 +41,10 @@ namespace RoyalVault.EditorTools
             {
                 guardians = Guardians(t, theme);
                 EmeraldLogo(t, theme);
+            }
+            else if (noir)
+            {
+                NoirLogo(t, theme);
             }
             else
             {
@@ -44,7 +59,7 @@ namespace RoyalVault.EditorTools
             console.SetupSeal(PanelSlotAnchor.Attach((RectTransform)sealMeter.transform, console.GetComponent<Canvas>()));
             FlameClashView flameClash = FlameClash(t, theme, machineRect);
             GuardianFireView guardianFire = GuardianFire(t, theme);
-            WinStripView winStrip = emerald ? WinStrip(t, theme) : null;
+            WinStripView winStrip = emerald || noir ? WinStrip(t, theme) : null;
             MessageToast toast = Toast(t, theme, dialogs);
 
             // overlays, last so they draw on top
@@ -52,7 +67,7 @@ namespace RoyalVault.EditorTools
             RelicRevealView relicReveal = RelicReveal(t, theme, dialogs);
             GambleView gamble = Gamble(t, theme, dialogs);
             TreasuryView treasury = Treasury(t, theme, dialogs);
-            BonusActivationView bonusActivation = emerald ? BonusActivation(t, theme, dialogs) : null;
+            BonusActivationView bonusActivation = emerald || noir ? BonusActivation(t, theme, dialogs) : null;
             PaytableView paytable = Paytable(t, theme, dialogs);
             ChapterCardView chapterCard = ChapterCard(t, theme, dialogs);
             CoachMarkView coachMarks = CoachMarks(t, theme, dialogs);
@@ -296,7 +311,7 @@ namespace RoyalVault.EditorTools
             Button tap = UiFactory.Button(dim);
             tap.transition = Selectable.Transition.None;
 
-            UiFactory.Text("Title", overlay, theme.headingFont, "SEALED<space=0.4em>RELIC", 56, theme.gold, new Vector2(0, 300), new Vector2(1000, 80),
+            UiFactory.Text("Title", overlay, theme.headingFont, theme.words.relicTitle, 56, theme.gold, new Vector2(0, 300), new Vector2(1000, 80),
                            TextAlignmentOptions.Center, 24);
             Image glow = UiFactory.Image("Glow", overlay, theme.glow, new Vector2(0, 30), new Vector2(560, 560));
             glow.material = theme.additive;
@@ -513,12 +528,17 @@ namespace RoyalVault.EditorTools
             public Vector2 Seal;
         }
 
-        // Art Deco: spin in the middle; Emerald: spin in the right-hand corner, under the thumb
+        // Art Deco and Noir: spin in the middle; Emerald: spin in the right-hand corner, under the thumb
         private static ConsoleLayout LayoutFor(ThemeDefinition theme)
         {
             if (theme.look == ThemeLook.Emerald)
             {
                 return new ConsoleLayout { Spin = new Vector2(800, -458), Gamble = new Vector2(110, -466), Seal = new Vector2(-60, -456) };
+            }
+
+            if (theme.look == ThemeLook.Noir)
+            {
+                return new ConsoleLayout { Spin = new Vector2(0, -455), Gamble = new Vector2(-340, -462), Seal = new Vector2(-190, -452) };
             }
 
             return new ConsoleLayout { Spin = new Vector2(0, -460), Gamble = new Vector2(-388, -462), Seal = new Vector2(-250, -452) };
@@ -529,20 +549,31 @@ namespace RoyalVault.EditorTools
         private static ConsoleView Console(Transform parent, ThemeDefinition theme, UnityEngine.UIElements.UIDocument hud)
         {
             ConsoleLayout layout = LayoutFor(theme);
-            bool emerald = theme.look == ThemeLook.Emerald;
             RectTransform console = UiFactory.Stretch("Console", parent);
             Canvas canvas = UiFactory.NestedCanvas(console.gameObject, true);
             Sort(canvas, UiLayers.Hud + 1);
 
-            Vector2 spinSize = Vector2.one * (emerald ? 212f : 236f);
-            RectTransform spinHolder = UiFactory.Rect("Spin Holder", console, layout.Spin, spinSize);
-            SpinButtonView spin = emerald ? EmeraldSpinButton(spinHolder, theme, Vector2.zero) : SpinButton(spinHolder, theme, Vector2.zero);
+            RectTransform spinHolder = UiFactory.Rect("Spin Holder", console, layout.Spin, Vector2.one * SpinSize(theme.look));
+            SpinButtonView spin = theme.look == ThemeLook.ArtDeco ? SpinButton(spinHolder, theme, Vector2.zero) : RotorSpinButton(spinHolder, theme, Vector2.zero);
             (Button gambleButton, AttentionHighlight gambleHighlight) = GambleButton(console, theme, layout.Gamble);
 
             var view = console.gameObject.AddComponent<ConsoleView>();
             view.Setup(hud, spin, PanelSlotAnchor.Attach(spinHolder, canvas));
             view.SetupGamble(gambleButton, gambleHighlight, PanelSlotAnchor.Attach((RectTransform)gambleHighlight.transform, canvas));
             return view;
+        }
+
+        private static float SpinSize(ThemeLook themeLook)
+        {
+            switch (themeLook)
+            {
+                case ThemeLook.Emerald:
+                    return 212f;
+                case ThemeLook.Noir:
+                    return 168f;
+                default:
+                    return 236f;
+            }
         }
 
         // The gamble offer: a pill with a soft halo behind it and a band of light that sweeps across it while it waits
@@ -585,14 +616,14 @@ namespace RoyalVault.EditorTools
             dim.color = new Color(0.02f, 0.02f, 0.03f, 0.8f);
             Button skip = UiFactory.Button(dim);
             skip.transition = Selectable.Transition.None;
-            bool emerald = theme.look == ThemeLook.Emerald;
-            Vector2 focus = emerald ? new Vector2(0, -35) : new Vector2(0, 90);
+            bool ringed = theme.look != ThemeLook.ArtDeco;
+            Vector2 focus = ringed ? new Vector2(0, -35) : new Vector2(0, 90);
             Image rays = UiFactory.Image("Rays", overlay, Sprite("Generated/rays"), focus, new Vector2(1500, 1500));
             Image halo = UiFactory.Image("Halo", overlay, theme.glow, focus, new Vector2(1100, 700));
             halo.color = new Color(1f, 0.78f, 0.38f, 0.35f);
-            // the Emerald look celebrates on the vault ring, in the sanctum's cyan light
+            // the Emerald and Noir looks celebrate on their ring, in the look's own light
             Image ring = null;
-            if (emerald && theme.spinRotor != null)
+            if (ringed && theme.spinRotor != null)
             {
                 halo.color = new Color(theme.accent.r, theme.accent.g, theme.accent.b, 0.3f);
                 ring = UiFactory.Image("Vault Ring", overlay, theme.spinRotor, focus, new Vector2(900, 900));
@@ -608,7 +639,7 @@ namespace RoyalVault.EditorTools
             // coins fall behind the words so the amount stays readable
             UiParticleEmitter coins = CoinShower(overlay, theme);
             (TextMeshProUGUI title, TextMeshProUGUI subtitle, CountingText amount) = BigWinText(overlay, theme);
-            if (emerald)
+            if (ringed)
             {
                 title.fontSize = 104f;
             }
@@ -624,7 +655,7 @@ namespace RoyalVault.EditorTools
                 view.SetupTiers(halo, ring, TierColours(theme));
             }
 
-            if (emerald && theme.guardianPoses.Length > (int)GuardianPose.Jackpot)
+            if (ringed && theme.guardianPoses.Length > (int)GuardianPose.Jackpot)
             {
                 (Image guardian, CanvasGroup words) = CelebrationGuardian(overlay, theme);
                 view.SetupGuardian(guardian, theme.guardianPoses[(int)GuardianPose.Win], theme.guardianPoses[(int)GuardianPose.Jackpot], words);
@@ -634,10 +665,17 @@ namespace RoyalVault.EditorTools
             return view;
         }
 
-        // Halo colours in CelebrationKind order: gold, amethyst, cyan, emerald, then the titles
+        // Halo colours in CelebrationKind order: gold, amethyst, cyan, emerald, then the titles (Noir: champagne and reds)
         private static Color[] TierColours(ThemeDefinition theme)
         {
             Color gold = new Color32(255, 199, 97, 255);
+            if (theme.look == ThemeLook.Noir)
+            {
+                Color crimson = new Color32(255, 70, 96, 255);
+                Color rose = new Color32(255, 132, 120, 255);
+                return new Color[] { gold, rose, crimson, theme.accent, theme.accent, gold, theme.accent };
+            }
+
             Color amethyst = new Color32(168, 107, 255, 255);
             Color emeraldLight = new Color32(46, 224, 150, 255);
             return new Color[] { gold, amethyst, theme.accent, emeraldLight, emeraldLight, gold, theme.accent };
@@ -703,10 +741,12 @@ namespace RoyalVault.EditorTools
 
         private static (TextMeshProUGUI, TextMeshProUGUI, CountingText) BigWinText(RectTransform overlay, ThemeDefinition theme)
         {
-            var brown = new Color32(58, 37, 10, 255);
+            bool noir = theme.look == ThemeLook.Noir;
+            Color32 brown = noir ? new Color32(42, 6, 17, 255) : new Color32(58, 37, 10, 255);
             TextMeshProUGUI title = UiFactory.Text("Title", overlay, theme.displayFont, "MEGA WIN", 128, Color.white, new Vector2(0, 130), new Vector2(1700, 180));
             title.enableVertexGradient = true;
-            Color32 light = new Color32(255, 241, 193, 255), dark = new Color32(184, 135, 59, 255);
+            Color32 light = noir ? new Color32(255, 240, 225, 255) : new Color32(255, 241, 193, 255);
+            Color32 dark = noir ? new Color32(196, 142, 98, 255) : new Color32(184, 135, 59, 255);
             title.colorGradient = new VertexGradient(light, light, dark, dark);
             title.outlineWidth = 0.12f;
             title.outlineColor = brown;
@@ -735,8 +775,8 @@ namespace RoyalVault.EditorTools
             dim.color = new Color(0.01f, 0.01f, 0.02f, 0.78f);
             dim.raycastTarget = true;
 
-            // the Art Deco frame's ornaments fill its margins; the plain Emerald panel is cut to the story
-            Vector2 panelSize = theme.look == ThemeLook.Emerald ? new Vector2(1150, 640) : new Vector2(1320, 820);
+            // the Art Deco frame's ornaments fill its margins; the other looks' plain panel is cut to the story
+            Vector2 panelSize = theme.look == ThemeLook.ArtDeco ? new Vector2(1320, 820) : new Vector2(1150, 640);
             Image panel = UiFactory.Image("Panel", root, theme.popupPanel, new Vector2(0, 10), panelSize);
             panel.type = Image.Type.Sliced;
             StoryCardView card = ChapterStory(panel.transform, theme);

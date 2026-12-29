@@ -21,9 +21,9 @@ namespace RoyalVault.EditorTools
             UiFactory.NestedCanvas(overlay.gameObject, true, group);
             TreasuryBackdrop(overlay, theme);
 
-            UiFactory.Text("Title", overlay, theme.headingFont, "THE TREASURY", 56, theme.gold, new Vector2(0, 430), new Vector2(1100, 74),
+            UiFactory.Text("Title", overlay, theme.headingFont, theme.words.treasuryTitle, 56, theme.gold, new Vector2(0, 430), new Vector2(1100, 74),
                            TextAlignmentOptions.Center, 20);
-            TextMeshProUGUI prompt = UiFactory.Text("Prompt", overlay, theme.headingFont, "PICK AN URN", 26, Color.white, new Vector2(0, 364),
+            TextMeshProUGUI prompt = UiFactory.Text("Prompt", overlay, theme.headingFont, theme.words.treasuryPick, 26, Color.white, new Vector2(0, 364),
                                                     new Vector2(1200, 40), TextAlignmentOptions.Center, 10);
 
             RectTransform board = UiFactory.Rect("Board", overlay, new Vector2(0, -10), new Vector2(1600, 640));
@@ -120,8 +120,11 @@ namespace RoyalVault.EditorTools
             Image block = Stretch("Block", overlay, theme.white);
             block.color = new Color(0.01f, 0.01f, 0.02f, 1f);
             block.raycastTarget = true;
-            Image art = UiFactory.Image("Art", overlay, Sprite("Story/scene_5", ".jpg"), Vector2.zero, new Vector2(1920, 1280));
-            art.color = new Color(0.5f, 0.46f, 0.42f, 1f);
+            bool noir = theme.look == ThemeLook.Noir;
+            Sprite painting = Sprite(noir ? NoirRoom + "safe_room" : "Story/scene_5", ".jpg");
+            Image art = UiFactory.Image("Art", overlay, painting, Vector2.zero, new Vector2(1920, 1280));
+            // the safe room is already painted dark
+            art.color = noir ? Color.white : new Color(0.5f, 0.46f, 0.42f, 1f);
             Image fade = Stretch("Fade", overlay, Sprite("Generated/fade"));
             fade.color = new Color(1f, 1f, 1f, 0.9f);
         }

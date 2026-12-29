@@ -13,20 +13,18 @@ namespace RoyalVault.Unity
         public static void Build(VisualElement page, MachineDefinition machine, ThemeDefinition theme)
         {
             VisualElement cards = RoyalVaultPaytable.Box(page, "rv-features");
-            Panel(cards, theme, IdOf(machine, SymbolKind.Wild), "WILD", WildText());
-            Panel(cards, theme, IdOf(machine, SymbolKind.Scatter), "VAULT SEAL", SealText(machine));
-            Panel(cards, theme, IdOf(machine, SymbolKind.Jackpot), "CROWN JACKPOTS", CrownText(machine));
+            Panel(cards, theme, IdOf(machine, SymbolKind.Wild), "WILD", WildText(theme.words));
+            Panel(cards, theme, IdOf(machine, SymbolKind.Scatter), theme.words.scatterHeading, SealText(machine, theme.words));
+            Panel(cards, theme, IdOf(machine, SymbolKind.Jackpot), theme.words.jackpotHeading, CrownText(machine, theme.words));
             VisualElement notes = RoyalVaultPaytable.Box(page, "rv-notes");
             if (machine.Treasury.Enabled)
             {
-                string note = "A Vault Key on reels 1, 3 and 5 opens the Treasury: pick urns for credits, a multiplier or an ankh's shield, "
-                              + "until the guardian's eye is found.";
-                RoyalVaultPaytable.Text(notes, note, "gk-font-body", "rv-note");
+                RoyalVaultPaytable.Text(notes, theme.words.treasuryRule, "gk-font-body", "rv-note");
             }
 
             if (machine.Gamble.Enabled)
             {
-                string note = "After a win, gamble it on Ruby's Last Hand: call a colour to double it or a suit to quadruple it, up to "
+                string note = "After a win, gamble it on " + theme.words.gambleName + ": call a colour to double it or a suit to quadruple it, up to "
                               + machine.Gamble.MaxRounds + " times.";
                 RoyalVaultPaytable.Text(notes, note, "gk-font-body", "rv-note");
             }
@@ -56,25 +54,25 @@ namespace RoyalVault.Unity
             RoyalVaultPaytable.Text(card, BodyPitch + body, "gk-font-body", "rv-feature__body");
         }
 
-        private static string WildText()
+        private static string WildText(ThemeWords words)
         {
-            return "Stands in for every symbol except the Vault Seal and the Crown, completing the best win on each line.\n\n" +
+            return words.wildRule + "\n\n" +
                    "<color=#E8C77A>A line of wilds pays the top prize.</color>";
         }
 
-        private static string SealText(MachineDefinition machine)
+        private static string SealText(MachineDefinition machine, ThemeWords words)
         {
             var text = new StringBuilder();
             foreach (ScatterAward award in machine.ScatterAwards)
             {
-                text.Append("<color=#E8C77A>").Append(award.Count).Append(" seals</color>  ")
+                text.Append("<color=#E8C77A>").Append(award.Count).Append(' ').Append(words.scatterPlural).Append("</color>  ")
                     .Append(award.FreeSpins).Append(" free spins + ").Append(award.TotalBetMultiplier).Append("× bet\n");
             }
 
-            text.Append("\nSeals pay anywhere.");
+            text.Append('\n').Append(words.scatterRule);
             if (machine.ExpandingFreeSpinSymbol)
             {
-                text.Append(" Each round reveals a <color=#E8C77A>Sealed Relic</color> that covers whole reels and pays on every line.");
+                text.Append(" Each round reveals a <color=#E8C77A>").Append(words.relicName).Append("</color> that covers whole reels and pays on every line.");
             }
 
             if (machine.FreeSpinMultiplier > 1)
@@ -85,16 +83,16 @@ namespace RoyalVault.Unity
             return text.ToString();
         }
 
-        private static string CrownText(MachineDefinition machine)
+        private static string CrownText(MachineDefinition machine, ThemeWords words)
         {
             var text = new StringBuilder();
             for (int index = machine.JackpotTiers.Length - 1; index >= 0; index--)
             {
                 JackpotTierDefinition tier = machine.JackpotTiers[index];
-                text.Append("<color=#E8C77A>").Append(tier.SymbolCount).Append(" crowns</color>  ").Append(tier.Name).Append(" jackpot\n");
+                text.Append("<color=#E8C77A>").Append(tier.SymbolCount).Append(' ').Append(words.jackpotPlural).Append("</color>  ").Append(tier.Name).Append(" jackpot\n");
             }
 
-            text.Append("\nCrowns count anywhere on the reels. Jackpots grow with every bet until won.");
+            text.Append('\n').Append(words.jackpotRule).Append(" Jackpots grow with every bet until won.");
             return text.ToString();
         }
     }

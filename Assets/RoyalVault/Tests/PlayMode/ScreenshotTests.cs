@@ -179,6 +179,24 @@ namespace RoyalVault.Tests
             yield return SceneManager.LoadSceneAsync("Boot");
             UseTarget(1920, 1080);
             var intro = Object.FindFirstObjectByType<StoryIntroView>();
+            if (intro == null)
+            {
+                yield return new WaitForSeconds(0.6f);
+                yield return Shot("01_loading");
+            }
+            else
+            {
+                yield return Story(intro);
+            }
+
+            yield return WaitFor(() => SceneManager.GetActiveScene().name == "Game");
+            yield return null;
+            UseTarget(1920, 1080);
+            game = Object.FindFirstObjectByType<GameBootstrap>();
+        }
+
+        private static IEnumerator Story(StoryIntroView intro)
+        {
             yield return WaitFor(() => intro.IsPlaying);
             yield return new WaitForSeconds(2.4f);
             yield return Shot("01_loading");
@@ -189,10 +207,6 @@ namespace RoyalVault.Tests
             yield return new WaitForSeconds(0.6f);
             yield return Shot("01b_story_enter");
             intro.Enter();
-            yield return WaitFor(() => SceneManager.GetActiveScene().name == "Game");
-            yield return null;
-            UseTarget(1920, 1080);
-            game = Object.FindFirstObjectByType<GameBootstrap>();
         }
 
         // Chapter III over the game, then the hints
@@ -203,10 +217,15 @@ namespace RoyalVault.Tests
             yield return new WaitForSeconds(1.9f);
             yield return Shot("24b_vault_parting");
             var chapter = Object.FindFirstObjectByType<ChapterCardView>();
-            yield return WaitFor(() => chapter.IsShowing);
-            yield return new WaitForSeconds(2.6f);
-            yield return Shot("25_chapter_card");
             var coach = Object.FindFirstObjectByType<CoachMarkView>();
+            // a look without a story goes straight to the hints
+            yield return WaitFor(() => chapter.IsShowing || coach.IsShowing);
+            if (chapter.IsShowing)
+            {
+                yield return new WaitForSeconds(2.6f);
+                yield return Shot("25_chapter_card");
+            }
+
             for (int i = 0; i < 12 && !coach.IsShowing; i++)
             {
                 chapter.Advance();

@@ -23,16 +23,22 @@ namespace RoyalVault.EditorTools
         private const string TmpEssentials = "Packages/com.unity.ugui/Package Resources/TMP Essential Resources.unitypackage";
 
         // The look the next build makes
-        private static ThemeLook look = ThemeLook.Emerald;
+        private static ThemeLook look = ThemeLook.Noir;
 
         [MenuItem("Royal Vault/Build Everything", priority = 1)]
         public static void BuildAll()
         {
+            BuildLook(ThemeLook.Noir);
+        }
+
+        [MenuItem("Royal Vault/Build Everything (Emerald look)", priority = 2)]
+        public static void BuildEmerald()
+        {
             BuildLook(ThemeLook.Emerald);
         }
 
-        // The original black lacquer and gold look, kept while the Emerald look is finished
-        [MenuItem("Royal Vault/Build Everything (Art Deco look)", priority = 2)]
+        // The original black lacquer and gold look
+        [MenuItem("Royal Vault/Build Everything (Art Deco look)", priority = 3)]
         public static void BuildArtDeco()
         {
             BuildLook(ThemeLook.ArtDeco);
@@ -65,6 +71,11 @@ namespace RoyalVault.EditorTools
             BuildAll();
         }
 
+        public static void BuildEmeraldBatch()
+        {
+            BuildEmerald();
+        }
+
         public static void BuildArtDecoBatch()
         {
             BuildArtDeco();
@@ -77,6 +88,13 @@ namespace RoyalVault.EditorTools
             {
                 AssetDatabase.ImportPackage(TmpEssentials, false);
             }
+        }
+
+        // A look's own data asset: RoyalVault_Skin for Art Deco, RoyalVault_Emerald_Skin and RoyalVault_Noir_Skin for the others
+        private static string LookAsset(ThemeLook themeLook, string name)
+        {
+            string prefix = themeLook == ThemeLook.ArtDeco ? "RoyalVault_" : "RoyalVault_" + themeLook + "_";
+            return DataPath + prefix + name + ".asset";
         }
 
         #region machines and theme
@@ -110,6 +128,17 @@ namespace RoyalVault.EditorTools
 
         private static Fonts CreateFonts()
         {
+            if (look == ThemeLook.Noir)
+            {
+                return new Fonts
+                {
+                    Display = FontAsset("RivieraDisplay-ExtraBoldItalic"),
+                    Heading = FontAsset("RivieraDisplay-Bold"),
+                    Label = FontAsset("Cinzel-Regular"),
+                    Body = FontAsset("CormorantGaramond-SemiBold"),
+                };
+            }
+
             return new Fonts
             {
                 Display = FontAsset("Cinzel-Black"),
@@ -146,7 +175,7 @@ namespace RoyalVault.EditorTools
         private static ThemeDefinition CreateTheme(Fonts fonts)
         {
             EnsureFolder(DataPath);
-            string path = DataPath + (look == ThemeLook.Emerald ? "RoyalVault_Emerald_Theme.asset" : "RoyalVault_Theme.asset");
+            string path = LookAsset(look, "Theme");
             var theme = AssetDatabase.LoadAssetAtPath<ThemeDefinition>(path);
             bool created = theme == null;
             if (created)
@@ -156,11 +185,15 @@ namespace RoyalVault.EditorTools
 
             theme.look = look;
             theme.skin = CreateSkin();
-            theme.symbols = SymbolArts(look == ThemeLook.Emerald ? "Emerald/Symbols/" : "Symbols/");
+            theme.symbols = SymbolArts(look == ThemeLook.ArtDeco ? "Symbols/" : look + "/Symbols/");
             SetInterfaceArt(theme);
             if (look == ThemeLook.Emerald)
             {
                 SetEmeraldArt(theme);
+            }
+            else if (look == ThemeLook.Noir)
+            {
+                SetNoirArt(theme);
             }
             else
             {
@@ -185,7 +218,7 @@ namespace RoyalVault.EditorTools
         // The look's shared palette, fonts and UI Toolkit stylesheet; the theme's colour and font setters below fill it
         private static UiSkin CreateSkin()
         {
-            string path = DataPath + (look == ThemeLook.Emerald ? "RoyalVault_Emerald_Skin.asset" : "RoyalVault_Skin.asset");
+            string path = LookAsset(look, "Skin");
             var skin = AssetDatabase.LoadAssetAtPath<UiSkin>(path);
             if (skin == null)
             {
@@ -211,7 +244,7 @@ namespace RoyalVault.EditorTools
                     blur = Sprite(folder + "Blur/" + id),
                     style = style,
                     tint = tint,
-                    // the baked win frames are Art Deco art; Emerald symbols keep the built-in celebration
+                    // the baked win frames are Art Deco art; the other looks' symbols keep the built-in celebration
                     winAnimation = look == ThemeLook.ArtDeco ? SymbolWinAnimation(id) : null,
                 };
             }).ToArray();
@@ -255,8 +288,14 @@ namespace RoyalVault.EditorTools
 
         private static void SetCharacters(ThemeDefinition theme)
         {
-            theme.story = CreateStory();
             theme.sounds = CreateSounds();
+            if (theme.look == ThemeLook.Noir)
+            {
+                theme.story = CreateNoirStory();
+                return;
+            }
+
+            theme.story = CreateStory();
             if (theme.look == ThemeLook.Emerald)
             {
                 SetEmeraldGuardian(theme);

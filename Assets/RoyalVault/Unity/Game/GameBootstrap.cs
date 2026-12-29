@@ -175,7 +175,7 @@ namespace RoyalVault.Unity
             if (flameClash != null)
             {
                 flameClash.Bind(characters, theme.characterMagic);
-                if (theme.look == ThemeLook.Emerald)
+                if (theme.look != ThemeLook.ArtDeco)
                 {
                     flameClash.MeetAt(theme.reelArea.center);
                 }
@@ -219,7 +219,7 @@ namespace RoyalVault.Unity
             FirstOpeningView opening = BuildFirstOpening();
             if (winStrip != null)
             {
-                winStrip.Bind(Machine);
+                winStrip.Bind(Machine, theme);
                 presenter.BindStrip(winStrip);
             }
 
@@ -331,8 +331,8 @@ namespace RoyalVault.Unity
         private void AddPresentationSteps(RoundController round)
         {
             var autoPlay = Flow.Features.Get<AutoPlayFeature>();
-            round.AddPresentationStep(new TreasuryStep(Session, machineView, bigWin, treasuryView, console, autoPlay));
-            round.AddPresentationStep(new FreeSpinsAwardedStep(Session, Story, bigWin, relicReveal, round.Tally, bonusActivation));
+            round.AddPresentationStep(new TreasuryStep(Session, machineView, bigWin, treasuryView, console, autoPlay, theme.words));
+            round.AddPresentationStep(new FreeSpinsAwardedStep(Session, Story, bigWin, relicReveal, round.Tally, theme.words, bonusActivation));
             round.AddPresentationStep(new FreeSpinsRetriggeredStep(bigWin));
             round.AddPresentationStep(new FreeSpinsTotalStep(Session, bigWin, round.Tally));
         }
